@@ -794,10 +794,8 @@ Fonctionnalité: Proposer une transition
       Quand Alice consulte ses propositions sur le site
       Alors le site présente la proposition « Transition de Throne vers Bird », en attente de validation
 
-    @web
-    Scénario: « Mes propositions » annonce les poses, les modifications et les transitions
-      Quand Alice consulte ses propositions sur le site
-      Alors le site indique « Les poses, les modifications et les transitions que tu proposes apparaissent ici, avec ce qu'elles deviennent. »
+    # Introduction révisée par la story 11 : « Les poses, les modifications, les transitions et les photos… »
+    # (contribution/proposer-une-photo-d-une-pose.feature, « « Mes propositions » annonce aussi les photos »).
 
     @web
     Scénario: Le site signale qu'aucune proposition n'a encore été faite

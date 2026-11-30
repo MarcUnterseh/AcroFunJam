@@ -156,3 +156,30 @@ Fonctionnalité: Consulter les photos des poses
       Soit un visiteur a agrandi la photo « Bird vue de face » sur la page de la pose "Bird"
       Quand le visiteur revient en arrière
       Alors le site présente la page de la pose "Bird", sans agrandissement
+
+  # Story 11, Q330 et UX-66 (décidées le 2026-11-27) : tant que la story transverse « Signaler un contenu ou demander
+  # son retrait » n'existe pas, chaque photo offre un moyen simple de la signaler, par l'adresse de contact, sans
+  # compte ; le retrait reste fait par un validateur (story 10). Le lien « Signaler cette photo » est dans le pied de
+  # l'agrandissement. Le rang d'une photo change dès qu'une photo est retirée ou devient principale : le message
+  # désigne donc aussi la photo de façon stable. Un message préparé échoue sans rien dire sur beaucoup d'ordinateurs
+  # (aucune messagerie configurée) : l'adresse de contact reste lisible et copiable.
+  Règle: Sur le site, chacun peut signaler une photo à AcroFunJam depuis l'agrandissement
+
+    Contexte:
+      Soit un visiteur a agrandi la photo « Bird vue de face » sur la page de la pose "Bird"
+
+    @web
+    Scénario: Un visiteur signale une photo par un message préparé à l'adresse de contact
+      Quand le visiteur signale la photo
+      Alors le site prépare un message à contact@acrofunjam.fr, intitulé « Signalement de la photo 2 de Bird »
+
+    @web
+    Scénario: Le message de signalement désigne la photo de façon stable
+      Quand le visiteur signale la photo
+      Alors le message préparé désigne la photo par la page de la pose et son rang « photo 2 sur 3 », l'adresse de son fichier, son texte alternatif « Bird vue de face » et son crédit « Hugo Bernard »
+      Et le message préparé invite à décrire ce qui pose problème
+
+    @web
+    Scénario: L'adresse de contact est indiquée à côté du lien de signalement
+      Quand le visiteur consulte l'agrandissement de la photo « Bird vue de face »
+      Alors le site invite à « Signaler cette photo » et indique « Par e-mail à contact@acrofunjam.fr »

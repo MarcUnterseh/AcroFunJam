@@ -195,6 +195,11 @@ Si quelque chose échoue :
 - **Arrêt du worker** (déploiement, `docker compose stop`) : la préparation en cours est annulée et la vidéo remise aussitôt dans la file, sans compter de tentative. Docker lui laisse 40 s (`stop_grace_period`) avant de le tuer ; tué, la vidéo serait reprise au bout de 15 minutes.
 - **État** : `docker compose ps`.
 - **Migrations** : elles doivent rester compatibles avec la version de l'API qui tourne encore pendant le déploiement. Pour supprimer une colonne ou une table, il faut deux livraisons.
+- **Fichiers orphelins des photos** (ADR 0039, ADR 0042) : une suppression de fichiers qui échoue est seulement journalisée (`could not be deleted` dans `docker compose logs api`). Les fichiers d'une photo retirée restent alors sous `poses/<photoId>/`, ceux d'une proposition de photo refusée, retirée ou acceptée sous `proposals/<proposalId>/`. Il n'y a pas encore de balayage automatique. Quand un tel message apparaît, supprime à la main, dans le seau R2, le dossier dont l'identifiant figure dans le message. Pour vérifier les dossiers `proposals/` restants, seules les propositions encore en attente doivent avoir des fichiers :
+  ```sh
+  docker compose exec -T postgres psql -U acrofunjam -d acrofunjam -c "select id from contribution.pose_photo_proposals where status = 'pending'"
+  ```
+  Tout dossier `proposals/<id>/` absent de cette liste est orphelin et peut être supprimé. Pour `poses/`, la liste de référence est `select id from catalog.photos`.
 
 ## Demandes reçues à contact@acrofunjam.fr
 
@@ -206,6 +211,11 @@ La politique de confidentialité promet une réponse **sous un mois**. Les comma
      ```sh
      docker compose exec -T postgres psql -U acrofunjam -d acrofunjam -c "select \"Id\", role from identity.users where \"NormalizedEmail\" = upper('<adresse>')"
      ```
+     Compte aussi ses photos en attente de validation (story 11, ADR 0042) :
+     ```sh
+     docker compose exec -T postgres psql -U acrofunjam -d acrofunjam -c "select count(*) from contribution.pose_photo_proposals p join identity.users u on u.\"Id\" = p.contributor_id where u.\"NormalizedEmail\" = upper('<adresse>') and p.status = 'pending'"
+     ```
+     S'il en a, propose-lui d'abord de les retirer depuis « Mes propositions » : une photo retirée est supprimée aussitôt. Sinon, elles restent dans la file après la suppression du compte, et un validateur les refuse, ce qui supprime leurs fichiers.
   2. Supprime-le :
      ```sh
      docker compose exec -T postgres psql -U acrofunjam -d acrofunjam -c "delete from identity.users where \"NormalizedEmail\" = upper('<adresse>')"

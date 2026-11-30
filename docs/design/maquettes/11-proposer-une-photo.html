@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : proposer des photos d'une pose (story 11)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<style>
+/* Maquette statique de la story 11 (docs/design/ecrans/11-proposer-une-photo.md, composants/carte-photo-proposee.md).
+   Valeurs : @acrofunjam/ui-tokens, mêmes noms de variables que le site (--afj-*). Nouveaux tokens :
+   sizes.photoReviewMaxHeight (320, file de validation) et sizes.photoFollowUpMaxHeight (240, « Mes propositions »).
+   Les photos sont des dessins SVG en ligne aux proportions réelles (paysage 4:3, portrait 3:4 et 2:3) : un SVG sans
+   preserveAspectRatio se comporte comme object-fit: contain, le passe-partout apparaît là où la photo ne remplit pas
+   son cadre. Les cadres réagissent à leur propre largeur : 40em = breakpoints.md, 64em = breakpoints.lg. */
+
+:root {
+  color-scheme: light;
+  --afj-color-primary: #5B3FC4;
+  --afj-color-primary-hover: #47309F;
+  --afj-color-primary-active: #38267E;
+  --afj-color-primary-contrast: #FFFFFF;
+  --afj-color-background: #F5F2FA;
+  --afj-color-surface: #FFFFFF;
+  --afj-color-surface-hover: #EDE8F7;
+  --afj-color-text: #211C3B;
+  --afj-color-text-muted: #5B5577;
+  --afj-color-border: #8F87A8;
+  --afj-color-divider: #DCD5EA;
+  --afj-color-focus: #1D69AE;
+  --afj-color-danger: #B42318;
+  --afj-color-danger-surface: #FDECEA;
+  --afj-color-success: #2C6A4C;
+  --afj-color-success-surface: #DCEFE3;
+  --afj-color-info: #1D69AE;
+  --afj-color-info-surface: #DFEAFA;
+  --afj-color-disabled-surface: #EDE8F7;
+  --afj-color-selected: #47309F;
+  --afj-color-selected-surface: #EBE5FB;
+  --afj-color-badge: #211C3B;
+  --afj-color-badge-contrast: #FFFFFF;
+  --afj-color-base: #2C6A4C;
+  --afj-color-sun: #E8961E;
+  --afj-color-sun-strong: #A15C00;
+  --afj-color-sun-surface: #FFEBC4;
+  --afj-color-sky-text: #211C3B;
+  --afj-color-photo-mat: #E9E6EF;
+  --afj-color-scrim: #211C3BB8;
+
+  --afj-sky-gradient: linear-gradient(172deg, #FFE1A0 0%, #FBC0A4 36%, #D3C1F1 72%, #A797E6 100%);
+  --afj-sky-orb: radial-gradient(circle at 50% 50%, #FFF6D8 0%, #FFD36B 38%, #F6A43A 70%, rgba(246, 164, 58, 0) 71%);
+  --afj-sky-orb-glow: rgba(255, 196, 92, 0.55);
+
+  --afj-spacing-xs: 4px;
+  --afj-spacing-sm: 8px;
+  --afj-spacing-md: 16px;
+  --afj-spacing-lg: 24px;
+  --afj-spacing-xl: 32px;
+  --afj-spacing-xxl: 48px;
+
+  --afj-radius-sm: 10px;
+  --afj-radius-md: 16px;
+  --afj-radius-lg: 26px;
+  --afj-radius-pill: 9999px;
+
+  --afj-font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --afj-font-family-display: "Unbounded", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --afj-font-size-xs: 0.75rem;
+  --afj-font-size-sm: 0.875rem;
+  --afj-font-size-md: 1rem;
+  --afj-font-size-lg: 1.25rem;
+  --afj-font-size-xl: 1.75rem;
+  --afj-font-size-xxl: 2.5rem;
+  --afj-font-size-display: 4rem;
+  --afj-font-weight-regular: 400;
+  --afj-font-weight-medium: 500;
+  --afj-font-weight-semibold: 600;
+  --afj-font-weight-bold: 700;
+  --afj-line-height-tight: 1.25;
+  --afj-line-height-normal: 1.5;
+
+  --afj-size-touch-target: 44px;
+  --afj-size-control: 48px;
+  --afj-size-border-width: 1px;
+  --afj-size-border-width-strong: 2px;
+  --afj-size-accent-bar: 4px;
+  --afj-size-focus-ring-width: 3px;
+  --afj-size-focus-ring-offset: 2px;
+  --afj-size-form-wide-max-width: 640px;
+  --afj-size-content-max-width: 1040px;
+  --afj-size-icon: 20px;
+  --afj-size-icon-large: 32px;
+  --afj-size-avatar: 36px;
+  --afj-size-logo: 30px;
+  --afj-size-orb: 180px;
+  --afj-size-horizon: 26px;
+  --afj-size-burst: 54px;
+  --afj-size-photo-max-height: 560px;
+  --afj-size-photo-review-max-height: 320px;     /* nouveau, story 11 */
+  --afj-size-photo-follow-up-max-height: 240px;  /* nouveau, story 11 */
+  --afj-size-progress: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --afj-color-primary: #B6A6FF;
+    --afj-color-primary-hover: #CDC2FF;
+    --afj-color-primary-active: #E0D9FF;
+    --afj-color-primary-contrast: #15122B;
+    --afj-color-background: #110F24;
+    --afj-color-surface: #1A1733;
+    --afj-color-surface-hover: #252148;
+    --afj-color-text: #ECE8F8;
+    --afj-color-text-muted: #ABA4C8;
+    --afj-color-border: #6F6896;
+    --afj-color-divider: #322D57;
+    --afj-color-focus: #8FC1F3;
+    --afj-color-danger: #FF9C8F;
+    --afj-color-danger-surface: #3A1714;
+    --afj-color-success: #82CDA2;
+    --afj-color-success-surface: #163024;
+    --afj-color-info: #8FC1F3;
+    --afj-color-info-surface: #13283F;
+    --afj-color-disabled-surface: #252148;
+    --afj-color-selected: #CDC2FF;
+    --afj-color-selected-surface: #2A2456;
+    --afj-color-badge: #ECE8F8;
+    --afj-color-badge-contrast: #15122B;
+    --afj-color-base: #82CDA2;
+    --afj-color-sun: #F5C15A;
+    --afj-color-sun-strong: #F5C15A;
+    --afj-color-sun-surface: #3A2E14;
+    --afj-color-sky-text: #F3F0FF;
+    --afj-color-photo-mat: #2A2833;
+    --afj-color-scrim: #05040ECC;
+    --afj-sky-gradient: linear-gradient(172deg, #2E2670 0%, #211C55 45%, #151233 100%);
+    --afj-sky-orb: radial-gradient(circle at 42% 40%, #FFFDF2 0%, #EDE6CF 45%, #CFC6AC 70%, rgba(207, 198, 172, 0) 71%);
+    --afj-sky-orb-glow: rgba(220, 214, 255, 0.28);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --afj-color-primary: #B6A6FF;
+  --afj-color-primary-hover: #CDC2FF;
+  --afj-color-primary-active: #E0D9FF;
+  --afj-color-primary-contrast: #15122B;
+  --afj-color-background: #110F24;
+  --afj-color-surface: #1A1733;
+  --afj-color-surface-hover: #252148;
+  --afj-color-text: #ECE8F8;
+  --afj-color-text-muted: #ABA4C8;
+  --afj-color-border: #6F6896;
+  --afj-color-divider: #322D57;
+  --afj-color-focus: #8FC1F3;
+  --afj-color-danger: #FF9C8F;
+  --afj-color-danger-surface: #3A1714;
+  --afj-color-success: #82CDA2;
+  --afj-color-success-surface: #163024;
+  --afj-color-info: #8FC1F3;
+  --afj-color-info-surface: #13283F;
+  --afj-color-disabled-surface: #252148;
+  --afj-color-selected: #CDC2FF;
+  --afj-color-selected-surface: #2A2456;
+  --afj-color-badge: #ECE8F8;
+  --afj-color-badge-contrast: #15122B;
+  --afj-color-base: #82CDA2;
+  --afj-color-sun: #F5C15A;
+  --afj-color-sun-strong: #F5C15A;
+  --afj-color-sun-surface: #3A2E14;
+  --afj-color-sky-text: #F3F0FF;
+  --afj-color-photo-mat: #2A2833;
+  --afj-color-scrim: #05040ECC;
+  --afj-sky-gradient: linear-gradient(172deg, #2E2670 0%, #211C55 45%, #151233 100%);
+  --afj-sky-orb: radial-gradient(circle at 42% 40%, #FFFDF2 0%, #EDE6CF 45%, #CFC6AC 70%, rgba(207, 198, 172, 0) 71%);
+  --afj-sky-orb-glow: rgba(220, 214, 255, 0.28);
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; padding: var(--afj-spacing-lg) var(--afj-spacing-md) var(--afj-spacing-xxl);
+  font-family: var(--afj-font-family); font-size: var(--afj-font-size-md); line-height: var(--afj-line-height-normal);
+  color: var(--afj-color-text); background: var(--afj-color-background);
+}
+h1, h2, h3 { text-wrap: balance; }
+h1 {
+  margin: 0 0 var(--afj-spacing-lg); font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-xl);
+  font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-tight); letter-spacing: -0.02em; overflow-wrap: anywhere;
+}
+a { color: var(--afj-color-primary); }
+:focus-visible { outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icon { inline-size: var(--afj-size-icon); block-size: var(--afj-size-icon); flex-shrink: 0; }
+.icon--large { inline-size: var(--afj-size-icon-large); block-size: var(--afj-size-icon-large); flex-shrink: 0; }
+.is-focus { outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset); border-radius: var(--afj-radius-sm); }
+
+/* ---------- Habillage de la maquette (hors site) ---------- */
+
+.mq-intro { max-width: 1120px; margin: 0 auto var(--afj-spacing-xl); }
+.mq-intro h1 { margin-bottom: var(--afj-spacing-sm); }
+.mq-intro p { margin: 0 0 var(--afj-spacing-sm); max-width: 80ch; color: var(--afj-color-text-muted); }
+.mq-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--afj-spacing-sm); margin-top: var(--afj-spacing-md); }
+.mq-theme[aria-pressed="true"] { background: var(--afj-color-selected-surface); border: var(--afj-size-border-width-strong) solid var(--afj-color-selected); }
+.mq-section { max-width: 1440px; margin: 0 auto var(--afj-spacing-xxl); }
+.mq-section > h2 {
+  margin: 0 0 var(--afj-spacing-xs); font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-lg);
+  font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight);
+}
+.mq-section > p { margin: 0 0 var(--afj-spacing-md); max-width: 90ch; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.mq-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--afj-spacing-lg); margin-bottom: var(--afj-spacing-lg); }
+.mq-frame { margin: 0; min-width: 0; }
+.mq-frame--mobile { flex: 0 0 320px; width: 320px; max-width: 100%; }
+.mq-frame--wide { width: min(100%, 1074px); }
+.mq-frame figcaption { margin-bottom: var(--afj-spacing-xs); font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-text-muted); }
+.mq-screen {
+  container: screen / inline-size; position: relative; overflow: hidden; background: var(--afj-color-background);
+  border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-md);
+}
+.mq-screen--phone-modal { block-size: 600px; }
+.mq-screen--wide-modal { block-size: 700px; }
+.mq-omitted {
+  margin: 0; padding: var(--afj-spacing-sm) var(--afj-spacing-md); font-size: var(--afj-font-size-sm); font-style: italic;
+  color: var(--afj-color-text-muted); border: var(--afj-size-border-width) dashed var(--afj-color-border); border-radius: var(--afj-radius-sm);
+}
+.mq-note { margin: var(--afj-spacing-xs) 0 0; font-size: var(--afj-font-size-sm); font-style: italic; color: var(--afj-color-text-muted); }
+
+/* ---------- En-tête du site ---------- */
+
+.site-header { background: var(--afj-color-background); border-bottom: var(--afj-size-border-width) solid var(--afj-color-divider); }
+.site-header__inner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--afj-spacing-xs) var(--afj-spacing-md);
+  max-width: var(--afj-size-content-max-width); margin-inline: auto; padding: var(--afj-spacing-sm) var(--afj-spacing-md);
+}
+.site-header__brand {
+  display: inline-flex; align-items: center; gap: var(--afj-spacing-sm); min-height: var(--afj-size-touch-target);
+  font-family: var(--afj-font-family-display); font-weight: var(--afj-font-weight-semibold); letter-spacing: -0.01em;
+  color: var(--afj-color-text); text-decoration: none;
+}
+.logo { inline-size: var(--afj-size-logo); block-size: var(--afj-size-logo); flex-shrink: 0; }
+.site-header__account { display: flex; align-items: center; gap: var(--afj-spacing-sm); margin-inline-start: auto; }
+.site-header__avatar {
+  display: inline-grid; place-items: center; inline-size: var(--afj-size-avatar); block-size: var(--afj-size-avatar);
+  border-radius: 50%; font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-bold);
+  color: var(--afj-color-text); background: var(--afj-color-sun-surface);
+}
+.site-header .button { min-height: var(--afj-size-touch-target); padding: 0 var(--afj-spacing-md); font-size: var(--afj-font-size-sm); background: var(--afj-color-surface-hover); border-color: transparent; }
+main { max-width: var(--afj-size-content-max-width); margin: 0 auto; padding: var(--afj-spacing-lg) var(--afj-spacing-md); }
+
+/* ---------- Boutons, liens ---------- */
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--afj-spacing-xs);
+  min-height: var(--afj-size-touch-target); padding: 0 var(--afj-spacing-lg);
+  border: var(--afj-size-border-width) solid transparent; border-radius: var(--afj-radius-pill);
+  font: inherit; font-weight: var(--afj-font-weight-semibold); text-align: center; text-decoration: none; cursor: pointer;
+}
+.button--primary { min-height: var(--afj-size-control); width: 100%; white-space: normal; color: var(--afj-color-primary-contrast); background: var(--afj-color-primary); }
+.button--secondary { color: var(--afj-color-text); background: transparent; border-color: var(--afj-color-border); }
+.link-button { min-height: var(--afj-size-control); white-space: normal; }
+.button[aria-disabled="true"] { cursor: progress; }
+@media (hover: hover) {
+  .button--primary:not([aria-disabled="true"]):hover { background: var(--afj-color-primary-hover); }
+  .button--secondary:hover { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); }
+}
+.button--primary:active { background: var(--afj-color-primary-active); }
+.button--secondary:active { background: var(--afj-color-divider); }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: var(--afj-spacing-xs); min-block-size: var(--afj-size-touch-target);
+  margin-bottom: var(--afj-spacing-xs); color: var(--afj-color-primary); text-decoration: underline; text-decoration-thickness: var(--afj-size-border-width);
+}
+.text-link {
+  display: inline-flex; align-items: center; justify-self: start; min-block-size: var(--afj-size-touch-target);
+  font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-primary);
+  text-decoration: underline; text-decoration-thickness: var(--afj-size-border-width);
+}
+.text-link:focus-visible { border-radius: var(--afj-radius-sm); }
+@media (hover: hover) { .text-link:hover { color: var(--afj-color-primary-hover); text-decoration-thickness: var(--afj-size-border-width-strong); } }
+.text-link:active { color: var(--afj-color-primary-active); }
+
+/* ---------- Alertes ---------- */
+
+.form-alert {
+  display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); padding: var(--afj-spacing-md); padding-inline-start: var(--afj-spacing-lg);
+  background: var(--afj-color-danger-surface); border-left: var(--afj-size-accent-bar) solid var(--afj-color-danger); border-radius: var(--afj-radius-md);
+}
+.form-alert .icon { color: var(--afj-color-danger); }
+.form-alert__content { display: flex; flex-direction: column; align-items: flex-start; gap: var(--afj-spacing-sm); min-width: 0; }
+.form-alert__content p { margin: 0; }
+.form-alert__content a { display: inline-flex; align-items: center; min-height: var(--afj-size-touch-target); color: var(--afj-color-text); font-weight: var(--afj-font-weight-semibold); }
+.form-alert--info { background: var(--afj-color-info-surface); border-left-color: var(--afj-color-info); }
+.form-alert--info .icon { color: var(--afj-color-info); }
+
+/* ---------- Page d'une pose (extrait) ---------- */
+
+.pose-hero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; gap: var(--afj-spacing-md); margin-bottom: var(--afj-spacing-lg);
+  padding: var(--afj-spacing-md) var(--afj-spacing-md) calc(var(--afj-size-horizon) + var(--afj-spacing-lg));
+  color: var(--afj-color-sky-text); background: var(--afj-sky-gradient); border-radius: var(--afj-radius-lg);
+}
+.pose-hero::before {
+  content: ''; position: absolute; z-index: -1; top: calc(var(--afj-spacing-md) + var(--afj-size-touch-target) - var(--afj-size-orb));
+  right: calc(var(--afj-size-orb) / -3); width: var(--afj-size-orb); height: var(--afj-size-orb); border-radius: 50%;
+  background: var(--afj-sky-orb); box-shadow: 0 0 5rem 1.875rem var(--afj-sky-orb-glow);
+}
+.pose-hero__horizon { position: absolute; z-index: -1; right: 0; bottom: 0; left: 0; width: 100%; height: var(--afj-size-horizon); fill: var(--afj-color-background); }
+.pose-hero .back-link { margin: 0; color: var(--afj-color-sky-text); }
+.pose-hero h1 { margin: 0; font-size: var(--afj-font-size-xxl); font-weight: var(--afj-font-weight-bold); line-height: 0.95; letter-spacing: -0.04em; }
+.pose-page__body { display: grid; gap: var(--afj-spacing-lg); align-items: start; }
+.pose-page__actions { display: flex; flex-direction: column; gap: var(--afj-spacing-sm); }
+.pose-page__actions .button { width: 100%; }
+
+/* ---------- Page « Proposer une photo » ---------- */
+
+.photo-page { max-width: var(--afj-size-form-wide-max-width); margin: 0 auto; }
+.photo-page h1 { margin-bottom: var(--afj-spacing-sm); }
+.photo-page__intro { display: grid; gap: var(--afj-spacing-xs); margin: 0 0 var(--afj-spacing-md); color: var(--afj-color-text-muted); }
+.photo-page__intro p { margin: 0; }
+.photo-form { display: grid; gap: var(--afj-spacing-lg); }
+.photo-page .photo-charter { margin-bottom: var(--afj-spacing-lg); }
+
+/* Story 11 : le repli « Ce qu'un validateur vérifie », rendu de repli-descriptions-etiquettes.md. */
+.photo-charter__summary {
+  display: inline-flex; align-items: center; gap: var(--afj-spacing-xs); min-block-size: var(--afj-size-touch-target);
+  font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-primary); list-style: none; cursor: pointer;
+}
+.photo-charter__summary::-webkit-details-marker { display: none; }
+.photo-charter__summary:focus-visible { border-radius: var(--afj-radius-sm); }
+.photo-charter__summary:active { color: var(--afj-color-primary-active); }
+.photo-charter[open] > .photo-charter__summary .icon { transform: rotate(180deg); }
+@media (hover: hover) { .photo-charter__summary:hover { color: var(--afj-color-primary-hover); text-decoration: underline; } }
+.photo-charter__list {
+  display: grid; gap: var(--afj-spacing-sm); margin: var(--afj-spacing-xs) 0 0;
+  padding: var(--afj-spacing-md) var(--afj-spacing-md) var(--afj-spacing-md) calc(var(--afj-spacing-md) + var(--afj-spacing-lg));
+  font-size: var(--afj-font-size-sm); background: var(--afj-color-surface-hover); border-radius: var(--afj-radius-sm); overflow-wrap: anywhere;
+}
+.photo-charter__list strong { font-weight: var(--afj-font-weight-semibold); }
+.photo-charter__list li::marker { font-weight: var(--afj-font-weight-semibold); }
+
+.field { display: grid; gap: var(--afj-spacing-xs); min-width: 0; }
+.field label { margin-bottom: var(--afj-spacing-xs); font-weight: var(--afj-font-weight-semibold); }
+.field input, .field textarea {
+  width: 100%; min-width: 0; min-height: var(--afj-size-control); padding: 0 var(--afj-spacing-md); font: inherit; color: var(--afj-color-text);
+  background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-md);
+}
+.field textarea { padding: var(--afj-spacing-sm) var(--afj-spacing-md); resize: vertical; overflow-wrap: anywhere; }
+.field__help { margin: 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.field__help b { font-weight: var(--afj-font-weight-semibold); }
+.field__counter { margin: 0; text-align: end; font-size: var(--afj-font-size-sm); font-variant-numeric: tabular-nums; color: var(--afj-color-text-muted); }
+.field__optional { font-weight: var(--afj-font-weight-regular); }
+
+.photo-field { display: grid; gap: var(--afj-spacing-xs); min-width: 0; }
+.photo-field__label { font-weight: var(--afj-font-weight-semibold); }
+.photo-field__choose { justify-self: start; min-height: var(--afj-size-control); margin-top: var(--afj-spacing-xs); }
+.photo-field__preview { margin-top: var(--afj-spacing-xs); border-radius: var(--afj-radius-md); background: var(--afj-color-photo-mat); overflow: hidden; }
+.photo-field__preview .photo-img { max-block-size: var(--afj-size-photo-max-height); }
+.photo-field__summary { margin: var(--afj-spacing-xs) 0 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.photo-field__change { justify-self: start; margin-top: var(--afj-spacing-xs); padding: 0 var(--afj-spacing-md); }
+.photo-img { display: block; inline-size: 100%; block-size: auto; }
+
+/* Story 11 : la phrase d'usage, avant la case des droits, dans le même groupe. */
+.confirm { display: grid; gap: var(--afj-spacing-sm); }
+.photo-usage {
+  margin: 0; padding: var(--afj-spacing-sm) var(--afj-spacing-md); font-size: var(--afj-font-size-sm); color: var(--afj-color-text);
+  background: var(--afj-color-surface-hover); border-radius: var(--afj-radius-sm); overflow-wrap: anywhere;
+}
+.confirm-box {
+  display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); min-block-size: var(--afj-size-control);
+  padding: var(--afj-spacing-sm) var(--afj-spacing-md); overflow-wrap: anywhere;
+  background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-md); cursor: pointer;
+}
+.confirm-box input { flex: none; inline-size: var(--afj-size-icon); block-size: var(--afj-size-icon); margin: 0.125rem 0 0; accent-color: var(--afj-color-selected); }
+.confirm-box:has(input:checked) {
+  padding: calc(var(--afj-spacing-sm) - var(--afj-size-border-width)) calc(var(--afj-spacing-md) - var(--afj-size-border-width));
+  background: var(--afj-color-selected-surface); border: var(--afj-size-border-width-strong) solid var(--afj-color-selected);
+}
+.form-actions { display: flex; flex-direction: column; gap: var(--afj-spacing-md); }
+
+/* Story 11 : le panneau d'arrêt (structure de panneau-sans-flow.md), à la place du formulaire. */
+.stop-panel {
+  display: grid; gap: var(--afj-spacing-md); justify-items: start; padding: var(--afj-spacing-lg);
+  background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-lg);
+}
+.stop-panel .icon--large { color: var(--afj-color-info); }
+.stop-panel__title {
+  margin: 0; font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-lg); font-weight: var(--afj-font-weight-medium);
+  line-height: var(--afj-line-height-tight); overflow-wrap: anywhere;
+}
+.stop-panel p { margin: 0; }
+.stop-panel .button { width: 100%; }
+
+/* ---------- Panneau de succès (Soleil et Lune) ---------- */
+
+.success-panel {
+  padding: var(--afj-spacing-lg) var(--afj-spacing-md) var(--afj-spacing-lg) var(--afj-spacing-lg);
+  background: var(--afj-color-success-surface); border-radius: var(--afj-radius-lg);
+}
+.success-panel .burst { display: block; inline-size: var(--afj-size-burst); block-size: var(--afj-size-burst); margin-bottom: var(--afj-spacing-sm); color: var(--afj-color-sun); }
+.success-panel__title {
+  margin: 0; font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-lg); font-weight: var(--afj-font-weight-semibold);
+  line-height: var(--afj-line-height-tight); overflow-wrap: anywhere;
+}
+.success-panel__text { margin: var(--afj-spacing-sm) 0 0; }
+.proposal-success__actions { display: flex; flex-direction: column; gap: var(--afj-spacing-sm); margin-top: var(--afj-spacing-lg); }
+.proposal-success__actions .button { width: 100%; }
+
+/* ---------- Listes de suivi (file, Mes propositions) ---------- */
+
+.follow-up-page { max-width: calc(var(--afj-size-form-wide-max-width) + 2 * var(--afj-spacing-lg) + 2 * var(--afj-size-border-width)); margin: 0 auto; }
+.follow-up-page h1 { margin-bottom: var(--afj-spacing-sm); }
+.follow-up-page__introduction, .follow-up-page__count { margin: 0 0 var(--afj-spacing-sm); color: var(--afj-color-text-muted); }
+.follow-up-page__count { margin-bottom: var(--afj-spacing-lg); }
+.validation-queue { display: grid; gap: var(--afj-spacing-md); margin: 0; padding: 0; list-style: none; }
+
+.proposal-card {
+  padding: var(--afj-spacing-md); background: var(--afj-color-surface);
+  border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-lg);
+}
+.proposal-card__name {
+  margin: 0 0 var(--afj-spacing-xs); font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-lg);
+  font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight); overflow-wrap: anywhere;
+}
+.proposal-card__contributor, .my-proposal__submitted { margin: 0 0 var(--afj-spacing-md); font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); overflow-wrap: anywhere; }
+.proposal-card__contributor strong { font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-text); }
+.proposal-card__decision {
+  display: grid; gap: var(--afj-spacing-md); margin-top: var(--afj-spacing-md); padding-top: var(--afj-spacing-md);
+  border-top: var(--afj-size-border-width) dashed var(--afj-color-divider);
+}
+.proposal-card__actions { display: flex; flex-direction: column; gap: var(--afj-spacing-md); }
+.proposal-card__actions .button { width: 100%; min-height: var(--afj-size-control); white-space: normal; }
+.proposal-card__maximum { margin: 0; }
+
+/* Story 11 : l'aperçu d'une photo proposée (carte-photo-proposee.md). */
+.proposal-photo { display: grid; gap: var(--afj-spacing-xs); margin: 0; min-width: 0; }
+.proposal-photo__frame { display: block; background: var(--afj-color-photo-mat); border-radius: var(--afj-radius-md); overflow: hidden; }
+.proposal-photo--review .photo-img { max-block-size: var(--afj-size-photo-review-max-height); }
+.proposal-photo--follow-up .photo-img { max-block-size: var(--afj-size-photo-follow-up-max-height); }
+.proposal-photo__credit { font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); overflow-wrap: anywhere; }
+.proposal-photo__unavailable {
+  display: flex; align-items: center; gap: var(--afj-spacing-sm); min-block-size: calc(2 * var(--afj-size-control)); padding: var(--afj-spacing-md);
+  font-size: var(--afj-font-size-sm); color: var(--afj-color-text); background: var(--afj-color-photo-mat); border-radius: var(--afj-radius-md);
+}
+.proposal-photo__unavailable .icon--large { color: var(--afj-color-text-muted); }
+
+.enlarge {
+  position: relative; display: block; inline-size: 100%; padding: 0; border: 0; font: inherit; color: inherit;
+  background: var(--afj-color-photo-mat); border-radius: var(--afj-radius-md); overflow: hidden; cursor: zoom-in;
+}
+.enlarge__zoom {
+  position: absolute; inset-block-end: var(--afj-spacing-sm); inset-inline-end: var(--afj-spacing-sm); display: grid; place-items: center;
+  inline-size: var(--afj-size-touch-target); block-size: var(--afj-size-touch-target); border-radius: 50%;
+  color: var(--afj-color-text); background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-border);
+}
+@media (hover: hover) { .enlarge:hover .enlarge__zoom { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); } }
+.enlarge:active .enlarge__zoom { background: var(--afj-color-divider); }
+
+.alt-text { display: grid; gap: var(--afj-spacing-xs); margin: var(--afj-spacing-md) 0 0; }
+.alt-text dt { font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); }
+.alt-text dd { margin: 0; overflow-wrap: anywhere; }
+.alt-text__none { color: var(--afj-color-text-muted); }
+.proposal-card__room { margin: var(--afj-spacing-md) 0 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); font-variant-numeric: tabular-nums; }
+
+/* Mes propositions */
+.my-proposal__decision { display: grid; gap: var(--afj-spacing-md); }
+.my-proposal__photo { margin-top: var(--afj-spacing-md); padding-top: var(--afj-spacing-md); border-top: var(--afj-size-border-width) solid var(--afj-color-divider); }
+.my-proposal-status { display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); }
+.my-proposal-status .icon { color: var(--afj-color-text-muted); }
+.my-proposal-status--success .icon { color: var(--afj-color-success); }
+.my-proposal-status--information .icon { color: var(--afj-color-info); }
+.my-proposal-status__text { margin: 0; font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-tight); overflow-wrap: anywhere; }
+.my-proposal-status__consequence { margin: var(--afj-spacing-xs) 0 0; color: var(--afj-color-text-muted); }
+.my-proposal__validator-text { display: grid; gap: var(--afj-spacing-xs); }
+.my-proposal__validator-text p { margin: 0; }
+.my-proposal__validator-text-label { font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); }
+.my-proposal__validator-text-content { overflow-wrap: anywhere; }
+.my-proposal__published { display: grid; gap: 0; }
+.my-proposal__contact { margin: 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); overflow-wrap: anywhere; }
+
+.my-proposal__withdraw {
+  container-type: inline-size; display: grid; gap: var(--afj-spacing-md); margin-top: var(--afj-spacing-md); padding-top: var(--afj-spacing-md);
+  border-top: var(--afj-size-border-width) dashed var(--afj-color-divider);
+}
+.my-proposal__withdraw > .button { width: 100%; min-height: var(--afj-size-control); }
+.form-confirm {
+  container-type: inline-size; display: grid; gap: var(--afj-spacing-md); padding: var(--afj-spacing-md);
+  background: var(--afj-color-background); border-radius: var(--afj-radius-md);
+}
+.form-confirm__question { margin: 0; font-weight: var(--afj-font-weight-semibold); }
+.form-confirm__text { margin: calc(-1 * var(--afj-spacing-sm)) 0 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.zone-actions { display: flex; flex-wrap: wrap; gap: var(--afj-spacing-sm); }
+.zone-actions .button { inline-size: 100%; min-height: var(--afj-size-control); white-space: normal; }
+@container (width >= 22em) { .zone-actions .button { inline-size: auto; } }
+
+/* Récapitulatif des ajustements (variante contributeur) */
+.summary-key { display: flex; flex-wrap: wrap; align-items: center; gap: var(--afj-spacing-xs); margin: 0 0 var(--afj-spacing-sm); font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.summary-list {
+  display: grid; gap: var(--afj-spacing-sm); margin: 0; padding: var(--afj-spacing-md); background: var(--afj-color-background);
+  border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-md);
+}
+.adjustment + .adjustment { padding-top: var(--afj-spacing-sm); border-top: var(--afj-size-border-width) solid var(--afj-color-divider); }
+.adjustment dt { margin-bottom: var(--afj-spacing-xs); font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); }
+.adjustment dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--afj-spacing-sm); margin: 0; }
+.adjustment__proposed { color: var(--afj-color-text-muted); text-decoration: line-through; overflow-wrap: anywhere; }
+.adjustment__retained { font-weight: var(--afj-font-weight-semibold); overflow-wrap: anywhere; }
+.adjustment .icon { align-self: center; color: var(--afj-color-text-muted); }
+.zone-title { margin: 0 0 var(--afj-spacing-xs); font-size: var(--afj-font-size-md); font-weight: var(--afj-font-weight-bold); line-height: var(--afj-line-height-tight); }
+
+/* Compte rendu de décision, en place de la carte. */
+.decision-report {
+  display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); padding: var(--afj-spacing-md); padding-inline-start: var(--afj-spacing-lg);
+  background: var(--afj-color-success-surface); border-left: var(--afj-size-accent-bar) solid var(--afj-color-success); border-radius: var(--afj-radius-md);
+}
+.decision-report .icon { color: var(--afj-color-success); }
+.decision-report--rejected { background: var(--afj-color-info-surface); border-left-color: var(--afj-color-info); }
+.decision-report--rejected .icon { color: var(--afj-color-info); }
+.decision-report__content { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.decision-report__title { margin: 0; font-size: var(--afj-font-size-md); font-weight: var(--afj-font-weight-bold); line-height: var(--afj-line-height-tight); overflow-wrap: anywhere; }
+.decision-report__text { margin: var(--afj-spacing-xs) 0 0; }
+
+/* ---------- Dialogue d'agrandissement ---------- */
+
+.mq-backdrop { position: absolute; inset: 0; background: var(--afj-color-scrim); }
+.photo-viewer {
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--afj-spacing-md);
+  margin: 0; padding: var(--afj-spacing-md); color: var(--afj-color-text); background: var(--afj-color-surface); border: 0;
+}
+.photo-viewer__header { display: flex; align-items: center; justify-content: space-between; gap: var(--afj-spacing-sm); }
+.photo-viewer__title {
+  margin: 0; min-width: 0; font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-md);
+  font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight); overflow-wrap: anywhere;
+}
+.photo-viewer__header .button { flex: none; padding: 0 var(--afj-spacing-md); }
+.photo-viewer__stage { position: relative; min-block-size: 0; background: var(--afj-color-photo-mat); border-radius: var(--afj-radius-md); overflow: hidden; }
+.photo-viewer__stage .photo-img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.photo-viewer__footer { display: grid; gap: var(--afj-spacing-sm); }
+.photo-viewer__credit { margin: 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); overflow-wrap: anywhere; }
+.photo-viewer__nav { display: grid; gap: var(--afj-spacing-sm); }
+.photo-viewer__nav .button { inline-size: 100%; padding: 0 var(--afj-spacing-md); }
+/* Story 11 : signaler la photo (lien mailto + adresse lisible). */
+.photo-viewer__report { display: grid; justify-items: start; }
+.photo-viewer__report .text-link { font-size: var(--afj-font-size-sm); }
+.photo-viewer__report-address { margin: 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); user-select: text; overflow-wrap: anywhere; }
+
+/* ---------- Grand écran (par cadre) ---------- */
+
+@container screen (width >= 40em) {
+  .site-header__inner, main { padding-inline: var(--afj-spacing-lg); }
+  .pose-hero { padding: var(--afj-spacing-lg) var(--afj-spacing-xl) calc(var(--afj-size-horizon) + var(--afj-spacing-xl)); }
+  .pose-hero h1 { font-size: var(--afj-font-size-display); }
+  .pose-page__actions { flex-flow: row wrap; gap: var(--afj-spacing-md); }
+  .pose-page__actions .button { width: auto; }
+  .photo-page--carded {
+    margin-top: var(--afj-spacing-xl); padding: var(--afj-spacing-xl);
+    max-width: calc(var(--afj-size-form-wide-max-width) + 2 * var(--afj-spacing-xl));
+    background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-lg);
+  }
+  .photo-page--carded .confirm-box { background: var(--afj-color-surface); }
+  .form-actions, .proposal-success__actions, .proposal-card__actions { flex-flow: row wrap; }
+  .form-actions .button, .proposal-success__actions .button, .proposal-card__actions .button, .stop-panel .button, .my-proposal__withdraw > .button { width: auto; }
+  .stop-panel { padding: var(--afj-spacing-xl); }
+  .proposal-card { padding: var(--afj-spacing-lg); }
+  .success-panel { padding: var(--afj-spacing-lg); }
+  .photo-viewer {
+    inset: var(--afj-spacing-xl); max-inline-size: var(--afj-size-content-max-width); margin-inline: auto;
+    padding: var(--afj-spacing-lg); border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-lg);
+  }
+  .photo-viewer__title { font-size: var(--afj-font-size-lg); }
+  .photo-viewer__footer { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--afj-spacing-md); }
+  .photo-viewer__credit { flex: 1; padding-top: calc((var(--afj-size-touch-target) - 1.5em) / 2); }
+  .photo-viewer__nav { display: flex; flex-wrap: wrap; }
+  .photo-viewer__nav .button { inline-size: auto; }
+}
+
+@media (forced-colors: active) {
+  .proposal-card, .stop-panel, .form-confirm, .photo-viewer, .confirm-box, .photo-usage, .photo-charter__list { border: var(--afj-size-border-width) solid CanvasText; }
+  .proposal-photo__frame, .enlarge, .enlarge__zoom, .proposal-photo__unavailable, .photo-viewer__stage { border: var(--afj-size-border-width) solid CanvasText; }
+  .text-link, .photo-charter__summary { color: LinkText; }
+  .pose-hero::before, .pose-hero__horizon { display: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="logo" viewBox="0 0 30 30"><circle cx="15" cy="11" r="6" style="fill: var(--afj-color-sun)"/><path d="M3 27a12 12 0 0 1 24 0z" style="fill: var(--afj-color-base)"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 20 20"><path d="M4.5 7.5 10 13l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 20 20"><path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 20 20"><path d="M4 10h11M11 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-error" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="5.8" r="1.2" fill="currentColor"/><line x1="10" y1="9" x2="10" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-success" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><polyline points="6,10.5 8.8,13.2 14,7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="10,5.5 10,10 13.5,12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m12.6 12.6 4.4 4.4M8.5 6v5M6 8.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 13a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.5 13h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-burst" viewBox="0 0 54 54"><circle cx="27" cy="27" r="10" fill="currentColor"/><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M27 4v7M27 43v7M4 27h7M43 27h7M10.7 10.7l5 5M38.3 38.3l5 5M10.7 43.3l5-5M38.3 15.7l5-5"/></g></symbol>
+    <symbol id="horizon" viewBox="0 0 1200 26" preserveAspectRatio="none"><path d="M0 14C150 0 300 26 450 13S750 0 900 13s200 11 300-3V26H0z"/></symbol>
+
+    <!-- Photos de remplacement (mêmes dessins que la maquette de la story 10), proportions réelles. -->
+    <linearGradient id="g-wall-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7D8C3"/><stop offset="1" stop-color="#CDB89E"/></linearGradient>
+    <linearGradient id="g-wall-cool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFDCE2"/><stop offset="1" stop-color="#AFC0C8"/></linearGradient>
+    <linearGradient id="g-park" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D9A6"/><stop offset="1" stop-color="#E4B98A"/></linearGradient>
+    <symbol id="ph-bird-side" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="url(#g-wall-warm)"/><circle cx="338" cy="62" r="30" fill="#F6E3B4"/>
+      <rect y="232" width="400" height="68" fill="#A88E72"/><rect x="58" y="228" width="290" height="8" rx="3" fill="#5D6F7A"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M110 220H198" stroke="#2F3F4C" stroke-width="15"/><path d="M198 220 232 150" stroke="#2F3F4C" stroke-width="12"/>
+        <path d="M128 218 268 160" stroke="#2F3F4C" stroke-width="8"/><path d="M168 140H300" stroke="#7A3F4F" stroke-width="15"/>
+        <path d="M168 140 106 132" stroke="#7A3F4F" stroke-width="11"/><path d="M286 143 268 160" stroke="#7A3F4F" stroke-width="8"/>
+      </g>
+      <circle cx="94" cy="216" r="13" fill="#2F3F4C"/><circle cx="318" cy="137" r="13" fill="#7A3F4F"/>
+    </symbol>
+    <symbol id="ph-bird-front" viewBox="0 0 300 400">
+      <rect width="300" height="400" fill="url(#g-wall-cool)"/><rect y="320" width="300" height="80" fill="#8F7D6B"/>
+      <rect x="40" y="316" width="220" height="8" rx="3" fill="#5D6F7A"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M134 318V214M166 318V214" stroke="#2F3F4C" stroke-width="12"/><path d="M150 190 52 176M150 190l98-14" stroke="#7A3F4F" stroke-width="10"/>
+        <path d="M118 318 96 286M182 318l22-32" stroke="#2F3F4C" stroke-width="8"/>
+      </g>
+      <ellipse cx="150" cy="198" rx="22" ry="30" fill="#7A3F4F"/><circle cx="150" cy="156" r="16" fill="#7A3F4F"/><ellipse cx="150" cy="330" rx="26" ry="10" fill="#2F3F4C"/>
+    </symbol>
+    <symbol id="ph-throne" viewBox="0 0 200 300">
+      <rect width="200" height="300" fill="url(#g-park)"/><rect y="262" width="200" height="38" fill="#7D9A6A"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M52 256H110" stroke="#2F3F4C" stroke-width="13"/><path d="M110 256 112 166" stroke="#2F3F4C" stroke-width="11"/>
+        <path d="M70 252 106 186" stroke="#2F3F4C" stroke-width="7"/><path d="M112 160 108 98" stroke="#7A3F4F" stroke-width="13"/>
+        <path d="M112 160 140 164 116 196" stroke="#7A3F4F" stroke-width="9"/><path d="M109 112 134 150" stroke="#7A3F4F" stroke-width="7"/>
+      </g>
+      <circle cx="40" cy="253" r="11" fill="#2F3F4C"/><circle cx="106" cy="80" r="12" fill="#7A3F4F"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="mq-intro">
+  <h1>Story 11 « Proposer des photos d'une pose » : maquette</h1>
+  <p>Écrans de <code>docs/design/ecrans/11-proposer-une-photo.md</code> et <code>composants/carte-photo-proposee.md</code>, avec les valeurs de <code>@acrofunjam/ui-tokens</code>. Chaque état est montré à 320 px et, quand c'est utile, sur grand écran ; les cadres réagissent à leur propre largeur. Libellés : ceux des scénarios et de la carte du 2026-11-27 ; charte : texte de l'acroyoga-expert.</p>
+  <p>Deux tokens nouveaux : <code>sizes.photoReviewMaxHeight</code> (320 px, aperçu dans la file) et <code>sizes.photoFollowUpMaxHeight</code> (240 px, aperçu dans « Mes propositions »). Aucune couleur nouvelle. Les photos sont des dessins de remplacement : Throne en portrait 2:3, Bird vue de face en 3:4, Bird vue de profil en 4:3.</p>
+  <div class="mq-toolbar" role="group" aria-label="Thème de la maquette">
+    <button type="button" class="button button--secondary mq-theme" data-theme-choice="light" aria-pressed="false">Aube (clair)</button>
+    <button type="button" class="button button--secondary mq-theme" data-theme-choice="dark" aria-pressed="false">Nuit (sombre)</button>
+  </div>
+</div>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-invite">
+  <h2 id="mq-invite">1. Page de Throne : l'invitation « Proposer une photo »</h2>
+  <p>Troisième lien du groupe « Proposer… », secondaire, icône plus ; nom accessible « Proposer une photo de Throne ». Absent pour un visiteur, un validateur (qui garde « Ajouter une photo ») et une pose à 5 photos, sans place réservée.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Alice connectée, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Throne</h1>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <p class="mq-omitted">Photos de Throne, étiquettes (inchangées)</p>
+            <div class="pose-page__actions">
+              <a class="button button--primary link-button" href="#">Proposer une transition depuis Throne</a>
+              <a class="button button--secondary link-button" href="#">Proposer une modification</a>
+              <a class="button button--secondary link-button" href="#"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Proposer une photo<span class="visually-hidden"> de Throne</span></a>
+            </div>
+            <p class="mq-omitted">Légende, transitions</p>
+          </div>
+        </main>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Alice connectée, grand écran : les trois actions en ligne</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Throne</h1>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <p class="mq-omitted">Photos de Throne, étiquettes (inchangées)</p>
+            <div class="pose-page__actions">
+              <a class="button button--primary link-button" href="#">Proposer une transition depuis Throne</a>
+              <a class="button button--secondary link-button" href="#">Proposer une modification</a>
+              <a class="button button--secondary link-button" href="#"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Proposer une photo<span class="visually-hidden"> de Throne</span></a>
+            </div>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-form">
+  <h2 id="mq-form">2. Page « Proposer une photo de Throne » : nominal</h2>
+  <p>Mêmes champs que « Ajouter une photo » (story 10). Changent : l'introduction en deux phrases, le repli « Ce qu'un validateur vérifie » avant le champ Photo, la phrase d'usage avant la case des droits (sur <code>surfaceHover</code>, en <code>text</code>), le bouton « Proposer la photo ».</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Arrivée, repli fermé, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="photo-page">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1 tabindex="-1">Proposer une photo de Throne</h1>
+            <div class="photo-page__intro">
+              <p>Un validateur vérifiera ta photo avant qu'elle soit présentée sur la page de Throne.</p>
+              <p>Tous les champs sont obligatoires, sauf le texte alternatif.</p>
+            </div>
+            <details class="photo-charter">
+              <summary class="photo-charter__summary">Ce qu'un validateur vérifie<svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+            </details>
+            <form class="photo-form">
+              <div class="photo-field">
+                <span class="photo-field__label" id="m1-photo">Photo</span>
+                <p class="field__help">JPEG, PNG, WebP ou HEIC, au moins 800 pixels sur le plus petit côté.</p>
+                <button type="button" class="button button--secondary photo-field__choose" aria-describedby="m1-photo"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg>Choisir une photo</button>
+              </div>
+              <div class="field">
+                <label for="m1-alt">Texte alternatif <span class="field__optional">(facultatif)</span></label>
+                <textarea id="m1-alt" rows="3"></textarea>
+                <p class="field__help">Décris la pose pour qui ne voit pas la photo : ce que font la base et le flyer. Inutile d'écrire « Photo de ».</p>
+                <p class="field__counter">0 / 200</p>
+              </div>
+              <div class="field">
+                <label for="m1-credit">Crédit</label>
+                <input id="m1-credit" type="text">
+                <p class="field__help">Le nom de la personne qui a pris la photo, présenté sous elle : « Photo : Léa Martin ». Si tu l'as prise toi-même, écris ton nom.</p>
+                <p class="field__counter">0 / 100</p>
+              </div>
+              <div class="confirm">
+                <p class="photo-usage" id="m1-usage">Si elle est acceptée, AcroFunJam présente la photo sur la page de Throne, avec son crédit, jusqu'à ce qu'elle soit retirée. AcroFunJam la réduit et en retire les informations cachées du fichier (lieu de la prise de vue, appareil). Pour la faire retirer, écris à <a href="mailto:contact@acrofunjam.fr">contact@acrofunjam.fr</a>.</p>
+                <label class="confirm-box"><input type="checkbox" aria-describedby="m1-usage m1-rights"><span>Je confirme que l'auteur de la photo a autorisé sa publication sur AcroFunJam, que chaque personne photographiée l'a acceptée, et qu'aucune personne mineure n'y est reconnaissable.</span></label>
+                <p class="field__help" id="m1-rights">AcroFunJam garde ta confirmation avec la photo (ton compte et la date).</p>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="button button--primary">Proposer la photo</button>
+                <button type="button" class="button button--secondary">Annuler</button>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Repli ouvert, photo choisie, case cochée, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="photo-page">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <div class="photo-page__intro">
+              <p>Un validateur vérifiera ta photo avant qu'elle soit présentée sur la page de Throne.</p>
+              <p>Tous les champs sont obligatoires, sauf le texte alternatif.</p>
+            </div>
+            <details class="photo-charter" open>
+              <summary class="photo-charter__summary">Ce qu'un validateur vérifie<svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+              <ol class="photo-charter__list">
+                <li><strong>La bonne pose, tenue</strong> : ni l'entrée ni la sortie. Une variante se propose sur la page de sa propre pose.</li>
+                <li><strong>La base et le flyer en entier</strong>, avec les prises et le sol bien visibles, sur une photo nette (de profil si possible).</li>
+                <li><strong>Une base et un flyer.</strong> Un spotter peut être là s'il ne cache pas les prises.</li>
+                <li><strong>Personne d'autre de reconnaissable</strong>, et aucune personne mineure reconnaissable. Recadre ta photo avant de l'envoyer.</li>
+                <li><strong>Une pratique sûre</strong> : un sol adapté, pas de mise en scène risquée, des vêtements qui ne découvrent rien, même tête en bas.</li>
+                <li><strong>Tout le monde est d'accord</strong> : la base, le flyer et l'auteur de la photo. Une photo de festival ou trouvée en ligne n'est pas libre pour autant.</li>
+              </ol>
+            </details>
+            <form class="photo-form">
+              <div class="photo-field">
+                <span class="photo-field__label">Photo</span>
+                <p class="field__help">JPEG, PNG, WebP ou HEIC, au moins 800 pixels sur le plus petit côté.</p>
+                <div class="photo-field__preview"><svg class="photo-img" viewBox="0 0 200 300" aria-hidden="true"><use href="#ph-throne"/></svg></div>
+                <p class="photo-field__summary">throne-profil.jpg · 2,8 Mo · 2000 × 3000 pixels</p>
+                <button type="button" class="button button--secondary photo-field__change">Changer de photo</button>
+              </div>
+              <p class="mq-omitted">Texte alternatif « Throne vu de profil », crédit « Léa Martin »</p>
+              <div class="confirm">
+                <p class="photo-usage">Si elle est acceptée, AcroFunJam présente la photo sur la page de Throne, avec son crédit, jusqu'à ce qu'elle soit retirée. AcroFunJam la réduit et en retire les informations cachées du fichier (lieu de la prise de vue, appareil). Pour la faire retirer, écris à <a href="mailto:contact@acrofunjam.fr">contact@acrofunjam.fr</a>.</p>
+                <label class="confirm-box"><input type="checkbox" checked><span>Je confirme que l'auteur de la photo a autorisé sa publication sur AcroFunJam, que chaque personne photographiée l'a acceptée, et qu'aucune personne mineure n'y est reconnaissable.</span></label>
+                <p class="field__help">AcroFunJam garde ta confirmation avec la photo (ton compte et la date).</p>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="button button--primary">Proposer la photo</button>
+                <button type="button" class="button button--secondary">Annuler</button>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Grand écran : panneau de 640 px, repli ouvert</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="photo-page photo-page--carded">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <div class="photo-page__intro">
+              <p>Un validateur vérifiera ta photo avant qu'elle soit présentée sur la page de Throne.</p>
+              <p>Tous les champs sont obligatoires, sauf le texte alternatif.</p>
+            </div>
+            <details class="photo-charter" open>
+              <summary class="photo-charter__summary">Ce qu'un validateur vérifie<svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+              <ol class="photo-charter__list">
+                <li><strong>La bonne pose, tenue</strong> : ni l'entrée ni la sortie. Une variante se propose sur la page de sa propre pose.</li>
+                <li><strong>La base et le flyer en entier</strong>, avec les prises et le sol bien visibles, sur une photo nette (de profil si possible).</li>
+                <li><strong>Une base et un flyer.</strong> Un spotter peut être là s'il ne cache pas les prises.</li>
+                <li><strong>Personne d'autre de reconnaissable</strong>, et aucune personne mineure reconnaissable. Recadre ta photo avant de l'envoyer.</li>
+                <li><strong>Une pratique sûre</strong> : un sol adapté, pas de mise en scène risquée, des vêtements qui ne découvrent rien, même tête en bas.</li>
+                <li><strong>Tout le monde est d'accord</strong> : la base, le flyer et l'auteur de la photo. Une photo de festival ou trouvée en ligne n'est pas libre pour autant.</li>
+              </ol>
+            </details>
+            <form class="photo-form">
+              <div class="photo-field">
+                <span class="photo-field__label">Photo</span>
+                <p class="field__help">JPEG, PNG, WebP ou HEIC, au moins 800 pixels sur le plus petit côté.</p>
+                <button type="button" class="button button--secondary photo-field__choose"><svg class="icon" aria-hidden="true"><use href="#i-photo"/></svg>Choisir une photo</button>
+              </div>
+              <p class="mq-omitted">Texte alternatif (facultatif), crédit</p>
+              <div class="confirm">
+                <p class="photo-usage">Si elle est acceptée, AcroFunJam présente la photo sur la page de Throne, avec son crédit, jusqu'à ce qu'elle soit retirée. AcroFunJam la réduit et en retire les informations cachées du fichier (lieu de la prise de vue, appareil). Pour la faire retirer, écris à <a href="mailto:contact@acrofunjam.fr">contact@acrofunjam.fr</a>.</p>
+                <label class="confirm-box"><input type="checkbox"><span>Je confirme que l'auteur de la photo a autorisé sa publication sur AcroFunJam, que chaque personne photographiée l'a acceptée, et qu'aucune personne mineure n'y est reconnaissable.</span></label>
+                <p class="field__help">AcroFunJam garde ta confirmation avec la photo (ton compte et la date).</p>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="button button--primary">Proposer la photo</button>
+                <button type="button" class="button button--secondary">Annuler</button>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-stop">
+  <h2 id="mq-stop">3. Blocages à l'arrivée : un panneau d'arrêt à la place du formulaire</h2>
+  <p>Vérifiés dès l'arrivée (UX-61). Ni erreur ni <code>danger</code> : le panneau « aucun flow » (story 9), icône information, action secondaire. L'introduction et le repli disparaissent avec le formulaire ; le <code>h1</code> reste et prend le focus.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>10 photos en attente, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="photo-page">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <section class="stop-panel" aria-labelledby="s1">
+              <svg class="icon--large" aria-hidden="true"><use href="#i-info"/></svg>
+              <h2 id="s1" class="stop-panel__title">Tu as déjà 10 photos en attente de validation, le maximum.</h2>
+              <p>Attends qu'un validateur en traite une, ou retire l'une d'elles depuis tes propositions.</p>
+              <a class="button button--secondary link-button" href="#">Voir mes propositions</a>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Pose à 5 photos (adresse ouverte directement), 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="photo-page">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <section class="stop-panel" aria-labelledby="s2">
+              <svg class="icon--large" aria-hidden="true"><use href="#i-info"/></svg>
+              <h2 id="s2" class="stop-panel__title">Throne a déjà 5 photos, le maximum : il n'est plus possible d'en proposer.</h2>
+              <a class="button button--secondary link-button" href="#">Revenir à Throne</a>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>10 photos en attente, grand écran : le panneau est la seule carte</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="photo-page">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <section class="stop-panel" aria-labelledby="s3">
+              <svg class="icon--large" aria-hidden="true"><use href="#i-info"/></svg>
+              <h2 id="s3" class="stop-panel__title">Tu as déjà 10 photos en attente de validation, le maximum.</h2>
+              <p>Attends qu'un validateur en traite une, ou retire l'une d'elles depuis tes propositions.</p>
+              <a class="button button--secondary link-button" href="#">Voir mes propositions</a>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-errors">
+  <h2 id="mq-errors">4. À l'envoi : limites (information) et incident (erreur)</h2>
+  <p>Alerte en tête du formulaire, focus sur elle, saisie gardée. Les limites sont en variante information ; le rouge reste à l'incident réseau et aux champs.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>5 photos atteintes pendant la saisie, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="photo-page">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <p class="mq-omitted">Introduction, repli</p>
+            <form class="photo-form" style="margin-top: var(--afj-spacing-lg)">
+              <div class="form-alert form-alert--info is-focus" role="alert" tabindex="-1">
+                <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                <div class="form-alert__content">
+                  <p>Throne a atteint 5 photos pendant ta saisie : il n'est plus possible d'en proposer. Ta photo n'a pas été envoyée.</p>
+                  <a href="#">Revenir à Throne</a>
+                </div>
+              </div>
+              <p class="mq-omitted">Champs remplis, tels quels ; « Proposer la photo » retiré</p>
+              <div class="form-actions"><button type="button" class="button button--secondary">Annuler</button></div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Plafond d'envois, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="photo-page">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <p class="mq-omitted">Introduction, repli</p>
+            <form class="photo-form" style="margin-top: var(--afj-spacing-lg)">
+              <div class="form-alert form-alert--info" role="alert">
+                <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                <div class="form-alert__content"><p>Tu as envoyé beaucoup de photos en peu de temps. Réessaie dans une heure.</p></div>
+              </div>
+              <p class="mq-omitted">Champs remplis, case cochée : tout est gardé</p>
+              <div class="form-actions">
+                <button type="button" class="button button--primary">Proposer la photo</button>
+                <button type="button" class="button button--secondary">Annuler</button>
+              </div>
+            </form>
+          </div>
+        </main>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>AcroFunJam injoignable (existant), 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="photo-page">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <form class="photo-form" style="margin-top: var(--afj-spacing-lg)">
+              <div class="form-alert" role="alert">
+                <svg class="icon" aria-hidden="true"><use href="#i-error"/></svg>
+                <div class="form-alert__content">
+                  <p>Impossible de joindre AcroFunJam. Vérifie ta connexion Internet, puis réessaie.</p>
+                  <button type="button" class="button button--secondary">Réessayer</button>
+                </div>
+              </div>
+              <p class="mq-omitted">Champs remplis, tels quels</p>
+            </form>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-success">
+  <h2 id="mq-success">5. Confirmation : trois actions de même poids</h2>
+  <p>Panneau de succès (éclat de soleil, <code>successSurface</code>), titre focalisé ; puis trois liens-boutons secondaires. « Proposer une autre photo de Throne » disparaît si la pose a 5 photos.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Envoyée, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="photo-page">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <div class="success-panel">
+              <svg class="burst" aria-hidden="true"><use href="#i-burst"/></svg>
+              <h2 class="success-panel__title is-focus" tabindex="-1">Merci, ta photo de Throne est envoyée.</h2>
+              <p class="success-panel__text">Elle sera présentée sur la page de Throne une fois acceptée par un validateur.</p>
+            </div>
+            <div class="proposal-success__actions">
+              <a class="button button--secondary link-button" href="#">Voir mes propositions</a>
+              <a class="button button--secondary link-button" href="#">Proposer une autre photo de Throne</a>
+              <a class="button button--secondary link-button" href="#">Revenir à Throne</a>
+            </div>
+          </div>
+        </main>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Envoyée, grand écran : liens en ligne, passage à la ligne attendu</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="photo-page photo-page--carded">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Throne</a>
+            <h1>Proposer une photo de Throne</h1>
+            <div class="success-panel">
+              <svg class="burst" aria-hidden="true"><use href="#i-burst"/></svg>
+              <h2 class="success-panel__title" tabindex="-1">Merci, ta photo de Throne est envoyée.</h2>
+              <p class="success-panel__text">Elle sera présentée sur la page de Throne une fois acceptée par un validateur.</p>
+            </div>
+            <div class="proposal-success__actions">
+              <a class="button button--secondary link-button" href="#">Voir mes propositions</a>
+              <a class="button button--secondary link-button" href="#">Proposer une autre photo de Throne</a>
+              <a class="button button--secondary link-button" href="#">Revenir à Throne</a>
+            </div>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-mine">
+  <h2 id="mq-mine">6. « Mes propositions » : la carte « Photo de Throne »</h2>
+  <p>Statut d'abord, puis l'aperçu (240 px au plus, inerte, entier sur le passe-partout), le crédit et le texte alternatif. Retrait en attente seulement, confirmé sur place, sans rouge ; le compte rendu remplace la carte. Refusée, ou retirée de la pose : pas d'aperçu, pas de cadre.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>En attente, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="follow-up-page">
+            <h1>Mes propositions</h1>
+            <p class="follow-up-page__introduction">Les poses, les modifications, les transitions et les photos que tu proposes apparaissent ici, avec ce qu'elles deviennent.</p>
+            <p class="follow-up-page__count">3 propositions</p>
+            <ul class="validation-queue" role="list">
+              <li><article class="proposal-card" aria-labelledby="mp1">
+                <h2 id="mp1" class="proposal-card__name">Photo de Throne</h2>
+                <p class="my-proposal__submitted">Proposée le <time>2 décembre 2026</time></p>
+                <div class="my-proposal__decision">
+                  <div class="my-proposal-status">
+                    <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+                    <div><p class="my-proposal-status__text"><span class="visually-hidden">Statut : </span>En attente de validation</p>
+                    <p class="my-proposal-status__consequence">Elle sera présentée sur la page de Throne une fois acceptée.</p></div>
+                  </div>
+                </div>
+                <div class="my-proposal__photo">
+                  <figure class="proposal-photo proposal-photo--follow-up">
+                    <div class="proposal-photo__frame"><svg class="photo-img" viewBox="0 0 200 300" role="img" aria-label="Throne vu de profil"><use href="#ph-throne"/></svg></div>
+                    <figcaption class="proposal-photo__credit">Photo : Léa Martin</figcaption>
+                  </figure>
+                  <dl class="alt-text"><dt>Texte alternatif</dt><dd>Throne vu de profil</dd></dl>
+                </div>
+                <div class="my-proposal__withdraw">
+                  <button type="button" class="button button--secondary">Retirer ma proposition<span class="visually-hidden"> de photo de Throne</span></button>
+                </div>
+              </article></li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Confirmation du retrait sur place, puis réseau absent, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <ul class="validation-queue" role="list">
+            <li><article class="proposal-card" aria-labelledby="mp2">
+              <h2 id="mp2" class="proposal-card__name">Photo de Throne</h2>
+              <p class="my-proposal__submitted">Proposée le <time>2 décembre 2026</time></p>
+              <p class="mq-omitted">Statut, aperçu, texte alternatif</p>
+              <div class="my-proposal__withdraw">
+                <div class="form-confirm" role="group" aria-labelledby="mp2-q">
+                  <p id="mp2-q" class="form-confirm__question is-focus" tabindex="-1">Retirer ta proposition de photo de Throne ?</p>
+                  <p class="form-confirm__text">La photo sera supprimée et ne sera plus proposée aux validateurs.</p>
+                  <div class="zone-actions">
+                    <button type="button" class="button button--secondary">Retirer ma proposition</button>
+                    <button type="button" class="button button--secondary">Garder ma proposition</button>
+                  </div>
+                </div>
+              </div>
+            </article></li>
+            <li><article class="proposal-card" aria-labelledby="mp3">
+              <h2 id="mp3" class="proposal-card__name">Photo de Throne</h2>
+              <p class="my-proposal__submitted">Proposée le <time>2 décembre 2026</time></p>
+              <div class="my-proposal__withdraw">
+                <div class="form-confirm" role="group" aria-labelledby="mp3-q">
+                  <p id="mp3-q" class="form-confirm__question">Retirer ta proposition de photo de Throne ?</p>
+                  <p class="form-confirm__text">La photo sera supprimée et ne sera plus proposée aux validateurs.</p>
+                  <div class="form-alert" role="alert">
+                    <svg class="icon" aria-hidden="true"><use href="#i-error"/></svg>
+                    <div class="form-alert__content"><p>Ta proposition n'a pas pu être retirée : impossible de joindre AcroFunJam. Vérifie ta connexion Internet, puis réessaie.</p></div>
+                  </div>
+                  <div class="zone-actions">
+                    <button type="button" class="button button--secondary">Retirer ma proposition</button>
+                    <button type="button" class="button button--secondary">Garder ma proposition</button>
+                  </div>
+                </div>
+              </div>
+            </article></li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Retirée (compte rendu), puis déjà traitée, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <ul class="validation-queue" role="list">
+            <li><div class="decision-report decision-report--rejected">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+              <div class="decision-report__content"><h2 class="decision-report__title is-focus" tabindex="-1">Ta proposition de photo de Throne est retirée.</h2></div>
+            </div></li>
+            <li><article class="proposal-card" aria-labelledby="mp4">
+              <h2 id="mp4" class="proposal-card__name">Photo de Bird</h2>
+              <p class="my-proposal__submitted">Proposée le <time>2 décembre 2026</time></p>
+              <div class="my-proposal__decision">
+                <div class="form-alert form-alert--info" role="alert">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                  <div class="form-alert__content"><p>Cette proposition a déjà été traitée : elle ne peut plus être retirée.</p></div>
+                </div>
+                <div class="my-proposal-status my-proposal-status--success">
+                  <svg class="icon" aria-hidden="true"><use href="#i-success"/></svg>
+                  <div><p class="my-proposal-status__text"><span class="visually-hidden">Statut : </span>Acceptée le <time>4 décembre 2026</time></p>
+                  <p class="my-proposal-status__consequence">Elle est présentée sur la page de Bird.</p></div>
+                </div>
+              </div>
+              <p class="mq-note">Aperçu, lien et phrase de contact : voir « Acceptée ».</p>
+            </article></li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+  </div>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Acceptée avec ajustements, publiée, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <ul class="validation-queue" role="list">
+            <li><article class="proposal-card" aria-labelledby="mp5">
+              <h2 id="mp5" class="proposal-card__name">Photo de Throne</h2>
+              <p class="my-proposal__submitted">Proposée le <time>2 décembre 2026</time></p>
+              <div class="my-proposal__decision">
+                <div class="my-proposal-status my-proposal-status--success">
+                  <svg class="icon" aria-hidden="true"><use href="#i-success"/></svg>
+                  <div><p class="my-proposal-status__text"><span class="visually-hidden">Statut : </span>Acceptée avec ajustements le <time>4 décembre 2026</time></p>
+                  <p class="my-proposal-status__consequence">Elle est présentée sur la page de Throne.</p></div>
+                </div>
+                <div>
+                  <h3 class="zone-title">Ajustements apportés</h3>
+                  <p class="summary-key">Valeur proposée <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> valeur retenue</p>
+                  <dl class="summary-list">
+                    <div class="adjustment"><dt>Crédit</dt><dd><span class="adjustment__proposed">Lea Martin</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><span class="adjustment__retained">Léa Martin</span></dd></div>
+                  </dl>
+                </div>
+                <div class="my-proposal__published">
+                  <a class="text-link" href="#">Voir la page de Throne</a>
+                  <p class="my-proposal__contact">Pour la faire retirer de la page de Throne, écris à <a href="mailto:contact@acrofunjam.fr">contact@acrofunjam.fr</a>.</p>
+                </div>
+              </div>
+              <div class="my-proposal__photo">
+                <figure class="proposal-photo proposal-photo--follow-up">
+                  <div class="proposal-photo__frame"><svg class="photo-img" viewBox="0 0 200 300" role="img" aria-label="Throne vu de profil"><use href="#ph-throne"/></svg></div>
+                  <figcaption class="proposal-photo__credit">Photo : Léa Martin</figcaption>
+                </figure>
+                <dl class="alt-text"><dt>Texte alternatif</dt><dd>Throne vu de profil</dd></dl>
+              </div>
+            </article></li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Refusée : pas d'aperçu, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <ul class="validation-queue" role="list">
+            <li><article class="proposal-card" aria-labelledby="mp6">
+              <h2 id="mp6" class="proposal-card__name">Photo de Bird</h2>
+              <p class="my-proposal__submitted">Proposée le <time>2 décembre 2026</time></p>
+              <div class="my-proposal__decision">
+                <div class="my-proposal-status my-proposal-status--information">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                  <div><p class="my-proposal-status__text"><span class="visually-hidden">Statut : </span>Refusée le <time>4 décembre 2026</time></p>
+                  <p class="my-proposal-status__consequence">Elle n'est pas présentée sur la page de Bird.</p>
+                  <p class="my-proposal-status__consequence">La photo a été supprimée après le refus.</p></div>
+                </div>
+                <div class="my-proposal__validator-text">
+                  <p class="my-proposal__validator-text-label">Motif du refus</p>
+                  <p class="my-proposal__validator-text-content">Cette photo montre High Bird, pas Bird : propose-la sur la page de High Bird.</p>
+                </div>
+              </div>
+              <div class="my-proposal__photo" style="padding-top: var(--afj-spacing-md)">
+                <dl class="alt-text" style="margin-top: 0"><dt>Texte alternatif</dt><dd>Bird vue de face</dd></dl>
+              </div>
+            </article></li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Acceptée puis retirée de la pose ; aperçu indisponible, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <ul class="validation-queue" role="list">
+            <li><article class="proposal-card" aria-labelledby="mp7">
+              <h2 id="mp7" class="proposal-card__name">Photo de Bird</h2>
+              <p class="my-proposal__submitted">Proposée le <time>2 décembre 2026</time></p>
+              <div class="my-proposal__decision">
+                <div class="my-proposal-status my-proposal-status--success">
+                  <svg class="icon" aria-hidden="true"><use href="#i-success"/></svg>
+                  <div><p class="my-proposal-status__text"><span class="visually-hidden">Statut : </span>Acceptée le <time>4 décembre 2026</time></p>
+                  <p class="my-proposal-status__consequence">Elle a été retirée de la page de Bird depuis.</p></div>
+                </div>
+              </div>
+              <div class="my-proposal__photo">
+                <dl class="alt-text" style="margin-top: 0"><dt>Texte alternatif</dt><dd class="alt-text__none">Aucun</dd></dl>
+              </div>
+            </article></li>
+            <li><article class="proposal-card" aria-labelledby="mp8">
+              <h2 id="mp8" class="proposal-card__name">Photo de Throne</h2>
+              <p class="my-proposal__submitted">Proposée le <time>3 décembre 2026</time></p>
+              <p class="mq-omitted">Statut « En attente de validation »</p>
+              <div class="my-proposal__photo">
+                <figure class="proposal-photo">
+                  <div class="proposal-photo__unavailable"><svg class="icon--large" aria-hidden="true"><use href="#i-photo"/></svg>Photo indisponible.</div>
+                  <figcaption class="proposal-photo__credit">Photo : Hugo Bernard</figcaption>
+                </figure>
+              </div>
+            </article></li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+  </div>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>En attente, grand écran : colonne de 640 px, aperçu plafonné à 240 px et centré</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="follow-up-page">
+            <h1>Mes propositions</h1>
+            <p class="follow-up-page__introduction">Les poses, les modifications, les transitions et les photos que tu proposes apparaissent ici, avec ce qu'elles deviennent.</p>
+            <p class="follow-up-page__count">3 propositions</p>
+            <ul class="validation-queue" role="list">
+              <li><article class="proposal-card" aria-labelledby="mpw">
+                <h2 id="mpw" class="proposal-card__name">Photo de Throne</h2>
+                <p class="my-proposal__submitted">Proposée le <time>2 décembre 2026</time></p>
+                <div class="my-proposal__decision">
+                  <div class="my-proposal-status">
+                    <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+                    <div><p class="my-proposal-status__text"><span class="visually-hidden">Statut : </span>En attente de validation</p>
+                    <p class="my-proposal-status__consequence">Elle sera présentée sur la page de Throne une fois acceptée.</p></div>
+                  </div>
+                </div>
+                <div class="my-proposal__photo">
+                  <figure class="proposal-photo proposal-photo--follow-up">
+                    <div class="proposal-photo__frame"><svg class="photo-img" viewBox="0 0 200 300" role="img" aria-label="Throne vu de profil"><use href="#ph-throne"/></svg></div>
+                    <figcaption class="proposal-photo__credit">Photo : Léa Martin</figcaption>
+                  </figure>
+                  <dl class="alt-text"><dt>Texte alternatif</dt><dd>Throne vu de profil</dd></dl>
+                </div>
+                <div class="my-proposal__withdraw">
+                  <button type="button" class="button button--secondary">Retirer ma proposition<span class="visually-hidden"> de photo de Throne</span></button>
+                </div>
+              </article></li>
+              <li><p class="mq-omitted">Autres propositions (poses, transitions)</p></li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-queue">
+  <h2 id="mq-queue">7. File de validation : la carte « Photo de Bird »</h2>
+  <p>Aperçu de 320 px au plus, agrandissable (pastille loupe) ; crédit sous la photo ; texte alternatif ; la place qui reste en <code>textMuted</code>. Pose à 5 photos : un texte, « Gérer les photos de Bird » et « Refuser », sans boutons désactivés.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Bird a 3 photos, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="follow-up-page">
+            <h1>Propositions à valider</h1>
+            <p class="follow-up-page__introduction">Vérifie chaque proposition de pose, de modification, de transition ou de photo : accepte-la, ajuste-la avant de l'accepter ou refuse-la.</p>
+            <p class="follow-up-page__count">4 propositions</p>
+            <ul class="validation-queue" role="list">
+              <li><article class="proposal-card" aria-labelledby="q1">
+                <h2 id="q1" class="proposal-card__name">Photo de Bird</h2>
+                <p class="proposal-card__contributor">Proposée par <strong>alice@example.org</strong> le <time>2 décembre 2026</time></p>
+                <figure class="proposal-photo proposal-photo--review">
+                  <button type="button" class="enlarge"><span class="visually-hidden">Agrandir la photo proposée : Bird vue de face</span><svg class="photo-img" viewBox="0 0 300 400" role="img" aria-label="Bird vue de face"><use href="#ph-bird-front"/></svg><span class="enlarge__zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom"/></svg></span></button>
+                  <figcaption class="proposal-photo__credit">Photo : Léa Martin</figcaption>
+                </figure>
+                <dl class="alt-text"><dt>Texte alternatif</dt><dd>Bird vue de face</dd></dl>
+                <p class="proposal-card__room">Bird a 3 photos sur 5.</p>
+                <div class="proposal-card__decision">
+                  <div class="proposal-card__actions">
+                    <button type="button" class="button button--secondary">Accepter et publier</button>
+                    <button type="button" class="button button--secondary">Ajuster avant de publier</button>
+                    <button type="button" class="button button--secondary">Refuser</button>
+                  </div>
+                </div>
+              </article></li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Bird a déjà 5 photos ; Reverse Bird n'en a aucune, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <ul class="validation-queue" role="list">
+            <li><article class="proposal-card" aria-labelledby="q2">
+              <h2 id="q2" class="proposal-card__name">Photo de Bird</h2>
+              <p class="proposal-card__contributor">Proposée par <strong>alice@example.org</strong> le <time>2 décembre 2026</time></p>
+              <figure class="proposal-photo proposal-photo--review">
+                <button type="button" class="enlarge"><span class="visually-hidden">Agrandir la photo proposée de Bird</span><svg class="photo-img" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg><span class="enlarge__zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom"/></svg></span></button>
+                <figcaption class="proposal-photo__credit">Photo : Hugo Bernard</figcaption>
+              </figure>
+              <dl class="alt-text"><dt>Texte alternatif</dt><dd class="alt-text__none">Aucun</dd></dl>
+              <div class="proposal-card__decision">
+                <p class="proposal-card__maximum">Bird a déjà 5 photos, le maximum : pour accepter celle-ci, retire d'abord une photo de la pose. Sinon, refuse la proposition.</p>
+                <div class="proposal-card__actions">
+                  <a class="button button--secondary link-button" href="#">Gérer les photos de Bird</a>
+                  <button type="button" class="button button--secondary">Refuser</button>
+                </div>
+              </div>
+            </article></li>
+            <li><article class="proposal-card" aria-labelledby="q3">
+              <h2 id="q3" class="proposal-card__name">Photo de Reverse Bird</h2>
+              <p class="proposal-card__contributor">Proposée par <strong>chloe@example.org</strong> le <time>3 décembre 2026</time></p>
+              <p class="mq-omitted">Aperçu, crédit, texte alternatif</p>
+              <p class="proposal-card__room">Reverse Bird n'a pas encore de photo : celle-ci deviendra sa photo principale.</p>
+              <div class="proposal-card__decision"><p class="mq-omitted">Les trois décisions</p></div>
+            </article></li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Ajuster ; refuser ; 5 photos atteintes à l'acceptation, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <ul class="validation-queue" role="list">
+            <li><article class="proposal-card" aria-labelledby="q4">
+              <h2 id="q4" class="proposal-card__name">Photo de Folded Leaf</h2>
+              <p class="proposal-card__contributor">Proposée par <strong>alice@example.org</strong> le <time>2 décembre 2026</time></p>
+              <p class="mq-omitted">Aperçu et crédit (restent affichés)</p>
+              <div class="proposal-card__decision">
+                <div>
+                  <h3 class="zone-title">Ajuster avant de publier</h3>
+                  <p class="field__help">Les valeurs proposées sont préremplies.</p>
+                </div>
+                <div class="field">
+                  <label for="q4-alt">Texte alternatif <span class="field__optional">(facultatif)</span></label>
+                  <textarea id="q4-alt" rows="2"></textarea>
+                  <p class="field__help">Proposé : Photo de Folded Leaf</p>
+                </div>
+                <div class="field">
+                  <label for="q4-credit">Crédit</label>
+                  <input id="q4-credit" type="text" value="Léa Martin">
+                  <p class="field__help">Proposé : Lea Martin</p>
+                </div>
+                <div class="proposal-card__actions">
+                  <button type="button" class="button button--primary">Vérifier les ajustements</button>
+                  <button type="button" class="button button--secondary">Annuler</button>
+                </div>
+              </div>
+            </article></li>
+            <li><article class="proposal-card" aria-labelledby="q5">
+              <h2 id="q5" class="proposal-card__name">Photo de Bird</h2>
+              <p class="mq-omitted">Contributeur, aperçu, crédit, texte alternatif</p>
+              <div class="proposal-card__decision">
+                <div class="field">
+                  <label for="q5-r">Motif du refus</label>
+                  <textarea id="q5-r" rows="3">Une seule personne est visible.</textarea>
+                  <p class="field__help">Le contributeur verra ce motif. La photo sera supprimée. 500 caractères au maximum.</p>
+                </div>
+                <div class="proposal-card__actions">
+                  <button type="button" class="button button--primary">Confirmer le refus</button>
+                  <button type="button" class="button button--secondary">Annuler</button>
+                </div>
+              </div>
+            </article></li>
+            <li><article class="proposal-card" aria-labelledby="q6">
+              <h2 id="q6" class="proposal-card__name">Photo de Bird</h2>
+              <p class="mq-omitted">Contributeur, aperçu, crédit, texte alternatif</p>
+              <div class="proposal-card__decision">
+                <div class="form-alert form-alert--info" role="alert">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+                  <div class="form-alert__content"><p>Bird a atteint 5 photos entre-temps. Retire une photo de la pose, puis accepte de nouveau, ou refuse la proposition.</p></div>
+                </div>
+                <div class="proposal-card__actions">
+                  <a class="button button--secondary link-button" href="#">Gérer les photos de Bird</a>
+                  <button type="button" class="button button--secondary">Refuser</button>
+                </div>
+              </div>
+            </article></li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Comptes rendus et récapitulatif, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <ul class="validation-queue" role="list">
+            <li><div class="decision-report">
+              <svg class="icon" aria-hidden="true"><use href="#i-success"/></svg>
+              <div class="decision-report__content">
+                <h2 class="decision-report__title" tabindex="-1">La photo de Bird est publiée.</h2>
+                <p class="decision-report__text">Elle est présentée sur la page de Bird, après ses autres photos.</p>
+              </div>
+            </div></li>
+            <li><div class="decision-report">
+              <svg class="icon" aria-hidden="true"><use href="#i-success"/></svg>
+              <div class="decision-report__content">
+                <h2 class="decision-report__title" tabindex="-1">La photo de Reverse Bird est publiée.</h2>
+                <p class="decision-report__text">Elle devient la photo principale de Reverse Bird et sa vignette dans le catalogue.</p>
+              </div>
+            </div></li>
+            <li><div class="decision-report decision-report--rejected">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+              <div class="decision-report__content">
+                <h2 class="decision-report__title" tabindex="-1">La photo de Bird est refusée.</h2>
+                <p class="decision-report__text">Le contributeur verra ton motif. La photo est supprimée.</p>
+              </div>
+            </div></li>
+            <li><article class="proposal-card" aria-labelledby="q7">
+              <h2 id="q7" class="proposal-card__name">Photo de Folded Leaf</h2>
+              <p class="mq-omitted">Contributeur, aperçu, crédit</p>
+              <div class="proposal-card__decision">
+                <div>
+                  <h3 class="zone-title">Vérifie tes ajustements</h3>
+                  <p class="summary-key">Valeur proposée <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> valeur retenue</p>
+                  <dl class="summary-list">
+                    <div class="adjustment"><dt>Texte alternatif</dt><dd><span class="adjustment__proposed">Photo de Folded Leaf</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><span class="adjustment__retained">aucun</span></dd></div>
+                    <div class="adjustment"><dt>Crédit</dt><dd><span class="adjustment__proposed">Lea Martin</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg><span class="adjustment__retained">Léa Martin</span></dd></div>
+                  </dl>
+                </div>
+                <p class="mq-omitted">Message pour le contributeur (facultatif)</p>
+                <div class="proposal-card__actions">
+                  <button type="button" class="button button--primary">Publier avec ces ajustements</button>
+                  <button type="button" class="button button--secondary">Modifier les ajustements</button>
+                  <button type="button" class="button button--secondary">Annuler</button>
+                </div>
+              </div>
+            </article></li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+  </div>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Bird a 3 photos, grand écran : aperçu plafonné à 320 px, décisions en ligne</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">B</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="follow-up-page">
+            <h1>Propositions à valider</h1>
+            <p class="follow-up-page__introduction">Vérifie chaque proposition de pose, de modification, de transition ou de photo : accepte-la, ajuste-la avant de l'accepter ou refuse-la.</p>
+            <p class="follow-up-page__count">4 propositions</p>
+            <ul class="validation-queue" role="list">
+              <li><article class="proposal-card" aria-labelledby="qw">
+                <h2 id="qw" class="proposal-card__name">Photo de Bird</h2>
+                <p class="proposal-card__contributor">Proposée par <strong>alice@example.org</strong> le <time>2 décembre 2026</time></p>
+                <figure class="proposal-photo proposal-photo--review">
+                  <button type="button" class="enlarge"><span class="visually-hidden">Agrandir la photo proposée : Bird vue de face</span><svg class="photo-img" viewBox="0 0 300 400" role="img" aria-label="Bird vue de face"><use href="#ph-bird-front"/></svg><span class="enlarge__zoom" aria-hidden="true"><svg class="icon"><use href="#i-zoom"/></svg></span></button>
+                  <figcaption class="proposal-photo__credit">Photo : Léa Martin</figcaption>
+                </figure>
+                <dl class="alt-text"><dt>Texte alternatif</dt><dd>Bird vue de face</dd></dl>
+                <p class="proposal-card__room">Bird a 3 photos sur 5.</p>
+                <div class="proposal-card__decision">
+                  <div class="proposal-card__actions">
+                    <button type="button" class="button button--secondary">Accepter et publier</button>
+                    <button type="button" class="button button--secondary">Ajuster avant de publier</button>
+                    <button type="button" class="button button--secondary">Refuser</button>
+                  </div>
+                </div>
+              </article></li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Agrandissement depuis la file : une photo, sans navigation ni signalement, 320 × 600 px</figcaption>
+      <div class="mq-screen mq-screen--phone-modal">
+        <div class="photo-viewer" role="dialog" aria-modal="true" aria-labelledby="dq">
+          <div class="photo-viewer__header">
+            <h2 id="dq" class="photo-viewer__title">Photo proposée de Bird</h2>
+            <button type="button" class="button button--secondary is-focus"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Fermer</button>
+          </div>
+          <div class="photo-viewer__stage"><svg class="photo-img" viewBox="0 0 300 400" role="img" aria-label="Bird vue de face"><use href="#ph-bird-front"/></svg></div>
+          <div class="photo-viewer__footer"><p class="photo-viewer__credit">Photo : Léa Martin</p></div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-report">
+  <h2 id="mq-report">8. Agrandissement d'une pose : « Signaler cette photo »</h2>
+  <p>Un lien <code>mailto:</code> en <code>primary</code> souligné, jamais en rouge, et l'adresse lisible dessous (un <code>mailto:</code> peut échouer sans rien dire). Téléphone : entre le crédit et la navigation ; grand écran : entre le crédit et les boutons.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Photo 2 sur 3 de Bird, 320 × 600 px</figcaption>
+      <div class="mq-screen mq-screen--phone-modal">
+        <div class="photo-viewer" role="dialog" aria-modal="true" aria-labelledby="dr1">
+          <div class="photo-viewer__header">
+            <h2 id="dr1" class="photo-viewer__title">Photo 2 sur 3 de Bird</h2>
+            <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Fermer</button>
+          </div>
+          <div class="photo-viewer__stage"><svg class="photo-img" viewBox="0 0 300 400" role="img" aria-label="Bird vue de face"><use href="#ph-bird-front"/></svg></div>
+          <div class="photo-viewer__footer">
+            <p class="photo-viewer__credit">Photo : Hugo Bernard</p>
+            <div class="photo-viewer__report">
+              <a class="text-link" href="mailto:contact@acrofunjam.fr?subject=Signalement%20de%20la%20photo%202%20de%20Bird">Signaler cette photo</a>
+              <p class="photo-viewer__report-address">Par e-mail à contact@acrofunjam.fr</p>
+            </div>
+            <div class="photo-viewer__nav">
+              <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Photo précédente</button>
+              <button type="button" class="button button--secondary">Photo suivante<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Grand écran (1074 × 700 px)</figcaption>
+      <div class="mq-screen mq-screen--wide-modal">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><a class="button button--secondary" href="#">Se connecter</a></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Bird</h1>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <p class="mq-omitted">Page de Bird, sous le voile</p>
+        </main>
+        <div class="mq-backdrop" aria-hidden="true"></div>
+        <div class="photo-viewer" role="dialog" aria-modal="true" aria-labelledby="dr2">
+          <div class="photo-viewer__header">
+            <h2 id="dr2" class="photo-viewer__title">Photo 2 sur 3 de Bird</h2>
+            <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Fermer</button>
+          </div>
+          <div class="photo-viewer__stage"><svg class="photo-img" viewBox="0 0 300 400" role="img" aria-label="Bird vue de face"><use href="#ph-bird-front"/></svg></div>
+          <div class="photo-viewer__footer">
+            <p class="photo-viewer__credit">Photo : Hugo Bernard</p>
+            <div class="photo-viewer__report">
+              <a class="text-link" href="mailto:contact@acrofunjam.fr?subject=Signalement%20de%20la%20photo%202%20de%20Bird">Signaler cette photo</a>
+              <p class="photo-viewer__report-address">Par e-mail à contact@acrofunjam.fr</p>
+            </div>
+            <div class="photo-viewer__nav">
+              <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Photo précédente</button>
+              <button type="button" class="button button--secondary">Photo suivante<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<script>
+  // Bascule du thème de la maquette : par défaut celui du système, puis le choix explicite.
+  (function () {
+    var root = document.documentElement;
+    var media = window.matchMedia('(prefers-color-scheme: dark)');
+    var buttons = document.querySelectorAll('[data-theme-choice]');
+    function effective() { return root.getAttribute('data-theme') || (media.matches ? 'dark' : 'light'); }
+    function sync() {
+      var current = effective();
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themeChoice === current)); });
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { root.setAttribute('data-theme', b.dataset.themeChoice); sync(); });
+    });
+    media.addEventListener('change', sync);
+    sync();
+  })();
+</script>
+</body>
+</html>

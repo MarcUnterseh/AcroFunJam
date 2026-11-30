@@ -148,6 +148,16 @@ Fonctionnalité: Mentions légales et confidentialité
       Quand un visiteur consulte la politique de confidentialité
       Alors la politique de confidentialité indique qu'on peut faire retirer une vidéo où l'on figure en écrivant à "contact@acrofunjam.fr"
 
+  # Story 11 « Proposer des photos d'une pose », Q328 (P24) : une photo proposée attend une validation, présentée à son
+  # contributeur et aux validateurs seulement ; scénario venu de contribution/proposer-une-photo-d-une-pose.feature.
+  # La date « Dernière mise à jour » change avec lui.
+  Règle: La politique de confidentialité dit ce qu'AcroFunJam fait d'une photo proposée
+
+    Scénario: La politique de confidentialité présente les photos proposées
+      Quand un visiteur consulte la politique de confidentialité
+      Alors la politique de confidentialité indique qu'une photo proposée est gardée sans métadonnées, présentée seulement à son contributeur et aux validateurs tant qu'elle attend une validation, et supprimée dès son refus ou son retrait par le contributeur
+      Et la politique de confidentialité indique que la confirmation des droits du contributeur est gardée aussi longtemps que la photo
+
   Règle: L'adresse de contact s'écrit depuis sa messagerie
 
     Scénario: L'adresse de contact du pied de page, écrite en toutes lettres, prépare un message à contact@acrofunjam.fr

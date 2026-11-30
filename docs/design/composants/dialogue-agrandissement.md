@@ -77,6 +77,11 @@ Grand écran (≥ 40em) : un panneau centré sur la page assombrie.
 - Aucune animation d'ouverture ni de glissement entre photos (pas de carrousel animé) ; rien à neutraliser sous `prefers-reduced-motion`.
 - `body` : défilement de la page bloqué tant que le dialogue est ouvert (`overflow: hidden` sur `html` via `:has(dialog[open])`), pour que la page ne glisse pas sous le dialogue plein écran.
 
+## Story 11 : « Signaler cette photo » et photo proposée
+
+- **Page d'une pose** : dans le pied, après le crédit, le bloc `.photo-viewer__report` : lien `mailto:` « Signaler cette photo » (`primary` souligné, `semibold`, `size.sm`, cible 44 px, jamais `danger`, sans icône), puis « Par e-mail à contact@acrofunjam.fr » (`size.sm`, `textMuted`, sélectionnable). Téléphone : entre le crédit et la navigation ; ≥ 40em : entre le crédit (`flex: 1`) et les boutons. Contrastes sur `surface` : 7,1 / 8,2:1 et 7,0 / 7,3:1. Détail : `../ecrans/11-proposer-une-photo.md`, § 5.
+- **File de validation** : une seule photo, titre « Photo proposée de Bird », crédit, « Fermer » ; ni navigation, ni signalement (`carte-photo-proposee.md`).
+
 ## Mobile (React Native)
 
 Hors périmètre de la story 10.
