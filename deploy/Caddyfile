@@ -23,7 +23,7 @@
 	}
 
 	# Anchored on a slash: pages of the site such as /catalogue are not API routes.
-	@api path /catalog/* /contribution/* /flow-generation/* /identity/* /me /health
+	@api path /catalog/* /contribution/* /flow-generation/* /identity/* /repertoire /repertoire/* /me /health
 	handle @api {
 		reverse_proxy api:8080
 	}

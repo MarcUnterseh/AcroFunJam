@@ -32,6 +32,7 @@ export default defineConfig({
       '^/contribution/': apiTarget,
       '^/flow-generation/': apiTarget,
       '^/identity/': apiTarget,
+      '^/repertoire(/|$)': apiTarget,
       '^/me$': apiTarget,
     },
   },

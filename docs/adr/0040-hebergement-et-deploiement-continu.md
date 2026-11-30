@@ -33,7 +33,7 @@ Les clés de Data Protection d'ASP.NET Core, qui chiffrent le cookie de session,
 
 ### Sur le serveur (`deploy/`)
 - `compose.yml` :
-  - `web` : Caddy, qui sert le site compilé et transmet à l'API les chemins `/catalog/*`, `/contribution/*`, `/flow-generation/*`, `/identity/*`, `/me` et `/health`. Il redirige HTTP vers HTTPS et ajoute les en-têtes de sécurité (HSTS, CSP, `nosniff`, `Referrer-Policy`). Seul service exposé, ports 80 et 443.
+  - `web` : Caddy, qui sert le site compilé et transmet à l'API les chemins `/catalog/*`, `/contribution/*`, `/flow-generation/*`, `/identity/*`, `/repertoire` et `/repertoire/*`, `/me` et `/health`. Il redirige HTTP vers HTTPS et ajoute les en-têtes de sécurité (HSTS, CSP, `nosniff`, `Referrer-Policy`). Seul service exposé, ports 80 et 443.
   - `api` : l'image de l'API, joignable seulement par Caddy.
   - `migrate` : le bundle EF Core, lancé une fois par déploiement.
   - `postgres` : PostgreSQL 17, avec ses données dans un volume.
