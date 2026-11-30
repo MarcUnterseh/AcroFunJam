@@ -89,3 +89,9 @@ export * from './domain/catalog/transition-videos';
 export * from './application/catalog/transition-videos';
 export type * from './application/catalog/TransitionVideosGateway';
 export * from './presentation/catalog/video-labels';
+// Story 15 « Déclarer ce que je maîtrise » (ADR 0043)
+export * from './domain/repertoire/repertoire';
+export type * from './application/repertoire/RepertoireGateway';
+export * from './application/repertoire/repertoire-use-cases';
+export * from './application/repertoire/mastery-recorder';
+export * from './presentation/repertoire/repertoire-labels';

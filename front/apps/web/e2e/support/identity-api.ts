@@ -13,10 +13,18 @@ type Credentials = { email: string; password: string };
 export type Role = 'user' | 'validator' | 'administrator';
 
 const capabilitiesOf: Record<Role, string[]> = {
-  user: ['propose'],
-  validator: ['propose', 'validate-proposals', 'manage-tags', 'manage-photos', 'manage-videos'],
+  user: ['propose', 'keep-repertoire'],
+  validator: [
+    'propose',
+    'keep-repertoire',
+    'validate-proposals',
+    'manage-tags',
+    'manage-photos',
+    'manage-videos',
+  ],
   administrator: [
     'propose',
+    'keep-repertoire',
     'validate-proposals',
     'manage-tags',
     'manage-photos',

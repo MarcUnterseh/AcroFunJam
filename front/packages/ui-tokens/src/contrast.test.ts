@@ -80,6 +80,11 @@ const controlPairs: readonly [Role, Role][] = [
   ['textMuted', 'photoMat'],
   // Story 12: the icon and the outline of a video that cannot be prepared or played, on the passe-partout.
   ['danger', 'photoMat'],
+  // Story 15: a box « Je sais faire » checked (its border and its tick, bloc-je-sais-faire.md), and the tick of the
+  // marker of a card of the catalog when hovered (carte-pose.md).
+  ['base', 'baseSurface'],
+  ['flyer', 'flyerSurface'],
+  ['selected', 'surfaceHover'],
 ];
 
 const hexStops = (gradient: string): string[] => gradient.match(/#[0-9A-Fa-f]{6}/g) ?? [];

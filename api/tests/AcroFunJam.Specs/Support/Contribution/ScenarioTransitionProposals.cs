@@ -15,4 +15,9 @@ public sealed class ScenarioTransitionProposals
             ? id
             : throw new InvalidOperationException(
                 $"Aucune proposition de la transition « {name ?? "sans nom"} » de {from} vers {to} par {contributor} dans ce scénario.");
+
+    /// <summary>The identifier of a proposal of this transition, whoever proposed it, if any (story 15: a pending transition).</summary>
+    public Guid? AnyIdOf(string from, string to, string? name) =>
+        _ids.Where(entry => entry.Key.From == from && entry.Key.To == to && entry.Key.Name == name)
+            .Select(entry => (Guid?)entry.Value).FirstOrDefault();
 }

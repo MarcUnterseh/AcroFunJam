@@ -3,10 +3,17 @@
  * The site reasons on capabilities, never on the name of the role (ADR 0019).
  */
 export type Capability =
-  'propose' | 'validate-proposals' | 'manage-tags' | 'manage-photos' | 'manage-videos' | 'manage-roles';
+  | 'propose'
+  | 'keep-repertoire'
+  | 'validate-proposals'
+  | 'manage-tags'
+  | 'manage-photos'
+  | 'manage-videos'
+  | 'manage-roles';
 
 const known: readonly string[] = [
   'propose',
+  'keep-repertoire',
   'validate-proposals',
   'manage-tags',
   'manage-photos',

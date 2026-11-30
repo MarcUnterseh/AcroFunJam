@@ -22,8 +22,15 @@ type SessionApi = {
   /** The session expired (ADR 0013): shown until the person closes the banner or signs in again. */
   readonly expired: boolean;
   readonly dismissExpired: () => void;
-  /** A request of the page was refused for want of a session (401): the session expired meanwhile. */
-  readonly sessionExpired: () => void;
+  /** What a request refused for want of a session did not record, said by the banner (story 15); null: nothing told. */
+  readonly notRecorded: string | null;
+  /** Asks the banner to take the focus (story 15, UX-80): the control the person used disappeared with the session. */
+  readonly bannerFocusRequest: number;
+  /**
+   * A request of the page was refused for want of a session (401): the session expired meanwhile. `notRecorded`: what
+   * it did not record, said by the banner; `focusBanner`: the banner takes the focus.
+   */
+  readonly sessionExpired: (options?: { readonly notRecorded?: string; readonly focusBanner?: boolean }) => void;
   readonly signIn: (input: Input) => Promise<Result<Session, IdentityError>>;
   readonly register: (input: Input) => Promise<Result<Session, IdentityError>>;
   readonly signOut: () => Promise<Result<Session, IdentityError>>;
@@ -38,6 +45,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const location = useLocation();
   const [expired, setExpired] = useState(false);
+  const [notRecorded, setNotRecorded] = useState<string | null>(null);
+  const [bannerFocusRequest, setBannerFocusRequest] = useState(0);
 
   const query = useQuery({
     queryKey: sessionKey,
@@ -48,7 +57,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (session.status === 'visitor' && session.notice === 'expired') setExpired(true);
-    if (session.status === 'signedIn') setExpired(false);
+    if (session.status === 'signedIn') {
+      setExpired(false);
+      setNotRecorded(null);
+    }
   }, [session]);
 
   // Signed out in another tab: what was kept in this tab is forgotten too (shared device).
@@ -91,11 +103,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     dismissExpired: () => {
       dismissExpiredNotice(memory);
       setExpired(false);
+      setNotRecorded(null);
     },
-    sessionExpired: () => {
+    notRecorded: expired && session.status === 'visitor' ? notRecorded : null,
+    bannerFocusRequest,
+    sessionExpired: (options) => {
       const expiredSession: Session = { status: 'visitor', notice: 'expired' };
       queryClient.setQueryData(sessionKey, expiredSession);
       setExpired(true);
+      if (options?.notRecorded) setNotRecorded(options.notRecorded);
+      if (options?.focusBanner) setBannerFocusRequest((request) => request + 1);
     },
     signIn: async (input) => settle(await signInUseCase(gateway, memory, input)),
     register: async (input) => settle(await registerUseCase(gateway, memory, input)),

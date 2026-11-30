@@ -108,6 +108,7 @@ public static class IdentityEndpoints
     private static string CapabilityCode(Capability capability) => capability switch
     {
         Capability.Propose => "propose",
+        Capability.KeepRepertoire => "keep-repertoire",
         Capability.ValidateProposals => "validate-proposals",
         Capability.ManageTags => "manage-tags",
         Capability.ManagePhotos => "manage-photos",

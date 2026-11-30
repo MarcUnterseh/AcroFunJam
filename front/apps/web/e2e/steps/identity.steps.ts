@@ -115,7 +115,7 @@ Given(
 When('{word} réessaie de se connecter', async ({ signInForm }, _name: string) => signInForm.retry());
 
 Given(
-  /^(\w+) est connectée sur le site avec l'adresse "([^"]+)"$/,
+  /^(\S+) est connectée sur le site avec l'adresse "([^"]+)"$/,
   async ({ page, identityApi }, name: string, email: string) => {
     identityApi.addAccount(email, defaultPassword);
     identityApi.people.set(name, { email, password: defaultPassword });

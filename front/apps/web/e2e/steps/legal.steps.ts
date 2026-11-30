@@ -272,3 +272,24 @@ Then(
     await expect(row).toContainText(/aussi longtemps que la photo/i);
   },
 );
+
+// Story 15 (Q348): the repertoire is personal data, private, kept until it is unchecked or the account is deleted.
+Then(
+  /^la politique de confidentialité indique que le répertoire \(les poses et les transitions qu'on déclare savoir faire, en base ou en flyer\) n'est présenté qu'à son titulaire, et qu'il est conservé jusqu'à ce qu'on décoche chaque élément ou jusqu'à la suppression du compte$/,
+  async ({ page }) => {
+    const section = new LegalPages(page).section('tes-donnees');
+    for (const words of [
+      'Ce que tu sais faire',
+      'que tu déclares savoir faire',
+      'transitions',
+      'en base',
+      'en flyer',
+      'Toi seul·e',
+    ])
+      await expect(section).toContainText(words);
+    const row = new LegalPages(page).durationRow('Ce que tu sais faire');
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(/décoches/);
+    await expect(row).toContainText(/suppression du compte/);
+  },
+);

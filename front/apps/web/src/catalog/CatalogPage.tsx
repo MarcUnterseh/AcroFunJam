@@ -5,6 +5,7 @@ import {
   poseCountLabel,
   tagLabels,
   type PoseSummary,
+  type PracticeRole,
 } from '@acrofunjam/core';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -94,15 +95,17 @@ function EmptyCatalog({ canPropose }: { readonly canPropose: boolean }) {
 function Poses({
   poses,
   revisable,
+  masteredRoles,
 }: {
   readonly poses: readonly PoseSummary[];
   readonly revisable: boolean;
+  readonly masteredRoles?: ((poseId: string) => readonly PracticeRole[]) | undefined;
 }) {
   return (
     <>
       <p className="catalog__count">{poseCountLabel(poses.length)}</p>
       <DifficultyLegend />
-      <PoseList poses={poses} revisable={revisable} />
+      <PoseList poses={poses} revisable={revisable} masteredRoles={masteredRoles} />
     </>
   );
 }
@@ -110,6 +113,8 @@ function Poses({
 type CatalogPageProps = {
   /** The person may propose a pose (capability "propose"); false for a visitor or while the session is checked. */
   readonly canPropose?: boolean;
+  /** Story 15 (M14): the roles in which the signed-in person masters a pose, once the repertoire is read. */
+  readonly masteredRoles?: ((poseId: string) => readonly PracticeRole[]) | undefined;
 };
 
 /**
@@ -117,7 +122,7 @@ type CatalogPageProps = {
  * The links "Proposer une pose" and "Mes propositions" only appear once the poses are received (or could not
  * be), so that they never move; « Proposer une pose » is in the empty block when the catalog is empty.
  */
-export function CatalogPage({ canPropose = false }: CatalogPageProps) {
+export function CatalogPage({ canPropose = false, masteredRoles }: CatalogPageProps) {
   const { data: poses, error, refetch } = usePublishedPoses();
   const announce = useAnnounce();
   const [retrying, setRetrying] = useState(false);
@@ -142,7 +147,7 @@ export function CatalogPage({ canPropose = false }: CatalogPageProps) {
       </p>
     );
   else if (poses.length === 0) content = <EmptyCatalog canPropose={canPropose} />;
-  else content = <Poses poses={poses} revisable={canPropose} />;
+  else content = <Poses poses={poses} revisable={canPropose} masteredRoles={masteredRoles} />;
 
   return (
     <>

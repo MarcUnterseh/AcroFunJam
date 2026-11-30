@@ -1,5 +1,8 @@
 using AcroFunJam.Application.Photos;
 using AcroFunJam.Application.Catalog.GetPosePage;
+using AcroFunJam.Application.Catalog.GetPublishedItems;
+using AcroFunJam.Application.Repertoire;
+using AcroFunJam.Infrastructure.Persistence.Repertoire;
 using AcroFunJam.Application.Catalog.GetPublishedGraph;
 using AcroFunJam.Application.Catalog.ListPublishedPoses;
 using AcroFunJam.Application.Catalog;
@@ -96,6 +99,13 @@ public static class DependencyInjection
         services.AddScoped<IPhotoSendingLog, EfPhotoSendingLog>();
         services.AddSingleton<IProposedPhotoStorage, S3ProposedPhotoStorage>();
 
+        // Repertoire (story 15, ADR 0043)
+        services.AddScoped<EfMasteryRepository>();
+        services.AddScoped<IMasteryRepository>(sp => sp.GetRequiredService<EfMasteryRepository>());
+        services.AddScoped<IMasteriesReader>(sp => sp.GetRequiredService<EfMasteryRepository>());
+        services.AddScoped<IMasteryLock, PgMasteryLock>(); // mastery:<practitioner>:<kind>:<id>, never taken with another lock
+        services.AddScoped<IPublishedItemsReader, EfPublishedItemsReader>();
+
         // Anti-corruption layers between contexts (ADR 0016)
         services.AddScoped<IContributors, IdentityContributors>();
         services.AddScoped<IValidators, IdentityValidators>();
@@ -106,6 +116,7 @@ public static class DependencyInjection
         services.AddScoped<ICatalogTransitions, CatalogTransitions>();
         services.AddScoped<ICatalogTags, CatalogTags>();
         services.AddScoped<IPublishedGraphSource, CatalogPublishedGraph>();
+        services.AddScoped<IPublishedCatalogItems, CatalogPublishedItems>(); // Repertoire → Catalog (ADR 0043)
         services.AddSingleton<IRandomSource, SystemRandomSource>();
         services.AddScoped<IPendingTagCarriers, ContributionPendingTagCarriers>();
         services.AddScoped<IPendingPoseRevisions, ContributionPendingPoseRevisions>(); // read by the Catalog tagging a pose (ADR 0036)

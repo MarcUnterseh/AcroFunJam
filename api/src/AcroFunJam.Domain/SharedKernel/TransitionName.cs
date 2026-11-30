@@ -29,4 +29,19 @@ public sealed record TransitionName
     }
 
     public TransitionNameKey Key => TransitionNameKey.From(this);
+
+    /// <summary>
+    /// The order of the names of the transitions between the same poses (story 7 C3, story 15 M12): no name first, then the
+    /// comparison key in ordinal order (ADR 0017), then the exact spelling, so that the order is deterministic.
+    /// </summary>
+    public static IComparer<TransitionName?> CatalogOrder { get; } = Comparer<TransitionName?>.Create(CompareInCatalogOrder);
+
+    private static int CompareInCatalogOrder(TransitionName? left, TransitionName? right)
+    {
+        if (ReferenceEquals(left, right)) return 0;
+        if (left is null) return -1;
+        if (right is null) return 1;
+
+        return NameText.CompareInCatalogOrder(left.Key.Value, left.Value, right.Key.Value, right.Value);
+    }
 }

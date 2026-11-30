@@ -124,6 +124,10 @@ public static class ProblemResults
         ["video.rights-confirmation-required"] = StatusCodes.Status400BadRequest,
         ["catalog.video-not-found"] = StatusCodes.Status404NotFound,
         ["catalog.video-limit-reached"] = StatusCodes.Status409Conflict,
+        // Story 15 (ADR 0043): the repertoire; a pending or unknown element is not found (declaration only).
+        ["repertoire.unknown-practice-role"] = StatusCodes.Status400BadRequest,
+        ["repertoire.pose-not-found"] = StatusCodes.Status404NotFound,
+        ["repertoire.transition-not-found"] = StatusCodes.Status404NotFound,
     };
 
     /// <summary>

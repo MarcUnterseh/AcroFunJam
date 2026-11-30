@@ -85,13 +85,7 @@ public sealed record TagCarriers
             if (byFrom != 0) return byFrom;
             var byTo = PoseName.CatalogOrder.Compare(x.ToPoseName, y.ToPoseName);
             if (byTo != 0) return byTo;
-            return (x.Name, y.Name) switch
-            {
-                (null, null) => 0,
-                (null, _) => -1,
-                (_, null) => 1,
-                var (left, right) => string.CompareOrdinal(left.Key.Value, right.Key.Value),
-            };
+            return TransitionName.CatalogOrder.Compare(x.Name, y.Name);
         }
     }
 }

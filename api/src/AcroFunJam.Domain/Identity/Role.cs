@@ -8,7 +8,7 @@ namespace AcroFunJam.Domain.Identity;
 /// </summary>
 public sealed record Role
 {
-    public static Role User { get; } = new("user", [Capability.Propose]);
+    public static Role User { get; } = new("user", [Capability.Propose, Capability.KeepRepertoire]);
 
     public static Role Validator { get; } = new("validator", [.. User.Capabilities, Capability.ValidateProposals, Capability.ManageTags, Capability.ManagePhotos, Capability.ManageVideos]);
 

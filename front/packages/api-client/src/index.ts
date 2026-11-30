@@ -13,3 +13,4 @@ export { createPhotoProposalGateway } from './contribution/photo-proposal-gatewa
 export { createAuthGateway } from './identity/auth-gateway';
 export { createFlowGenerationGateway } from './flow-generation/flow-generation-gateway';
 export { createTransitionVideosGateway } from './catalog/transition-videos-gateway';
+export { createRepertoireGateway } from './repertoire/repertoire-gateway';

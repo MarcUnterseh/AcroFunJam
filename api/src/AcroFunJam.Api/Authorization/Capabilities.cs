@@ -10,6 +10,7 @@ namespace AcroFunJam.Api.Authorization;
 public static class Capabilities
 {
     public const string CanPropose = nameof(CanPropose);
+    public const string CanKeepRepertoire = nameof(CanKeepRepertoire);
     public const string CanValidate = nameof(CanValidate);
     public const string CanManageTags = nameof(CanManageTags);
     public const string CanManagePhotos = nameof(CanManagePhotos);
@@ -22,6 +23,7 @@ public static class Capabilities
         services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, ProblemDetailsAuthorizationResultHandler>();
         services.AddAuthorizationBuilder()
             .AddPolicy(CanPropose, policy => policy.RequireAuthenticatedUser().AddRequirements(new CapabilityRequirement(Capability.Propose)))
+            .AddPolicy(CanKeepRepertoire, policy => policy.RequireAuthenticatedUser().AddRequirements(new CapabilityRequirement(Capability.KeepRepertoire)))
             .AddPolicy(CanValidate, policy => policy.RequireAuthenticatedUser().AddRequirements(new CapabilityRequirement(Capability.ValidateProposals)))
             .AddPolicy(CanManageTags, policy => policy.RequireAuthenticatedUser().AddRequirements(new CapabilityRequirement(Capability.ManageTags)))
             .AddPolicy(CanManagePhotos, policy => policy.RequireAuthenticatedUser().AddRequirements(new CapabilityRequirement(Capability.ManagePhotos)))

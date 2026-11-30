@@ -412,6 +412,13 @@ html {
   font-weight: var(--afj-font-weight-semibold);
 }
 
+/* The focus may be put on the link by the code (story 15, after a click): the ring shows then too. */
+.info-banner a:focus {
+  outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus);
+  outline-offset: var(--afj-size-focus-ring-offset);
+  border-radius: var(--afj-radius-sm);
+}
+
 .info-banner__close {
   min-width: var(--afj-size-touch-target);
   min-height: var(--afj-size-touch-target);
@@ -2057,7 +2064,8 @@ html {
   letter-spacing: -0.04em;
 
   /* A long name is hyphenated (French) rather than cut anywhere; a word longer than the line still breaks. */
-  overflow-wrap: break-word;}
+  overflow-wrap: break-word;
+}
 
 .pose-hero .flow-boundary--no,
 .pose-hero .flow-boundary--yes .icon {
@@ -3797,7 +3805,7 @@ html {
   gap: var(--afj-spacing-sm);
 }
 
-.photo-viewer .button[aria-disabled="true"] {
+.photo-viewer .button[aria-disabled='true'] {
   cursor: default;
   color: var(--afj-color-text-muted);
   background: var(--afj-color-disabled-surface);
@@ -4013,7 +4021,8 @@ html {
   flex-direction: column;
   max-width: var(--afj-size-content-max-width);
   margin: 0 auto;
-  padding: var(--afj-spacing-md) var(--afj-spacing-md) calc(var(--afj-spacing-lg) + env(safe-area-inset-bottom));
+  padding: var(--afj-spacing-md) var(--afj-spacing-md)
+    calc(var(--afj-spacing-lg) + env(safe-area-inset-bottom));
 }
 
 .site-footer__links {
@@ -4639,7 +4648,8 @@ html {
   display: grid;
   gap: var(--afj-spacing-sm);
   margin: var(--afj-spacing-xs) 0 0;
-  padding: var(--afj-spacing-md) var(--afj-spacing-md) var(--afj-spacing-md) calc(var(--afj-spacing-md) + var(--afj-spacing-lg));
+  padding: var(--afj-spacing-md) var(--afj-spacing-md) var(--afj-spacing-md)
+    calc(var(--afj-spacing-md) + var(--afj-spacing-lg));
   background: var(--afj-color-surface-hover);
   border-radius: var(--afj-radius-sm);
   font-size: var(--afj-font-size-sm);
@@ -4840,6 +4850,330 @@ html {
   }
 
   .text-link {
+    color: LinkText;
+  }
+}
+
+/* --- Story 15: « Je sais faire » (bloc-je-sais-faire.md, carte-pose.md « Repère », 15-je-sais-faire.md) ------------ */
+
+/*
+ * Pose variant: the frame holds the fieldset and its message, at the width of a form whatever its state (block,
+ * silhouette, invitation, failure): the page does not move from one to the other, and a message never widens it.
+ */
+.mastery-panel {
+  display: grid;
+  gap: var(--afj-spacing-sm);
+  justify-self: start;
+  min-width: 0;
+  inline-size: min(100%, var(--afj-size-form-max-width));
+  padding: var(--afj-spacing-md);
+  background: var(--afj-color-surface);
+  border: var(--afj-size-border-width) solid var(--afj-color-divider);
+  border-radius: var(--afj-radius-md);
+}
+
+.mastery {
+  display: grid;
+  gap: var(--afj-spacing-xs);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mastery__legend {
+  padding: 0;
+  margin-bottom: var(--afj-spacing-xs);
+  font-weight: var(--afj-font-weight-semibold);
+  line-height: var(--afj-line-height-tight);
+}
+
+/* While loading (décision B): the frame with the size of the block, its content laid out but not shown. */
+.mastery-panel--loading > * {
+  visibility: hidden;
+}
+
+/* Outside a fieldset, the legend is a grid item: the gap already separates it from the help. */
+.mastery-panel--loading .mastery__legend {
+  margin-bottom: 0;
+}
+
+.mastery--pose .mastery__legend {
+  font-size: var(--afj-font-size-md);
+  color: var(--afj-color-text);
+}
+
+.mastery--transition {
+  margin-top: var(--afj-spacing-xs);
+}
+
+.mastery--transition .mastery__legend {
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text-muted);
+}
+
+.mastery__help {
+  margin: 0 0 var(--afj-spacing-xs);
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text-muted);
+}
+
+.mastery__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afj-spacing-sm);
+}
+
+.mastery-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--afj-spacing-sm);
+  max-inline-size: 100%;
+  min-block-size: var(--afj-size-touch-target);
+  padding: 0 var(--afj-spacing-md) 0 calc(var(--afj-spacing-sm) + var(--afj-spacing-xs));
+  color: var(--afj-color-text);
+  background: var(--afj-color-surface);
+  border: var(--afj-size-border-width) solid var(--afj-color-border);
+  border-radius: var(--afj-radius-pill);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.mastery-choice input {
+  flex: none;
+  inline-size: var(--afj-size-icon);
+  block-size: var(--afj-size-icon);
+  margin: 0;
+  cursor: pointer;
+}
+
+.mastery-choice--base input {
+  accent-color: var(--afj-color-base);
+}
+
+.mastery-choice--flyer input {
+  accent-color: var(--afj-color-flyer);
+}
+
+.mastery-choice input:focus-visible {
+  outline: none;
+}
+
+/* The focus ring goes around the whole pill (UX-84). */
+.mastery-choice:has(input:focus-visible) {
+  outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus);
+  outline-offset: var(--afj-size-focus-ring-offset);
+}
+
+@media (hover: hover) {
+  .mastery-choice:not(:has(input:checked)):hover {
+    background: var(--afj-color-surface-hover);
+    border-color: var(--afj-color-text);
+  }
+}
+
+/* Checked: the colour of the role, never alone (the tick, the 2 px border, semibold, the word written, UX-85). */
+.mastery-choice:has(input:checked) {
+  padding: 0 calc(var(--afj-spacing-md) - var(--afj-size-border-width)) 0
+    calc(var(--afj-spacing-sm) + var(--afj-spacing-xs) - var(--afj-size-border-width));
+  border-width: var(--afj-size-border-width-strong);
+  font-weight: var(--afj-font-weight-semibold);
+}
+
+.mastery-choice--base:has(input:checked) {
+  background: var(--afj-color-base-surface);
+  border-color: var(--afj-color-base);
+}
+
+.mastery-choice--flyer:has(input:checked) {
+  background: var(--afj-color-flyer-surface);
+  border-color: var(--afj-color-flyer);
+}
+
+/* The failure: the compact alert (rangee-videos.md), under the block, without any red border on the box. */
+.mastery-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--afj-spacing-sm);
+  margin: var(--afj-spacing-xs) 0 0;
+  padding: var(--afj-spacing-sm) var(--afj-spacing-md);
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text);
+  background: var(--afj-color-danger-surface);
+  border-left: var(--afj-size-accent-bar) solid var(--afj-color-danger);
+  border-radius: var(--afj-radius-md);
+}
+
+.mastery-alert .icon {
+  flex: none;
+  color: var(--afj-color-danger);
+}
+
+.mastery-alert p {
+  margin: 0;
+}
+
+.mastery-panel > .mastery-alert {
+  margin-top: 0;
+}
+
+/* The repertoire cannot be read (M16): the same alert, with « Réessayer », in place of the frame of the pose. */
+.mastery-unavailable {
+  justify-self: start;
+  inline-size: min(100%, var(--afj-size-form-max-width));
+  margin: 0;
+}
+
+.mastery-unavailable__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--afj-spacing-sm);
+  min-width: 0;
+}
+
+.mastery-unavailable .button {
+  padding: 0 var(--afj-spacing-md);
+}
+
+/* The suggestion of the poses (M15): a neutral zone, its secondary button on surface (border at 3.4:1). */
+.mastery-suggestion {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--afj-spacing-sm);
+  margin-top: var(--afj-spacing-xs);
+  padding: var(--afj-spacing-sm) var(--afj-spacing-md);
+  background: var(--afj-color-surface-hover);
+  border-radius: var(--afj-radius-sm);
+}
+
+.mastery-suggestion p {
+  margin: 0;
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text);
+}
+
+.mastery-suggestion .button {
+  inline-size: 100%;
+  padding: var(--afj-spacing-xs) var(--afj-spacing-md);
+
+  /* Aligned left, as the sentence above it, also on two lines at 320 px. */
+  justify-content: flex-start;
+  text-align: start;
+
+  /* The label wraps inside the button (« Cocher aussi Throne et Bird en base » at 320 px). */
+  white-space: normal;
+  background: var(--afj-color-surface);
+}
+
+.mastery-suggestion .button .icon {
+  flex: none;
+}
+
+@media (hover: hover) {
+  .mastery-suggestion .button:hover {
+    background: var(--afj-color-surface-hover);
+    border-color: var(--afj-color-text);
+  }
+}
+
+.mastery-suggestion .button:active {
+  background: var(--afj-color-divider);
+}
+
+@container (width >= 22em) {
+  .mastery-suggestion .button {
+    inline-size: auto;
+    justify-self: start;
+  }
+}
+
+/* The invitation of a visitor (M10): the same frame as the block of the pose. */
+.mastery-invitation {
+  gap: var(--afj-spacing-xs);
+}
+
+.mastery-invitation p {
+  margin: 0;
+}
+
+.mastery-invitation a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: var(--afj-size-touch-target);
+  font-weight: var(--afj-font-weight-semibold);
+  color: var(--afj-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: var(--afj-size-border-width);
+}
+
+.mastery-invitation a:focus-visible {
+  border-radius: var(--afj-radius-sm);
+}
+
+@media (hover: hover) {
+  .mastery-invitation a:hover {
+    color: var(--afj-color-primary-hover);
+    text-decoration-thickness: var(--afj-size-border-width-strong);
+  }
+}
+
+.mastery-invitation a:active {
+  color: var(--afj-color-primary-active);
+}
+
+/* The marker of the catalog (M14, UX-82): a sentence in read only, in the stretched zone of the name of the pose. */
+.pose-card__mastery {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--afj-spacing-xs);
+  margin: var(--afj-spacing-md) 0 var(--afj-spacing-sm);
+  font-size: var(--afj-font-size-sm);
+  font-weight: var(--afj-font-weight-semibold);
+  line-height: var(--afj-line-height-tight);
+  color: var(--afj-color-text);
+}
+
+.pose-card__mastery .icon {
+  flex: none;
+  color: var(--afj-color-selected);
+}
+
+/* The sentence carries the space before the link « Proposer une modification » instead of the description list. */
+.pose-card--revisable .pose-card__details:has(+ .pose-card__mastery) {
+  margin-bottom: 0;
+}
+
+@media (width >= 64em) {
+  /* The frame spans both columns of the body, but keeps the width of its content (aligned left). */
+  .pose-page__body > .mastery-panel,
+  .pose-page__body > .mastery-unavailable {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (forced-colors: active) {
+  .mastery-panel,
+  .mastery-alert,
+  .mastery-suggestion {
+    border: var(--afj-size-border-width) solid CanvasText;
+  }
+
+  .mastery-choice {
+    border-color: CanvasText;
+  }
+
+  .mastery-choice:has(input:checked) {
+    border-color: Highlight;
+  }
+
+  .pose-card__mastery,
+  .pose-card__mastery .icon {
+    color: CanvasText;
+  }
+
+  .mastery-invitation a {
     color: LinkText;
   }
 }

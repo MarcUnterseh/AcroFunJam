@@ -1193,6 +1193,39 @@ namespace AcroFunJam.Infrastructure.Persistence.Migrations
                     b.ToTable("users", "identity");
                 });
 
+            modelBuilder.Entity("AcroFunJam.Infrastructure.Persistence.Repertoire.MasteryRecord", b =>
+                {
+                    b.Property<Guid>("PractitionerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("practitioner_id");
+
+                    b.Property<string>("ItemKind")
+                        .HasColumnType("text")
+                        .HasColumnName("item_kind");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<DateTimeOffset?>("BaseDeclaredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("base_declared_at");
+
+                    b.Property<DateTimeOffset?>("FlyerDeclaredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("flyer_declared_at");
+
+                    b.HasKey("PractitionerId", "ItemKind", "ItemId")
+                        .HasName("pk_masteries");
+
+                    b.ToTable("masteries", "repertoire", t =>
+                        {
+                            t.HasCheckConstraint("ck_masteries_at_least_one_role", "base_declared_at IS NOT NULL OR flyer_declared_at IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_masteries_item_kind", "item_kind IN ('pose', 'transition')");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
                 {
                     b.Property<int>("Id")

@@ -91,6 +91,11 @@ import {
   type PhotoProposalOutcome,
   type PhotoProposalReadFailure,
   type WithdrawalFailure,
+  type CatalogItem,
+  type PracticeRole,
+  type Repertoire,
+  type RepertoireFailure,
+  type RepertoireGateway,
 } from '@acrofunjam/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
@@ -110,6 +115,7 @@ import { TransitionProposalProvider } from '../contribution/TransitionProposalCo
 import { ValidationProvider } from '../contribution/ValidationContext';
 import { PhotoProposalProvider, type PhotoProposalPorts } from '../contribution/PhotoProposalContext';
 import { IdentityProvider } from '../identity/IdentityContext';
+import { RepertoireProvider } from '../repertoire/RepertoireContext';
 import { routes } from '../routes';
 
 type ProposalAnswer = Result<ProposalOutcome, ProposalFailure>;
@@ -839,6 +845,74 @@ export class FakeSessionMemory implements SessionMemory {
   onChange = () => () => {};
 }
 
+/**
+ * Story 15: the repertoire of the signed-in person (`recorded`, unless the readings are told otherwise), and the
+ * declarations and withdrawals sent, answered in turn (recorded by default; the last answer is repeated).
+ */
+export class FakeRepertoireGateway implements RepertoireGateway {
+  readonly readings = new Answers<Result<Repertoire, RepertoireFailure> | 'recorded'>(['recorded']);
+  readonly changes = new Answers<Result<void, RepertoireFailure>>([ok(undefined)]);
+  readonly sent: Array<{ change: 'declare' | 'withdraw'; item: CatalogItem; role: PracticeRole }> = [];
+  reads = 0;
+
+  recorded: Repertoire;
+
+  constructor(recorded: Repertoire = { poses: [], transitions: [] }) {
+    this.recorded = recorded;
+  }
+
+  getMyRepertoire = async () => {
+    this.reads += 1;
+    const answer = await this.readings.next();
+    return answer === 'recorded' ? ok(this.recorded) : answer;
+  };
+
+  declareMastery = (item: CatalogItem, role: PracticeRole) => this.change('declare', item, role);
+
+  withdrawMastery = (item: CatalogItem, role: PracticeRole) => this.change('withdraw', item, role);
+
+  private async change(change: 'declare' | 'withdraw', item: CatalogItem, role: PracticeRole) {
+    this.sent.push({ change, item, role });
+    const answer = await this.changes.next();
+    if (answer.ok) this.record(change === 'declare', item, role);
+    return answer;
+  }
+
+  /** As the API records it: an element without any role leaves the repertoire (its name does not matter here). */
+  private record(declared: boolean, item: CatalogItem, role: PracticeRole) {
+    const rolesAfter = (roles: readonly PracticeRole[]) =>
+      (['base', 'flyer'] as const).filter((each) => (each === role ? declared : roles.includes(each)));
+    const nobody = { id: '', name: '' };
+    if (item.kind === 'pose') {
+      const known = this.recorded.poses.find((pose) => pose.id === item.id) ?? {
+        ...nobody,
+        id: item.id,
+        practiceRoles: [],
+      };
+      const others = this.recorded.poses.filter((pose) => pose.id !== item.id);
+      const changed = { ...known, practiceRoles: rolesAfter(known.practiceRoles) };
+      this.recorded = {
+        ...this.recorded,
+        poses: changed.practiceRoles.length ? [...others, changed] : others,
+      };
+    } else {
+      const known = this.recorded.transitions.find((transition) => transition.id === item.id) ?? {
+        id: item.id,
+        name: null,
+        fromPose: nobody,
+        toPose: nobody,
+        practiceRoles: [],
+      };
+      const others = this.recorded.transitions.filter((transition) => transition.id !== item.id);
+      const changed = { ...known, practiceRoles: rolesAfter(known.practiceRoles) };
+      this.recorded = {
+        ...this.recorded,
+        transitions: changed.practiceRoles.length ? [...others, changed] : others,
+      };
+    }
+  }
+}
+
 /** Shows the current location, to check where a page navigates to. */
 export function CurrentLocation() {
   const location = useLocation();
@@ -868,6 +942,7 @@ export const renderSite = (
     transitions = new FakeTransitionProposalGateway(),
     transitionStore = new MemoryTransitionInputStore(),
     flowGeneration = new FakeFlowGenerationGateway(),
+    repertoire = new FakeRepertoireGateway(),
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   }: {
     gateway?: FakeAuthGateway;
@@ -889,6 +964,7 @@ export const renderSite = (
     transitions?: FakeTransitionProposalGateway;
     transitionStore?: MemoryTransitionInputStore;
     flowGeneration?: FakeFlowGenerationGateway;
+    repertoire?: FakeRepertoireGateway;
     queryClient?: QueryClient;
   } = {},
   extra?: ReactNode,
@@ -914,7 +990,9 @@ export const renderSite = (
                                 forgetOnSignOut={[store, decisionStore, revisionStore, transitionStore]}
                               >
                                 <FlowGenerationProvider gateway={flowGeneration}>
-                                  <RouterProvider router={router} />
+                                  <RepertoireProvider gateway={repertoire}>
+                                    <RouterProvider router={router} />
+                                  </RepertoireProvider>
                                 </FlowGenerationProvider>
                               </IdentityProvider>
                             </TransitionProposalProvider>
@@ -950,6 +1028,7 @@ export const renderSite = (
     transitions,
     transitionStore,
     flowGeneration,
+    repertoire,
     queryClient,
   };
 };

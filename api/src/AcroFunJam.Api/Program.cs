@@ -5,6 +5,7 @@ using AcroFunJam.Api.Endpoints.Catalog;
 using AcroFunJam.Api.Endpoints.Contribution;
 using AcroFunJam.Api.Endpoints.FlowGeneration;
 using AcroFunJam.Api.Endpoints.Identity;
+using AcroFunJam.Api.Endpoints.Repertoire;
 using AcroFunJam.Api.OpenApi;
 using AcroFunJam.Application;
 using AcroFunJam.Infrastructure;
@@ -72,6 +73,7 @@ app.MapCatalogEndpoints();
 app.MapContributionEndpoints();
 app.MapIdentityEndpoints();
 app.MapFlowGenerationEndpoints();
+app.MapRepertoireEndpoints();
 
 await app.RunAsync();
 

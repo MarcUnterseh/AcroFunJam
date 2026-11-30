@@ -27,19 +27,6 @@ public sealed class LinkedTransitionsOrder : IComparer<LinkedTransition>
         if (y is null) return 1;
 
         var byPose = PoseName.CatalogOrder.Compare(x.OtherPoseName, y.OtherPoseName);
-        if (byPose != 0) return byPose;
-        return (x.Name, y.Name) switch
-        {
-            (null, null) => 0,
-            (null, _) => -1,
-            (_, null) => 1,
-            var (left, right) => CompareNames(left, right),
-        };
-    }
-
-    private static int CompareNames(TransitionName left, TransitionName right)
-    {
-        var byKey = string.CompareOrdinal(left.Key.Value, right.Key.Value);
-        return byKey != 0 ? byKey : string.CompareOrdinal(left.Value, right.Value);
+        return byPose != 0 ? byPose : TransitionName.CatalogOrder.Compare(x.Name, y.Name);
     }
 }

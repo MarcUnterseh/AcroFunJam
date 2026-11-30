@@ -112,6 +112,8 @@ describe('privacy policy', () => {
     ['Les photos', "jusqu'à leur retrait"],
     ['La confirmation des droits sur une vidéo', 'aussi longtemps que la vidéo'],
     ['Les vidéos', "jusqu'à leur retrait"],
+    // Story 15 (Q348): the repertoire, until each element is unchecked or the account deleted.
+    ['Ce que tu sais faire', "jusqu'à ce que tu les décoches, ou jusqu'à la suppression du compte"],
     ['Le cookie de session', "jusqu'à la déconnexion, au plus 14 jours après la dernière visite"],
     ['Les sauvegardes', '30 jours'],
     ['Les journaux du serveur', '14 jours'],
@@ -141,6 +143,16 @@ describe('privacy policy', () => {
     );
     expect(data.getByText(/Quand une personne ajoute une vidéo/)).toHaveTextContent(
       /ont donné leur accord, et qu.aucune personne mineure n.y est reconnaissable\./,
+    );
+  });
+
+  it('should say what the repertoire is, that only its holder sees it, and how long it is kept (story 15, Q348)', async () => {
+    await open();
+
+    const data = section('tes-donnees');
+    expect(data.getByRole('heading', { level: 3, name: 'Ce que tu sais faire' })).toBeInTheDocument();
+    expect(data.getByText(/Les poses et les transitions que tu déclares savoir faire/)).toHaveTextContent(
+      /en base ou en flyer.*Toi seul·e le vois.*ni les validateurs.*ni les administrateurs.*décoches.*suppression de ton compte/,
     );
   });
 

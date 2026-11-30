@@ -67,3 +67,10 @@ export const canManagePhotos = (session: Session): boolean =>
  */
 export const canManageVideos = (session: Session): boolean =>
   session.status === 'signedIn' && session.capabilities.includes('manage-videos');
+
+/**
+ * The person is signed in and keeps a repertoire (capability "keep-repertoire", story 15, ADR 0043): the boxes « Je sais
+ * faire » on the page of a pose and the markers of the catalog.
+ */
+export const canKeepRepertoire = (session: Session): boolean =>
+  session.status === 'signedIn' && session.capabilities.includes('keep-repertoire');

@@ -20,6 +20,7 @@ import { MyProposalsApi } from './support/my-proposals-api';
 import { PhotoApi } from './support/photo-api';
 import { PhotoProposalApi } from './support/photo-proposal-api';
 import { PoseRevisionApi } from './support/pose-revision-api';
+import { RepertoireApi } from './support/repertoire-api';
 import { TagApi } from './support/tag-api';
 import { TransitionApi } from './support/transition-api';
 import { ValidationApi } from './support/validation-api';
@@ -38,6 +39,7 @@ type Fixtures = {
   photoApi: PhotoApi;
   photoProposalApi: PhotoProposalApi;
   videoApi: VideoApi;
+  repertoireApi: RepertoireApi;
   addPhotoForm: AddPhotoForm;
   addVideoForm: AddVideoForm;
   flowGenerator: FlowGenerator;
@@ -156,6 +158,14 @@ export const test = base.extend<Fixtures>({
   videoApi: [
     async ({ context, identityApi, catalogApi }, use) => {
       const api = new VideoApi(context, identityApi, catalogApi);
+      await api.start();
+      await use(api);
+    },
+    { auto: true },
+  ],
+  repertoireApi: [
+    async ({ context, identityApi, catalogApi }, use) => {
+      const api = new RepertoireApi(context, identityApi, catalogApi);
       await api.start();
       await use(api);
     },

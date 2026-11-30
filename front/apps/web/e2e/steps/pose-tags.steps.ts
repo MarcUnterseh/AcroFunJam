@@ -209,7 +209,10 @@ Then(
 );
 
 Then(/^le site annonce « (.+) »$/, async ({ page }, text: string) => {
-  await expect(page.getByRole('status').filter({ hasText: text })).not.toHaveCount(0);
+  // Polite (role="status"), or assertive (role="alert") for what could not be recorded (story 15, UX-80).
+  await expect(
+    page.getByRole('status').or(page.getByRole('alert')).filter({ hasText: text }),
+  ).not.toHaveCount(0);
 });
 
 // --- The page « Étiquettes » -----------------------------------------------------------------------------------

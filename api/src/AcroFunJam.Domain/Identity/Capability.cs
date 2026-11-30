@@ -4,6 +4,9 @@ namespace AcroFunJam.Domain.Identity;
 public enum Capability
 {
     Propose,
+
+    /// <summary>Keep one's repertoire: declare and withdraw masteries, consult them (story 15, ADR 0043).</summary>
+    KeepRepertoire,
     ValidateProposals,
     ManageTags,
     ManagePhotos,

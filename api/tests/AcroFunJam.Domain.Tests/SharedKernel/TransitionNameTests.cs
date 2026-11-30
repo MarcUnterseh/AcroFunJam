@@ -60,4 +60,23 @@ public sealed class TransitionNameTests
     {
         TransitionName.CreateOptional("Ninja Star").Value!.Key.ShouldNotBe(TransitionName.CreateOptional("Catherine's Wheel").Value!.Key);
     }
+
+    private static TransitionName? Named(string? name) => TransitionName.CreateOptional(name).Value;
+
+    /// <summary>
+    /// The order of the names of the transitions between the same poses (story 7 C3, story 15 M12): the unnamed one first, then the
+    /// comparison key, then the exact spelling, so that the order is total.
+    /// </summary>
+    [Fact]
+    public void CatalogOrder_Should_CompareKeyThenExactName_When_NamesDiffer()
+    {
+        var order = TransitionName.CatalogOrder;
+
+        order.Compare(Named("ninja star"), Named("Pop")).ShouldBeLessThan(0);
+        order.Compare(Named("Ninja Star"), Named("ninja star")).ShouldBeLessThan(0);
+        order.Compare(Named("Ninja Star"), Named("Ninja Star")).ShouldBe(0);
+        order.Compare(null, Named("Ninja Star")).ShouldBeLessThan(0);
+        order.Compare(Named("Ninja Star"), null).ShouldBeGreaterThan(0);
+        order.Compare(null, null).ShouldBe(0);
+    }
 }

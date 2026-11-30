@@ -36,7 +36,7 @@ internal sealed class ProblemDetailsAuthorizationResultHandler : IAuthorizationM
     private static bool IsAccountDeleted(PolicyAuthorizationResult result) =>
         result.AuthorizationFailure?.FailureReasons.Any(r => r.Message == CapabilityAuthorizationHandler.AccountDeleted) == true;
 
-    private static string Describe(Capability? capability) => capability switch
+    internal static string Describe(Capability? capability) => capability switch
     {
         Capability.ManageRoles => "Seul un administrateur gère les rôles.",
         Capability.ManageTags => "Seul un validateur ou un administrateur gère la liste des étiquettes.",
@@ -44,6 +44,7 @@ internal sealed class ProblemDetailsAuthorizationResultHandler : IAuthorizationM
         Capability.ManageVideos => "Seul un validateur ou un administrateur gère les vidéos.",
         Capability.ValidateProposals => "Seul un validateur peut accepter ou refuser une proposition.",
         Capability.Propose => "Il faut être utilisateur pour proposer.",
+        Capability.KeepRepertoire => "Il faut être connecté pour tenir un répertoire.",
         _ => "Votre rôle ne permet pas cette action.",
     };
 }

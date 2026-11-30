@@ -3,7 +3,9 @@ import {
   difficultyLevelName,
   revisionLabels,
   flowBoundaryAnswer,
+  masteryMarker,
   type DifficultyLevel,
+  type PracticeRole,
   type PoseSummary,
   type TagReference,
 } from '@acrofunjam/core';
@@ -127,7 +129,16 @@ export function PoseDetails({
  * may propose is invited to propose a modification of the pose (story 6): a text link above the stretched one, named
  * « Proposer une modification de <nom> ».
  */
-function PoseCard({ pose, revisable }: { readonly pose: PoseSummary; readonly revisable: boolean }) {
+function PoseCard({
+  pose,
+  revisable,
+  masteredRoles,
+}: {
+  readonly pose: PoseSummary;
+  readonly revisable: boolean;
+  readonly masteredRoles: readonly PracticeRole[];
+}) {
+  const marker = masteryMarker(masteredRoles);
   return (
     <li className={`pose-card pose-card--linked${revisable ? ' pose-card--revisable' : ''}`}>
       {/* The top row keeps a slot for the glyph of the pose (carte-pose.md, « Glyphe »), drawn later: a decorative
@@ -151,6 +162,13 @@ function PoseCard({ pose, revisable }: { readonly pose: PoseSummary; readonly re
         )}
       </div>
       <PoseDetails pose={pose} tags={pose.tags} />
+      {/* Story 15 (M14, UX-82): a sentence in read only, in the stretched zone of the link; nothing otherwise. */}
+      {marker && (
+        <p className="pose-card__mastery">
+          <Icon name="check" />
+          <span>{marker}</span>
+        </p>
+      )}
       {revisable && (
         <p className="pose-card__revision">
           <Link to={revisionPath(pose.id)} className="pose-card__revision-link">
@@ -168,15 +186,19 @@ type PoseListProps = {
   readonly poses: readonly PoseSummary[];
   /** The person may propose a modification (capability "propose"): a link on each card. */
   readonly revisable?: boolean;
+  /** Story 15: the roles in which the signed-in person masters a pose; none for a visitor. */
+  readonly masteredRoles?: ((poseId: string) => readonly PracticeRole[]) | undefined;
 };
 
+const noRole = () => [];
+
 /** Grid of pose cards, in the order received (the API sorts them, ADR 0007). */
-export function PoseList({ poses, revisable = false }: PoseListProps) {
+export function PoseList({ poses, revisable = false, masteredRoles = noRole }: PoseListProps) {
   return (
     // role="list" restores the list semantics that some browsers drop with "list-style: none".
     <ul className="pose-grid" role="list" aria-label={catalogLabels.poseList}>
       {poses.map((pose) => (
-        <PoseCard key={pose.id} pose={pose} revisable={revisable} />
+        <PoseCard key={pose.id} pose={pose} revisable={revisable} masteredRoles={masteredRoles(pose.id)} />
       ))}
     </ul>
   );

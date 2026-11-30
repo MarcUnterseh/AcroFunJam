@@ -47,6 +47,11 @@ const durations: ReadonlyArray<{ category: string; detail?: string; duration: st
   },
   { category: 'Les vidéos', detail: 'crédit, légende et description', duration: "Jusqu'à leur retrait" },
   {
+    category: 'Ce que tu sais faire',
+    detail: 'les poses et les transitions cochées, en base ou en flyer',
+    duration: "Jusqu'à ce que tu les décoches, ou jusqu'à la suppression du compte",
+  },
+  {
     category: 'Le cookie de session',
     duration: `Jusqu'à la déconnexion, au plus ${sessionCookieDays} jours après la dernière visite`,
   },
@@ -110,6 +115,13 @@ export function PrivacyPolicyPage() {
           décision prise, pour savoir d&apos;où vient chaque élément du catalogue. Si tu supprimes ton compte,
           elles restent, mais ne sont plus rattachées à ton adresse.
         </p>{' '}
+        <h3>Ce que tu sais faire</h3>
+        <p>
+          Les poses et les transitions que tu déclares savoir faire, en base ou en flyer, forment ton
+          répertoire. Toi seul·e le vois : ni les autres utilisateurs, ni les validateurs, ni les
+          administrateurs. Il est gardé jusqu&apos;à ce que tu décoches chaque élément, ou jusqu&apos;à la
+          suppression de ton compte.
+        </p>
         <h3>Les photos</h3>
         <p>
           Une photo est publiée avec le crédit de son auteur et un texte alternatif ; les personnes
@@ -158,8 +170,8 @@ export function PrivacyPolicyPage() {
       <LegalSection {...sections.legalBases}>
         <ul>
           <li>
-            Ton compte et tes propositions : AcroFunJam en a besoin pour te rendre le service que tu demandes
-            en t&apos;inscrivant.
+            Ton compte, tes propositions et ce que tu sais faire : AcroFunJam en a besoin pour te rendre le
+            service que tu demandes en t&apos;inscrivant.
           </li>
           <li>
             La confirmation des droits sur une photo ou une vidéo, les sauvegardes et les journaux :

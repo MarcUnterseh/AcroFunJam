@@ -1,4 +1,9 @@
 using AcroFunJam.Application.Catalog.PublishPosePhoto;
+using AcroFunJam.Application.Catalog.GetPublishedItems;
+using AcroFunJam.Application.Repertoire.DeclareMastery;
+using AcroFunJam.Application.Repertoire.GetMyRepertoire;
+using AcroFunJam.Application.Repertoire.WithdrawMastery;
+using AcroFunJam.Domain.Repertoire;
 using AcroFunJam.Application.Catalog.GetPhotoCounts;
 using AcroFunJam.Application.Catalog.GetPhotosFromProposals;
 using AcroFunJam.Application.Photos;
@@ -139,6 +144,11 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<WithdrawPosePhotoProposal, PosePhotoProposalId>, WithdrawPosePhotoProposalHandler>();
         services.AddScoped<IQueryHandler<CountMyPendingPhotoProposals, PendingPhotoProposalsCount>, CountMyPendingPhotoProposalsHandler>();
         services.AddScoped<IQueryHandler<GetProposedPhotoRendition, Stream>, GetProposedPhotoRenditionHandler>();
+        // Story 15 (ADR 0043): the repertoire, and the published elements the Catalog describes to it.
+        services.AddScoped<IQueryHandler<GetPublishedItems, PublishedCatalogItems>, GetPublishedItemsHandler>();
+        services.AddScoped<ICommandHandler<DeclareMastery, bool>, DeclareMasteryHandler>();
+        services.AddScoped<ICommandHandler<WithdrawMastery, bool>, WithdrawMasteryHandler>();
+        services.AddScoped<IQueryHandler<GetMyRepertoire, PractitionerRepertoire>, GetMyRepertoireHandler>();
         return services;
     }
 }

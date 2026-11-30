@@ -4,6 +4,7 @@ import {
   canManageTags,
   canManagePhotos,
   canManageVideos,
+  canKeepRepertoire,
   canValidateProposals,
   initialSession,
   noticeDismissed,
@@ -128,5 +129,19 @@ describe('canManageVideos', () => {
 
   it('should be false when nobody is signed in', () => {
     expect(canManageVideos(signedOut())).toBe(false);
+  });
+});
+
+describe('canKeepRepertoire', () => {
+  it('should be true when signed in with keep-repertoire', () => {
+    expect(canKeepRepertoire(signedIn('alice@example.org', ['propose', 'keep-repertoire']))).toBe(true);
+  });
+
+  it('should be false when signed in without keep-repertoire', () => {
+    expect(canKeepRepertoire(signedIn('alice@example.org', ['propose']))).toBe(false);
+  });
+
+  it('should be false when nobody is signed in', () => {
+    expect(canKeepRepertoire(signedOut())).toBe(false);
   });
 });

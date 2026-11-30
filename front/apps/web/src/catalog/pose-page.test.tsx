@@ -211,7 +211,10 @@ describe('the page of a pose', () => {
     open();
 
     await screen.findByRole('heading', { level: 1, name: 'Throne' });
-    await screen.findByRole('link', { name: 'Se connecter' });
+    // The session is known once the header invites to sign in (story 15: the page invites to sign in too).
+    await within(screen.getByRole('navigation', { name: 'Compte' })).findByRole('link', {
+      name: 'Se connecter',
+    });
     expect(screen.queryByRole('link', { name: /^Proposer/ })).not.toBeInTheDocument();
   });
 

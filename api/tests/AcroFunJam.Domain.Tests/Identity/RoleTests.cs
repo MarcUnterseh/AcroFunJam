@@ -13,9 +13,10 @@ public sealed class RoleTests
 
     public static TheoryData<string, Capability[]> CapabilitiesByRole() => new()
     {
-        { "user", [Capability.Propose] },
-        { "validator", [Capability.Propose, Capability.ValidateProposals, Capability.ManageTags, Capability.ManagePhotos, Capability.ManageVideos] },
-        { "administrator", [Capability.Propose, Capability.ValidateProposals, Capability.ManageTags, Capability.ManagePhotos, Capability.ManageVideos, Capability.ManageRoles] },
+        // Story 15 (Q338, ADR 0043): whoever is signed in keeps a repertoire.
+        { "user", [Capability.Propose, Capability.KeepRepertoire] },
+        { "validator", [Capability.Propose, Capability.KeepRepertoire, Capability.ValidateProposals, Capability.ManageTags, Capability.ManagePhotos, Capability.ManageVideos] },
+        { "administrator", [Capability.Propose, Capability.KeepRepertoire, Capability.ValidateProposals, Capability.ManageTags, Capability.ManagePhotos, Capability.ManageVideos, Capability.ManageRoles] },
     };
 
     [Theory]

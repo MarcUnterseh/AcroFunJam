@@ -14,6 +14,7 @@ import {
   createValidationGateway,
   createFlowGenerationGateway,
   createPhotoProposalGateway,
+  createRepertoireGateway,
 } from '@acrofunjam/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
@@ -48,6 +49,7 @@ import { ValidationProvider } from './contribution/ValidationContext';
 import { FlowGenerationProvider } from './flow-generation/FlowGenerationContext';
 import { IdentityProvider } from './identity/IdentityContext';
 import { createLocalSessionMemory } from './identity/local-session-memory';
+import { RepertoireProvider } from './repertoire/RepertoireContext';
 import { routes } from './routes';
 import './index.css';
 
@@ -124,7 +126,9 @@ createRoot(root).render(
                                 ]}
                               >
                                 <FlowGenerationProvider gateway={createFlowGenerationGateway(apiClient)}>
-                                  <RouterProvider router={router} />
+                                  <RepertoireProvider gateway={createRepertoireGateway(apiClient)}>
+                                    <RouterProvider router={router} />
+                                  </RepertoireProvider>
                                 </FlowGenerationProvider>
                               </IdentityProvider>
                             </TransitionProposalProvider>

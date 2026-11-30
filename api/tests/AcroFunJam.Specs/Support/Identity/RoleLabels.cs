@@ -15,6 +15,7 @@ public static class RoleLabels
     private static readonly Dictionary<string, string> CapabilityCodes = new(StringComparer.Ordinal)
     {
         ["proposer"] = "propose",
+        ["tenir un répertoire"] = "keep-repertoire",
         ["accepter ou refuser une proposition"] = "validate-proposals",
         ["gérer les étiquettes"] = "manage-tags",
         ["gérer les photos"] = "manage-photos",

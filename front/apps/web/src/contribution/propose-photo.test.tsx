@@ -53,7 +53,7 @@ const photoFile = () =>
   });
 
 const fill = async (user: ReturnType<typeof userEvent.setup>) => {
-  await user.upload(screen.getByLabelText('Photo'), photoFile());
+  await user.upload(await screen.findByLabelText('Photo'), photoFile());
   await user.type(screen.getByLabelText('Texte alternatif (facultatif)'), 'Throne vu de profil');
   await user.type(screen.getByLabelText('Crédit'), 'Léa Martin');
   await user.click(screen.getByRole('checkbox'));
