@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : Ce que je sais faire (story 15b)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<style>
+/* Maquette statique de la story 15b « Ce que je sais faire » (docs/design/ecrans/15b-ce-que-je-sais-faire.md).
+   Valeurs : @acrofunjam/ui-tokens (front/packages/ui-tokens/src/index.ts), mêmes noms de variables que le site
+   (--afj-*). Aucun token nouveau. Classes nouvelles proposées dans composants/rangee-repertoire.md,
+   champ-recherche.md, bloc-je-sais-faire.md (variante rangée), groupe-tuiles-radio.md (disposition en ligne)
+   et en-tete.md (lien « Ce que je sais faire »).
+   Les cases et les tuiles sont de vrais contrôles : on peut les cocher (sans enregistrement, évidemment).
+   Les écrans réagissent à leur propre largeur (requêtes de conteneur « screen ») et les listes à la leur
+   (« list ») : 40em = breakpoints.md, 64em = breakpoints.lg. */
+
+:root {
+  color-scheme: light;
+  --afj-color-primary: #5B3FC4;
+  --afj-color-primary-hover: #47309F;
+  --afj-color-primary-active: #38267E;
+  --afj-color-primary-contrast: #FFFFFF;
+  --afj-color-background: #F5F2FA;
+  --afj-color-surface: #FFFFFF;
+  --afj-color-surface-hover: #EDE8F7;
+  --afj-color-text: #211C3B;
+  --afj-color-text-muted: #5B5577;
+  --afj-color-border: #8F87A8;
+  --afj-color-divider: #DCD5EA;
+  --afj-color-focus: #1D69AE;
+  --afj-color-danger: #B42318;
+  --afj-color-danger-surface: #FDECEA;
+  --afj-color-info: #1D69AE;
+  --afj-color-info-surface: #DFEAFA;
+  --afj-color-selected: #47309F;
+  --afj-color-selected-surface: #EBE5FB;
+  --afj-color-badge: #211C3B;
+  --afj-color-badge-contrast: #FFFFFF;
+  --afj-color-base: #2C6A4C;
+  --afj-color-base-surface: #DCEFE3;
+  --afj-color-flyer: #1D69AE;
+  --afj-color-flyer-surface: #DFEAFA;
+  --afj-color-sun: #E8961E;
+  --afj-color-sun-strong: #A15C00;
+  --afj-color-sun-surface: #FFEBC4;
+  --afj-color-photo-mat: #E9E6EF;
+
+  --afj-spacing-xs: 4px;
+  --afj-spacing-sm: 8px;
+  --afj-spacing-md: 16px;
+  --afj-spacing-lg: 24px;
+  --afj-spacing-xl: 32px;
+  --afj-spacing-xxl: 48px;
+
+  --afj-radius-sm: 10px;
+  --afj-radius-md: 16px;
+  --afj-radius-lg: 26px;
+  --afj-radius-pill: 9999px;
+
+  --afj-font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --afj-font-family-display: "Unbounded", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --afj-font-size-xs: 0.75rem;
+  --afj-font-size-sm: 0.875rem;
+  --afj-font-size-md: 1rem;
+  --afj-font-size-lg: 1.25rem;
+  --afj-font-size-xl: 1.75rem;
+  --afj-font-size-xxl: 2.5rem;
+  --afj-font-weight-regular: 400;
+  --afj-font-weight-medium: 500;
+  --afj-font-weight-semibold: 600;
+  --afj-font-weight-bold: 700;
+  --afj-line-height-display: 1;
+  --afj-line-height-tight: 1.25;
+  --afj-line-height-normal: 1.5;
+
+  --afj-size-touch-target: 44px;
+  --afj-size-control: 48px;
+  --afj-size-border-width: 1px;
+  --afj-size-border-width-strong: 2px;
+  --afj-size-accent-bar: 4px;
+  --afj-size-focus-ring-width: 3px;
+  --afj-size-focus-ring-offset: 2px;
+  --afj-size-form-max-width: 400px;
+  --afj-size-form-wide-max-width: 640px;
+  --afj-size-content-max-width: 1040px;
+  --afj-size-account-label-max-width: 320px;
+  --afj-size-icon: 20px;
+  --afj-size-moon: 18px;
+  --afj-size-badge: 24px;
+  --afj-size-avatar: 36px;
+  --afj-size-logo: 30px;
+  --afj-size-thumbnail: 80px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --afj-color-primary: #B6A6FF;
+    --afj-color-primary-hover: #CDC2FF;
+    --afj-color-primary-active: #E0D9FF;
+    --afj-color-primary-contrast: #15122B;
+    --afj-color-background: #110F24;
+    --afj-color-surface: #1A1733;
+    --afj-color-surface-hover: #252148;
+    --afj-color-text: #ECE8F8;
+    --afj-color-text-muted: #ABA4C8;
+    --afj-color-border: #6F6896;
+    --afj-color-divider: #322D57;
+    --afj-color-focus: #8FC1F3;
+    --afj-color-danger: #FF9C8F;
+    --afj-color-danger-surface: #3A1714;
+    --afj-color-info: #8FC1F3;
+    --afj-color-info-surface: #13283F;
+    --afj-color-selected: #CDC2FF;
+    --afj-color-selected-surface: #2A2456;
+    --afj-color-badge: #ECE8F8;
+    --afj-color-badge-contrast: #15122B;
+    --afj-color-base: #82CDA2;
+    --afj-color-base-surface: #163024;
+    --afj-color-flyer: #8FC1F3;
+    --afj-color-flyer-surface: #13283F;
+    --afj-color-sun: #F5C15A;
+    --afj-color-sun-strong: #F5C15A;
+    --afj-color-sun-surface: #3A2E14;
+    --afj-color-photo-mat: #2A2833;
+  }
+}
+
+:root[data-theme="dark"],
+.mq-dark {
+  color-scheme: dark;
+  --afj-color-primary: #B6A6FF;
+  --afj-color-primary-hover: #CDC2FF;
+  --afj-color-primary-active: #E0D9FF;
+  --afj-color-primary-contrast: #15122B;
+  --afj-color-background: #110F24;
+  --afj-color-surface: #1A1733;
+  --afj-color-surface-hover: #252148;
+  --afj-color-text: #ECE8F8;
+  --afj-color-text-muted: #ABA4C8;
+  --afj-color-border: #6F6896;
+  --afj-color-divider: #322D57;
+  --afj-color-focus: #8FC1F3;
+  --afj-color-danger: #FF9C8F;
+  --afj-color-danger-surface: #3A1714;
+  --afj-color-info: #8FC1F3;
+  --afj-color-info-surface: #13283F;
+  --afj-color-selected: #CDC2FF;
+  --afj-color-selected-surface: #2A2456;
+  --afj-color-badge: #ECE8F8;
+  --afj-color-badge-contrast: #15122B;
+  --afj-color-base: #82CDA2;
+  --afj-color-base-surface: #163024;
+  --afj-color-flyer: #8FC1F3;
+  --afj-color-flyer-surface: #13283F;
+  --afj-color-sun: #F5C15A;
+  --afj-color-sun-strong: #F5C15A;
+  --afj-color-sun-surface: #3A2E14;
+  --afj-color-photo-mat: #2A2833;
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; padding: var(--afj-spacing-lg) var(--afj-spacing-md) var(--afj-spacing-xxl);
+  font-family: var(--afj-font-family); font-size: var(--afj-font-size-md); line-height: var(--afj-line-height-normal);
+  color: var(--afj-color-text); background: var(--afj-color-background);
+}
+h1, h2, h3 { text-wrap: balance; }
+a { color: var(--afj-color-primary); }
+:focus-visible { outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset); }
+.is-focus { outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset); border-radius: var(--afj-radius-sm); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icon { inline-size: var(--afj-size-icon); block-size: var(--afj-size-icon); flex-shrink: 0; }
+.moon { inline-size: var(--afj-size-moon); block-size: var(--afj-size-moon); flex-shrink: 0; }
+
+/* ---------- Habillage de la maquette (hors site) ---------- */
+
+.mq-intro { max-width: 1120px; margin: 0 auto var(--afj-spacing-xl); }
+.mq-intro h1 { margin: 0 0 var(--afj-spacing-sm); font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-xl); font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-tight); }
+.mq-intro p { margin: 0 0 var(--afj-spacing-sm); max-width: 80ch; color: var(--afj-color-text-muted); }
+.mq-toolbar { display: flex; flex-wrap: wrap; gap: var(--afj-spacing-sm); margin-top: var(--afj-spacing-md); }
+.mq-theme[aria-pressed="true"] { background: var(--afj-color-selected-surface); border: var(--afj-size-border-width-strong) solid var(--afj-color-selected); }
+.mq-section { max-width: 1440px; margin: 0 auto var(--afj-spacing-xxl); }
+.mq-section > h2 { margin: 0 0 var(--afj-spacing-xs); font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-lg); font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight); }
+.mq-section > p { margin: 0 0 var(--afj-spacing-md); max-width: 90ch; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.mq-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--afj-spacing-lg); margin-bottom: var(--afj-spacing-lg); }
+.mq-frame { margin: 0; min-width: 0; }
+.mq-frame--mobile { flex: 0 0 320px; width: 320px; max-width: 100%; }
+.mq-frame--mid { width: min(100%, 722px); }
+.mq-frame--wide { width: min(100%, 1074px); }
+.mq-frame > figcaption { margin-bottom: var(--afj-spacing-xs); font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-text-muted); }
+.mq-screen { container: screen / inline-size; position: relative; overflow: hidden; color: var(--afj-color-text); background: var(--afj-color-background); border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-md); }
+.mq-omitted { margin: 0; padding: var(--afj-spacing-sm) var(--afj-spacing-md); font-size: var(--afj-font-size-sm); font-style: italic; color: var(--afj-color-text-muted); border: var(--afj-size-border-width) dashed var(--afj-color-border); border-radius: var(--afj-radius-sm); }
+
+/* ---------- En-tête (en-tete.md) ---------- */
+
+.site-header { background: var(--afj-color-background); border-bottom: var(--afj-size-border-width) solid var(--afj-color-divider); }
+.site-header__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--afj-spacing-xs) var(--afj-spacing-md); max-width: var(--afj-size-content-max-width); margin-inline: auto; padding: var(--afj-spacing-sm) var(--afj-spacing-md); }
+.site-header__brand { display: inline-flex; align-items: center; gap: var(--afj-spacing-sm); min-height: var(--afj-size-touch-target); font-family: var(--afj-font-family-display); font-weight: var(--afj-font-weight-semibold); letter-spacing: -0.01em; color: var(--afj-color-text); text-decoration: none; }
+.logo { inline-size: var(--afj-size-logo); block-size: var(--afj-size-logo); flex-shrink: 0; }
+.site-header__contribution { display: flex; align-items: center; justify-content: flex-end; margin-inline-start: auto; }
+.site-header__account { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--afj-spacing-xs) var(--afj-spacing-sm); min-width: 0; min-height: var(--afj-size-touch-target); }
+.site-header__email { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.site-header__avatar { display: inline-grid; place-items: center; flex-shrink: 0; inline-size: var(--afj-size-avatar); block-size: var(--afj-size-avatar); border-radius: 50%; font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-bold); color: var(--afj-color-text); background: var(--afj-color-sun-surface); }
+/* Story 15b (UX-86) : sous 40em, l'avatar laisse sa place au lien « Je sais faire ». */
+.site-header__account:has(.header-link) .site-header__avatar { display: none; }
+.site-header .button { flex-shrink: 0; min-height: var(--afj-size-touch-target); padding: 0 var(--afj-spacing-md); font-size: var(--afj-font-size-sm); }
+.site-header .button--secondary { background: var(--afj-color-surface-hover); border-color: transparent; }
+.header-link { gap: var(--afj-spacing-sm); }
+.header-link__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[aria-current="page"] { text-decoration: underline; text-decoration-thickness: var(--afj-size-border-width-strong); }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-inline-size: var(--afj-size-badge); min-block-size: var(--afj-size-badge); padding: 0 var(--afj-spacing-xs); border-radius: var(--afj-radius-pill); font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-bold); color: var(--afj-color-badge-contrast); background: var(--afj-color-badge); }
+
+main { max-width: var(--afj-size-content-max-width); margin: 0 auto; padding: var(--afj-spacing-lg) var(--afj-spacing-md); }
+
+/* ---------- Boutons, alertes, bandeau ---------- */
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: var(--afj-spacing-xs); min-height: var(--afj-size-touch-target); padding: 0 var(--afj-spacing-lg); border: var(--afj-size-border-width) solid transparent; border-radius: var(--afj-radius-pill); font: inherit; font-weight: var(--afj-font-weight-semibold); text-align: center; text-decoration: none; cursor: pointer; }
+.button--primary { min-height: var(--afj-size-control); color: var(--afj-color-primary-contrast); background: var(--afj-color-primary); }
+.button--secondary { color: var(--afj-color-text); background: transparent; border-color: var(--afj-color-border); }
+.button[aria-disabled="true"] { cursor: progress; }
+@media (hover: hover) {
+  .button--secondary:hover { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); }
+}
+.button--secondary:active { background: var(--afj-color-divider); }
+
+.form-alert { display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); margin: var(--afj-spacing-lg) 0 0; max-inline-size: var(--afj-size-form-wide-max-width); padding: var(--afj-spacing-md); padding-inline-start: var(--afj-spacing-lg); background: var(--afj-color-danger-surface); border-left: var(--afj-size-accent-bar) solid var(--afj-color-danger); border-radius: var(--afj-radius-md); }
+.form-alert .icon { color: var(--afj-color-danger); }
+.form-alert__content { display: flex; flex-direction: column; align-items: flex-start; gap: var(--afj-spacing-sm); }
+.form-alert__content p { margin: 0; }
+
+.info-banner { display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); margin: var(--afj-spacing-md) var(--afj-spacing-md) 0; padding: var(--afj-spacing-sm) var(--afj-spacing-xs) var(--afj-spacing-sm) var(--afj-spacing-md); color: var(--afj-color-text); background: var(--afj-color-info-surface); border-left: var(--afj-size-accent-bar) solid var(--afj-color-info); border-radius: var(--afj-radius-md); }
+.info-banner > .icon { margin-top: 0.75rem; color: var(--afj-color-info); }
+.info-banner__text { flex: 1; margin: 0; padding-block: 0.625rem; }
+.info-banner__text a { display: inline-flex; align-items: center; min-block-size: var(--afj-size-touch-target); margin-block: -0.625rem; color: var(--afj-color-text); font-weight: var(--afj-font-weight-semibold); text-decoration: underline; }
+.info-banner__close { display: inline-grid; place-items: center; flex: none; inline-size: var(--afj-size-touch-target); block-size: var(--afj-size-touch-target); padding: 0; color: var(--afj-color-text); background: transparent; border: 0; border-radius: var(--afj-radius-pill); cursor: pointer; }
+
+/* ---------- Page « Ce que je sais faire » : le haut ---------- */
+
+.repertoire-page h1 { margin: 0; font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-xl); font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.repertoire-status { margin: var(--afj-spacing-md) 0 0; color: var(--afj-color-text-muted); }
+
+/* Compteur par rôle (R8) : une ligne par rôle, le point du rôle (décoratif), jamais un score. */
+.repertoire-count { display: flex; flex-direction: column; gap: var(--afj-spacing-xs); margin: var(--afj-spacing-md) 0 0; }
+.repertoire-count__role { display: inline-flex; align-items: baseline; }
+.repertoire-count__role::before { content: ''; flex: none; inline-size: var(--afj-spacing-sm); block-size: var(--afj-spacing-sm); margin-inline-end: var(--afj-spacing-sm); border-radius: 50%; transform: translateY(-0.1em); }
+.repertoire-count__role--base::before { background: var(--afj-color-base); }
+.repertoire-count__role--flyer::before { background: var(--afj-color-flyer); }
+.repertoire-count strong { font-weight: var(--afj-font-weight-semibold); }
+.repertoire-help { margin: var(--afj-spacing-xs) 0 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+
+.repertoire-tools { display: grid; gap: var(--afj-spacing-md); margin-top: var(--afj-spacing-lg); }
+
+/* Champ de recherche (champ-recherche.md). */
+.field { display: grid; gap: var(--afj-spacing-xs); min-width: 0; }
+.field label { margin-bottom: var(--afj-spacing-xs); font-weight: var(--afj-font-weight-semibold); }
+.field__search { position: relative; display: flex; }
+.field__search > .icon { position: absolute; inset-inline-start: var(--afj-spacing-md); top: 50%; transform: translateY(-50%); color: var(--afj-color-text-muted); pointer-events: none; }
+.field__search input {
+  flex: 1; width: 100%; min-width: 0; min-height: var(--afj-size-control);
+  padding: 0 calc(var(--afj-size-touch-target) + var(--afj-spacing-xs)) 0 calc(var(--afj-spacing-md) + var(--afj-size-icon) + var(--afj-spacing-sm));
+  font: inherit; color: var(--afj-color-text); background: var(--afj-color-surface);
+  border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-md); appearance: none;
+}
+.field__search input::-webkit-search-cancel-button { appearance: none; }
+@media (hover: hover) { .field__search input:hover { border-color: var(--afj-color-text); } }
+.field__clear { position: absolute; inset-inline-end: var(--afj-spacing-xs); top: 50%; transform: translateY(-50%); display: inline-grid; place-items: center; inline-size: var(--afj-size-touch-target); block-size: var(--afj-size-touch-target); padding: 0; color: var(--afj-color-text); background: transparent; border: 0; border-radius: var(--afj-radius-pill); cursor: pointer; }
+.field__clear:focus-visible { outline-offset: calc(-1 * var(--afj-size-focus-ring-offset)); }
+@media (hover: hover) { .field__clear:hover { background: var(--afj-color-surface-hover); } }
+.field__clear:active { background: var(--afj-color-divider); }
+
+/* Vues : tuiles radio en ligne (groupe-tuiles-radio.md, « Disposition en ligne »). */
+.tile-group { min-inline-size: 0; margin: 0; padding: 0; border: none; }
+.tile-group legend { margin-bottom: var(--afj-spacing-sm); padding: 0; font-weight: var(--afj-font-weight-semibold); }
+.tile-group__tiles--inline { display: flex; flex-wrap: wrap; gap: var(--afj-spacing-sm); }
+.tile { flex: 1 1 auto; display: flex; align-items: center; gap: var(--afj-spacing-sm); min-block-size: var(--afj-size-control); min-inline-size: 0; padding: var(--afj-spacing-xs) var(--afj-spacing-sm); background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-md); cursor: pointer; }
+.tile input { flex-shrink: 0; inline-size: var(--afj-size-icon); block-size: var(--afj-size-icon); margin: 0; accent-color: var(--afj-color-selected); }
+.tile input:focus-visible { outline: none; }
+.tile:has(input:focus-visible) { outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset); }
+@media (hover: hover) { .tile:not(:has(input:checked)):hover { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); } }
+.tile:has(input:checked) { padding: calc(var(--afj-spacing-xs) - var(--afj-size-border-width)) calc(var(--afj-spacing-sm) - var(--afj-size-border-width)); background: var(--afj-color-selected-surface); border: var(--afj-size-border-width-strong) solid var(--afj-color-selected); font-weight: var(--afj-font-weight-semibold); }
+
+/* Liens d'évitement (UX-95) et liens de page. */
+.page-link { display: inline-flex; align-items: center; min-block-size: var(--afj-size-touch-target); color: var(--afj-color-primary); text-decoration: underline; text-decoration-thickness: var(--afj-size-border-width); }
+.page-link:focus-visible { border-radius: var(--afj-radius-sm); }
+@media (hover: hover) { .page-link:hover { color: var(--afj-color-primary-hover); text-decoration-thickness: var(--afj-size-border-width-strong); } }
+.page-link:active { color: var(--afj-color-primary-active); }
+.repertoire-skip { margin-top: var(--afj-spacing-sm); }
+
+/* ---------- Sections et rangées (rangee-repertoire.md) ---------- */
+
+.repertoire-section { container: list / inline-size; margin-top: var(--afj-spacing-xl); }
+.repertoire-section > h2 { margin: 0 0 var(--afj-spacing-sm); font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-lg); font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight); scroll-margin-top: var(--afj-spacing-md); }
+.repertoire-group-title { margin: var(--afj-spacing-lg) 0 var(--afj-spacing-sm); font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-md); font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight); scroll-margin-top: var(--afj-spacing-md); }
+.repertoire-section > h2 + .repertoire-group-title { margin-top: var(--afj-spacing-md); }
+.repertoire-section > .page-link { margin-top: var(--afj-spacing-sm); }
+.repertoire-section__empty { margin: 0; padding: var(--afj-spacing-md); color: var(--afj-color-text-muted); border: var(--afj-size-border-width) dashed var(--afj-color-divider); border-radius: var(--afj-radius-md); }
+
+.repertoire-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; border-top: var(--afj-size-border-width) solid var(--afj-color-divider); }
+.repertoire-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "info thumb" "choices choices";
+  gap: var(--afj-spacing-sm) var(--afj-spacing-md); align-items: start; min-width: 0;
+  padding: var(--afj-spacing-md) 0; border-bottom: var(--afj-size-border-width) solid var(--afj-color-divider);
+}
+.repertoire-row:not(:has(> .repertoire-row__thumbnail)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "choices"; }
+.repertoire-row > .mastery-alert, .repertoire-row > .mastery-suggestion { grid-column: 1 / -1; margin: 0; }
+.repertoire-row__info { grid-area: info; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.repertoire-row__title { margin: 0; max-inline-size: 100%; }
+.repertoire-row__name {
+  display: inline-flex; align-items: center; min-block-size: var(--afj-size-touch-target); max-inline-size: 100%;
+  font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-md); font-weight: var(--afj-font-weight-semibold);
+  line-height: var(--afj-line-height-tight); letter-spacing: -0.01em; color: var(--afj-color-text);
+  text-decoration: underline; text-decoration-thickness: var(--afj-size-border-width); overflow-wrap: anywhere;
+}
+.repertoire-row--transition .repertoire-row__name { font-family: var(--afj-font-family); letter-spacing: 0; }
+.repertoire-row__name:focus-visible { border-radius: var(--afj-radius-sm); }
+@media (hover: hover) { .repertoire-row__name:hover { text-decoration-thickness: var(--afj-size-border-width-strong); } }
+.repertoire-row__meta { display: flex; flex-direction: column; align-items: flex-start; }
+.repertoire-row__more { display: inline-flex; align-items: center; min-block-size: var(--afj-size-touch-target); font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-primary); text-decoration: underline; text-decoration-thickness: var(--afj-size-border-width); }
+.repertoire-row__more:focus-visible { border-radius: var(--afj-radius-sm); }
+@media (hover: hover) { .repertoire-row__more:hover { color: var(--afj-color-primary-hover); text-decoration-thickness: var(--afj-size-border-width-strong); } }
+.repertoire-row__more:active { color: var(--afj-color-primary-active); }
+.repertoire-row__thumbnail { grid-area: thumb; display: block; inline-size: var(--afj-size-thumbnail); block-size: var(--afj-size-thumbnail); border-radius: var(--afj-radius-sm); background: var(--afj-color-photo-mat); }
+
+/* Difficultés compactes : le mot du rôle écrit, en terre ou en ciel ; la lune de la même couleur. */
+.difficulty-inline { display: flex; flex-wrap: wrap; gap: var(--afj-spacing-xs) var(--afj-spacing-md); margin: 0; font-size: var(--afj-font-size-sm); line-height: var(--afj-line-height-normal); }
+.difficulty-inline > div { display: inline-flex; align-items: center; gap: var(--afj-spacing-xs); }
+.difficulty-inline dt { font-weight: var(--afj-font-weight-semibold); }
+.difficulty-inline dd { display: inline-flex; align-items: center; gap: var(--afj-spacing-xs); margin: 0; color: var(--afj-color-text); }
+.difficulty-inline__base dt, .difficulty-inline__base .moon { color: var(--afj-color-base); }
+.difficulty-inline__flyer dt, .difficulty-inline__flyer .moon { color: var(--afj-color-flyer); }
+
+/* Grand écran : la liste porte les colonnes, les rangées les reprennent (cases en colonne, à droite). */
+@container list (width >= 40em) {
+  .repertoire-list--poses { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .repertoire-list--transitions { grid-template-columns: minmax(0, 1fr) auto; }
+  .repertoire-list > .repertoire-row { grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; padding: var(--afj-spacing-sm) 0; }
+  .repertoire-list--poses > .repertoire-row { grid-template-areas: "info thumb choices"; }
+  .repertoire-list--poses > .repertoire-row:not(:has(> .repertoire-row__thumbnail)) { grid-template-areas: "info . choices"; }
+  .repertoire-list--transitions > .repertoire-row, .repertoire-list--transitions > .repertoire-row:not(:has(> .repertoire-row__thumbnail)) { grid-template-areas: "info choices"; }
+  .repertoire-row__meta { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: var(--afj-spacing-lg); }
+  .repertoire-row > .mastery--row { justify-self: end; }
+  .repertoire-row > .mastery--row .mastery__choices { justify-content: flex-end; flex-wrap: nowrap; }
+  .repertoire-row > .mastery-alert, .repertoire-row > .mastery-suggestion { justify-self: end; inline-size: min(100%, var(--afj-size-form-max-width)); }
+}
+
+/* ---------- Bloc « Je sais faire » (bloc-je-sais-faire.md) ---------- */
+
+.mastery { display: grid; gap: var(--afj-spacing-xs); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.mastery--row { grid-area: choices; }
+.mastery__legend { padding: 0; margin-bottom: var(--afj-spacing-xs); font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-tight); }
+.mastery--pose .mastery__legend { font-size: var(--afj-font-size-md); }
+.mastery__help { margin: 0 0 var(--afj-spacing-xs); font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.mastery__choices { display: flex; flex-wrap: wrap; gap: var(--afj-spacing-sm); }
+.mastery-choice {
+  display: inline-flex; align-items: center; gap: var(--afj-spacing-sm); max-inline-size: 100%; min-block-size: var(--afj-size-touch-target);
+  padding: 0 var(--afj-spacing-md) 0 calc(var(--afj-spacing-sm) + var(--afj-spacing-xs));
+  color: var(--afj-color-text); background: var(--afj-color-surface);
+  border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-pill); cursor: pointer; white-space: nowrap;
+}
+.mastery-choice input { flex: none; inline-size: var(--afj-size-icon); block-size: var(--afj-size-icon); margin: 0; cursor: pointer; }
+.mastery-choice--base input { accent-color: var(--afj-color-base); }
+.mastery-choice--flyer input { accent-color: var(--afj-color-flyer); }
+.mastery-choice input:focus-visible { outline: none; }
+.mastery-choice:has(input:focus-visible), .mastery-choice.is-focus-choice { outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset); }
+@media (hover: hover) { .mastery-choice:not(:has(input:checked)):hover { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); } }
+.mastery-choice:has(input:checked) {
+  padding: 0 calc(var(--afj-spacing-md) - var(--afj-size-border-width)) 0 calc(var(--afj-spacing-sm) + var(--afj-spacing-xs) - var(--afj-size-border-width));
+  border-width: var(--afj-size-border-width-strong); font-weight: var(--afj-font-weight-semibold);
+}
+.mastery-choice--base:has(input:checked) { background: var(--afj-color-base-surface); border-color: var(--afj-color-base); }
+.mastery-choice--flyer:has(input:checked) { background: var(--afj-color-flyer-surface); border-color: var(--afj-color-flyer); }
+
+.mastery-alert { display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); margin: var(--afj-spacing-xs) 0 0; padding: var(--afj-spacing-sm) var(--afj-spacing-md); font-size: var(--afj-font-size-sm); color: var(--afj-color-text); background: var(--afj-color-danger-surface); border-left: var(--afj-size-accent-bar) solid var(--afj-color-danger); border-radius: var(--afj-radius-md); }
+.mastery-alert .icon { color: var(--afj-color-danger); }
+.mastery-alert p { margin: 0; }
+
+.mastery-suggestion { container-type: inline-size; display: grid; gap: var(--afj-spacing-sm); margin-top: var(--afj-spacing-xs); padding: var(--afj-spacing-sm) var(--afj-spacing-md); background: var(--afj-color-surface-hover); border-radius: var(--afj-radius-sm); }
+.mastery-suggestion p { margin: 0; font-size: var(--afj-font-size-sm); }
+.mastery-suggestion .button { inline-size: 100%; justify-content: flex-start; text-align: start; padding: var(--afj-spacing-xs) var(--afj-spacing-md); background: var(--afj-color-surface); }
+@container (width >= 22em) { .mastery-suggestion .button { inline-size: auto; justify-self: start; } }
+
+/* Variante pose : le cadre, de la largeur d'un formulaire (décision C). */
+.mastery-panel { display: grid; gap: var(--afj-spacing-sm); inline-size: min(100%, var(--afj-size-form-max-width)); padding: var(--afj-spacing-md); background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-md); }
+/* Story 15b (D8) : « Tout ce que je sais faire », dernière ligne du cadre, hors du fieldset. */
+.mastery__more { margin: calc(var(--afj-spacing-sm) - var(--afj-spacing-md)) 0 0; }
+.mastery__more a { display: inline-flex; align-items: center; min-block-size: var(--afj-size-touch-target); font-size: var(--afj-font-size-sm); color: var(--afj-color-primary); text-decoration: underline; text-decoration-thickness: var(--afj-size-border-width); }
+.mastery__more a:focus-visible { border-radius: var(--afj-radius-sm); }
+@media (hover: hover) { .mastery__more a:hover { color: var(--afj-color-primary-hover); text-decoration-thickness: var(--afj-size-border-width-strong); } }
+
+/* Invitation (visiteur, session expirée) : même cadre. */
+.mastery-invitation { gap: var(--afj-spacing-xs); margin-top: var(--afj-spacing-lg); }
+.mastery-invitation p { margin: 0; }
+.mastery-invitation a { display: inline-flex; align-items: center; justify-self: start; min-block-size: var(--afj-size-touch-target); font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-primary); text-decoration: underline; }
+
+/* ---------- États de la page ---------- */
+
+.catalog-empty { display: flex; flex-direction: column; align-items: stretch; gap: var(--afj-spacing-sm); margin-top: var(--afj-spacing-lg); padding: var(--afj-spacing-lg); background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-lg); }
+.catalog-empty p { margin: 0; }
+
+/* Silhouette du chargement : inerte, aria-hidden, sans animation ; divider et surfaceHover (rien n'est un contrôle). */
+.repertoire-skeleton { margin-top: var(--afj-spacing-md); }
+.skeleton-bar { display: block; block-size: 1lh; margin-top: var(--afj-spacing-xs); background: var(--afj-color-surface-hover); border-radius: var(--afj-radius-sm); }
+.skeleton-bar--sm { font-size: var(--afj-font-size-sm); }
+.skeleton-field { block-size: var(--afj-size-control); margin-top: var(--afj-spacing-lg); border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-md); }
+.skeleton-list { margin-top: var(--afj-spacing-xl); border-top: var(--afj-size-border-width) solid var(--afj-color-divider); }
+.skeleton-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--afj-spacing-sm) var(--afj-spacing-md); padding: var(--afj-spacing-md) 0; border-bottom: var(--afj-size-border-width) solid var(--afj-color-divider); }
+.skeleton-row__thumb { inline-size: var(--afj-size-thumbnail); block-size: var(--afj-size-thumbnail); background: var(--afj-color-surface-hover); border-radius: var(--afj-radius-sm); }
+.skeleton-row__pills { grid-column: 1 / -1; display: flex; gap: var(--afj-spacing-sm); }
+.skeleton-pill { inline-size: 108px; block-size: var(--afj-size-touch-target); border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-pill); }
+
+/* Page d'une pose (extrait). */
+.pose-body { display: grid; gap: var(--afj-spacing-lg); }
+
+/* ---------- Simulation des couleurs forcées (approximative) ---------- */
+
+.mq-forced {
+  --afj-color-background: Canvas; --afj-color-surface: Canvas; --afj-color-surface-hover: Canvas; --afj-color-photo-mat: Canvas;
+  --afj-color-text: CanvasText; --afj-color-text-muted: CanvasText; --afj-color-border: CanvasText; --afj-color-divider: CanvasText;
+  --afj-color-base: CanvasText; --afj-color-flyer: CanvasText; --afj-color-base-surface: Canvas; --afj-color-flyer-surface: Canvas;
+  --afj-color-selected: Highlight; --afj-color-selected-surface: Canvas;
+  --afj-color-danger: CanvasText; --afj-color-danger-surface: Canvas; --afj-color-primary: LinkText; --afj-color-primary-hover: LinkText;
+  --afj-color-focus: Highlight;
+  forced-color-adjust: none;
+}
+.mq-forced .repertoire-row__name { color: LinkText; }
+.mq-forced .mastery-choice:has(input:checked) { border-color: Highlight; }
+.mq-forced .repertoire-count__role::before { display: none; }
+.mq-forced .site-header .button--secondary { border-color: ButtonText; }
+
+/* ---------- Grand écran (par écran) ---------- */
+
+@container screen (width >= 40em) {
+  .site-header__inner, main { padding-inline: var(--afj-spacing-lg); }
+  .site-header__contribution { margin-inline-start: var(--afj-spacing-lg); }
+  .site-header__account { flex-basis: auto; margin-inline-start: auto; }
+  .site-header__account:has(.header-link) .site-header__avatar { display: inline-grid; }
+  .repertoire-page h1 { font-size: var(--afj-font-size-xxl); }
+  .repertoire-count { flex-direction: row; flex-wrap: wrap; column-gap: var(--afj-spacing-lg); }
+  .repertoire-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--afj-spacing-md) var(--afj-spacing-xl); }
+  .repertoire-tools > .field { flex: 0 1 var(--afj-size-form-max-width); }
+  .catalog-empty { align-items: flex-start; }
+}
+@container screen (width >= 64em) {
+  .header-link__long { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .header-link__short { display: none; }
+  .site-header__email { position: static; flex: 1 1 auto; width: auto; height: auto; min-width: 0; max-width: var(--afj-size-account-label-max-width); overflow: hidden; clip-path: none; text-overflow: ellipsis; text-align: end; }
+}
+
+@media (forced-colors: active) {
+  .mastery-panel, .mastery-alert, .mastery-suggestion, .catalog-empty, .form-alert, .info-banner { border: var(--afj-size-border-width) solid CanvasText; }
+  .mastery-choice, .tile { border-color: CanvasText; }
+  .mastery-choice:has(input:checked), .tile:has(input:checked) { border-color: Highlight; }
+  .repertoire-row__name, .repertoire-row__more, .page-link, .mastery__more a, .mastery-invitation a { color: LinkText; }
+  .difficulty-inline dt, .difficulty-inline .moon { color: CanvasText; }
+  .repertoire-count__role::before { display: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="logo" viewBox="0 0 30 30">
+      <circle cx="15" cy="11" r="6" style="fill: var(--afj-color-sun)"/>
+      <path d="M3 27a12 12 0 0 1 24 0z" style="fill: var(--afj-color-base)"/>
+    </symbol>
+    <symbol id="m1" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16a4.5 8 0 0 0 0-16z" fill="currentColor"/></symbol>
+    <symbol id="m2" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="m3" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16a4.5 8 0 0 1 0-16z" fill="currentColor"/></symbol>
+    <symbol id="m4" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-error" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="5.8" r="1.2" fill="currentColor"/><line x1="10" y1="9" x2="10" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><polyline points="4,10.5 8.5,15 16,5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m12.7 12.7 4.3 4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+
+    <!-- Photos de remplacement (story 10) : dessins aux proportions réelles, aucun fichier externe. -->
+    <linearGradient id="g-wall-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7D8C3"/><stop offset="1" stop-color="#CDB89E"/></linearGradient>
+    <linearGradient id="g-park" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D9A6"/><stop offset="1" stop-color="#E4B98A"/></linearGradient>
+    <symbol id="ph-bird-side" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="url(#g-wall-warm)"/>
+      <circle cx="338" cy="62" r="30" fill="#F6E3B4"/>
+      <rect y="232" width="400" height="68" fill="#A88E72"/>
+      <rect x="58" y="228" width="290" height="8" rx="3" fill="#5D6F7A"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M110 220H198" stroke="#2F3F4C" stroke-width="15"/>
+        <path d="M198 220 232 150" stroke="#2F3F4C" stroke-width="12"/>
+        <path d="M128 218 268 160" stroke="#2F3F4C" stroke-width="8"/>
+        <path d="M168 140H300" stroke="#7A3F4F" stroke-width="15"/>
+        <path d="M168 140 106 132" stroke="#7A3F4F" stroke-width="11"/>
+        <path d="M286 143 268 160" stroke="#7A3F4F" stroke-width="8"/>
+      </g>
+      <circle cx="94" cy="216" r="13" fill="#2F3F4C"/>
+      <circle cx="318" cy="137" r="13" fill="#7A3F4F"/>
+    </symbol>
+    <symbol id="ph-throne" viewBox="0 0 200 300">
+      <rect width="200" height="300" fill="url(#g-park)"/>
+      <rect y="262" width="200" height="38" fill="#7D9A6A"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M52 256H110" stroke="#2F3F4C" stroke-width="13"/>
+        <path d="M110 256 112 166" stroke="#2F3F4C" stroke-width="11"/>
+        <path d="M70 252 106 186" stroke="#2F3F4C" stroke-width="7"/>
+        <path d="M112 160 108 98" stroke="#7A3F4F" stroke-width="13"/>
+        <path d="M112 160 140 164 116 196" stroke="#7A3F4F" stroke-width="9"/>
+        <path d="M109 112 134 150" stroke="#7A3F4F" stroke-width="7"/>
+      </g>
+      <circle cx="40" cy="253" r="11" fill="#2F3F4C"/>
+      <circle cx="106" cy="80" r="12" fill="#7A3F4F"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Gabarits répétés dans la maquette :
+     - rangée de pose : li.repertoire-row > div.repertoire-row__info (p.repertoire-row__title > a ; div.repertoire-row__meta > dl.difficulty-inline + a.repertoire-row__more)
+       + svg.repertoire-row__thumbnail (photo seulement) + fieldset.mastery.mastery--row ;
+     - rangée de transition : idem, classe --transition, sans vignette ni « Ses transitions » ; lien vers #transition-depuis-<id> de la page de la pose de départ. -->
+
+<div class="mq-intro">
+  <h1>Story 15b « Ce que je sais faire » : maquette</h1>
+  <p>Écran de <code>docs/design/ecrans/15b-ce-que-je-sais-faire.md</code> ; composants <code>rangee-repertoire.md</code>, <code>champ-recherche.md</code>, <code>bloc-je-sais-faire.md</code> (variante rangée), <code>groupe-tuiles-radio.md</code> (disposition en ligne), <code>en-tete.md</code>. Valeurs de <code>@acrofunjam/ui-tokens</code>, aucun token nouveau. Libellés : ceux des scénarios (<code>remplir-ce-que-je-sais-faire.feature</code>).</p>
+  <p>Chaque écran réagit à sa propre largeur : 320 px, 722 px (entre 40 et 64em) et 1074 px (au-delà de 64em). Les cases et les tuiles se cochent pour voir leurs états. Section 8 : écrans forcés en nuit ; section 9 : couleurs forcées simulées.</p>
+  <div class="mq-toolbar" role="group" aria-label="Thème de la maquette">
+    <button type="button" class="button button--secondary mq-theme" data-theme-choice="light" aria-pressed="false">Aube (clair)</button>
+    <button type="button" class="button button--secondary mq-theme" data-theme-choice="dark" aria-pressed="false">Nuit (sombre)</button>
+  </div>
+</div>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-header">
+  <h2 id="mq-header">1. En-tête : le lien « Ce que je sais faire »</h2>
+  <p>Zone Compte, avant l'adresse. Sous 40em : libellé court « Je sais faire », avatar retiré (UX-86). De 40 à 64em : libellé court, avatar, adresse masquée visuellement (proposition). À partir de 64em : libellé long et adresse. Page courante : soulignement 2 px. Visiteur : aucun lien.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Utilisateur, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <nav class="site-header__account" aria-label="Compte">
+            <a class="button button--secondary header-link" href="#"><span class="header-link__long">Ce que je sais faire</span><span class="header-link__short" aria-hidden="true">Je sais faire</span></a>
+            <span class="site-header__email"><span class="visually-hidden">Compte connecté : </span>alice@example.org</span>
+            <span class="site-header__avatar" aria-hidden="true">A</span>
+            <button type="button" class="button button--secondary">Se déconnecter</button>
+          </nav>
+        </div></header>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Validateur, page courante, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <nav class="site-header__contribution" aria-label="Contribution">
+            <a class="button button--secondary header-link" href="#"><span class="header-link__long">Propositions à valider</span><span class="header-link__short" aria-hidden="true">À valider</span><span class="badge" aria-hidden="true">3</span><span class="visually-hidden"> (3 en attente)</span></a>
+          </nav>
+          <nav class="site-header__account" aria-label="Compte">
+            <a class="button button--secondary header-link" href="#" aria-current="page"><span class="header-link__long">Ce que je sais faire</span><span class="header-link__short" aria-hidden="true">Je sais faire</span></a>
+            <span class="site-header__email"><span class="visually-hidden">Compte connecté : </span>bruno@example.org</span>
+            <span class="site-header__avatar" aria-hidden="true">B</span>
+            <button type="button" class="button button--secondary">Se déconnecter</button>
+          </nav>
+        </div></header>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Visiteur, 320 px : aucun lien</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <nav class="site-header__account" aria-label="Compte">
+            <a class="button button--secondary" href="#">Se connecter</a>
+            <a class="button button--primary" href="#" style="min-height: var(--afj-size-touch-target)">S'inscrire</a>
+          </nav>
+        </div></header>
+      </div>
+    </figure>
+  </div>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mid">
+      <figcaption>Validateur, 722 px (40 à 64em) : libellés courts, avatar, adresse masquée</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <nav class="site-header__contribution" aria-label="Contribution">
+            <a class="button button--secondary header-link" href="#"><span class="header-link__long">Propositions à valider</span><span class="header-link__short" aria-hidden="true">À valider</span><span class="badge" aria-hidden="true">3</span><span class="visually-hidden"> (3 en attente)</span></a>
+          </nav>
+          <nav class="site-header__account" aria-label="Compte">
+            <a class="button button--secondary header-link" href="#"><span class="header-link__long">Ce que je sais faire</span><span class="header-link__short" aria-hidden="true">Je sais faire</span></a>
+            <span class="site-header__email"><span class="visually-hidden">Compte connecté : </span>bruno@example.org</span>
+            <span class="site-header__avatar" aria-hidden="true">B</span>
+            <button type="button" class="button button--secondary">Se déconnecter</button>
+          </nav>
+        </div></header>
+      </div>
+    </figure>
+  </div>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Validateur, 1074 px (≥ 64em) : libellés longs, adresse</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <nav class="site-header__contribution" aria-label="Contribution">
+            <a class="button button--secondary header-link" href="#"><span class="header-link__long">Propositions à valider</span><span class="header-link__short" aria-hidden="true">À valider</span><span class="badge" aria-hidden="true">3</span><span class="visually-hidden"> (3 en attente)</span></a>
+          </nav>
+          <nav class="site-header__account" aria-label="Compte">
+            <a class="button button--secondary header-link" href="#" aria-current="page"><span class="header-link__long">Ce que je sais faire</span><span class="header-link__short" aria-hidden="true">Je sais faire</span></a>
+            <span class="site-header__email" title="bruno@example.org"><span class="visually-hidden">Compte connecté : </span>bruno@example.org</span>
+            <span class="site-header__avatar" aria-hidden="true">B</span>
+            <button type="button" class="button button--secondary">Se déconnecter</button>
+          </nav>
+        </div></header>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-nominal">
+  <h2 id="mq-nominal">2. Vue « Tout le catalogue » (R2, R8, R12)</h2>
+  <p>Alice sait faire Bird en flyer, Throne en base et en flyer, Ninja Star en base. Poses dans l'ordre du catalogue, vignette à droite (Folded Leaf et Star n'ont pas de photo : ni vignette ni espace réservé à 320 px) ; Folded Leaf n'a pas de transition au départ : pas de « Ses transitions ». Transitions groupées sous « Depuis … ». Sur grand écran, les cases forment une colonne à droite.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <nav class="site-header__account" aria-label="Compte">
+            <a class="button button--secondary header-link" href="#" aria-current="page"><span class="header-link__long">Ce que je sais faire</span><span class="header-link__short" aria-hidden="true">Je sais faire</span></a>
+            <span class="site-header__email"><span class="visually-hidden">Compte connecté : </span>alice@example.org</span>
+            <span class="site-header__avatar" aria-hidden="true">A</span>
+            <button type="button" class="button button--secondary">Se déconnecter</button>
+          </nav>
+        </div></header>
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <p class="repertoire-count"><span class="repertoire-count__role repertoire-count__role--base"><span><strong>En base :</strong> 1 pose et 1 transition.</span></span> <span class="repertoire-count__role repertoire-count__role--flyer"><span><strong>En flyer :</strong> 2 poses.</span></span></p>
+          <p class="repertoire-help">Coche ce que tu sais faire, en base et en flyer. Enregistré dès que tu coches.</p>
+          <div class="repertoire-tools">
+            <search class="field">
+              <label for="s1">Rechercher une pose ou une transition</label>
+              <div class="field__search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="s1" type="search" enterkeyhint="search"></div>
+            </search>
+            <fieldset class="tile-group">
+              <legend>Afficher</legend>
+              <div class="tile-group__tiles--inline">
+                <label class="tile"><input type="radio" name="v1" checked><span>Tout le catalogue</span></label>
+                <label class="tile"><input type="radio" name="v1"><span>Seulement ce que je sais faire</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <a class="page-link repertoire-skip" href="#">Aller aux transitions</a>
+
+          <section class="repertoire-section" aria-labelledby="n1-poses">
+            <h2 id="n1-poses" tabindex="-1">Poses</h2>
+            <ul class="repertoire-list repertoire-list--poses" role="list">
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Bird</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Bird</span></a>
+                  </div>
+                </div>
+                <svg class="repertoire-row__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Folded Leaf</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Folded Leaf</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Folded Leaf </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Folded Leaf </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Star</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m3"/></svg>Intermédiaire</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Star</span></a>
+                  </div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Star</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Star </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Star </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Throne</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Throne</span></a>
+                  </div>
+                </div>
+                <svg class="repertoire-row__thumbnail" viewBox="0 0 200 300" aria-hidden="true"><use href="#ph-throne"/></svg>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Throne</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Throne </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Throne </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <a class="page-link" href="#">Revenir à la recherche</a>
+          </section>
+
+          <section class="repertoire-section" aria-labelledby="n1-transitions">
+            <h2 id="n1-transitions" tabindex="-1">Transitions</h2>
+            <h3 class="repertoire-group-title" tabindex="-1">Depuis Bird</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-bird-throne">Vers Throne</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition de Bird vers Throne</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Bird vers Throne </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Bird vers Throne </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <h3 class="repertoire-group-title" tabindex="-1">Depuis Star</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-ninja-star">Ninja Star, vers Star</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition Ninja Star</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <h3 class="repertoire-group-title" tabindex="-1">Depuis Throne</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-throne-bird">Vers Bird</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition de Throne vers Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <a class="page-link" href="#">Revenir à la recherche</a>
+          </section>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>1074 px (≥ 64em), validateur</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <nav class="site-header__contribution" aria-label="Contribution">
+            <a class="button button--secondary header-link" href="#"><span class="header-link__long">Propositions à valider</span><span class="header-link__short" aria-hidden="true">À valider</span><span class="badge" aria-hidden="true">3</span><span class="visually-hidden"> (3 en attente)</span></a>
+          </nav>
+          <nav class="site-header__account" aria-label="Compte">
+            <a class="button button--secondary header-link" href="#" aria-current="page"><span class="header-link__long">Ce que je sais faire</span><span class="header-link__short" aria-hidden="true">Je sais faire</span></a>
+            <span class="site-header__email" title="bruno@example.org"><span class="visually-hidden">Compte connecté : </span>bruno@example.org</span>
+            <span class="site-header__avatar" aria-hidden="true">B</span>
+            <button type="button" class="button button--secondary">Se déconnecter</button>
+          </nav>
+        </div></header>
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <p class="repertoire-count"><span class="repertoire-count__role repertoire-count__role--base"><span><strong>En base :</strong> 1 pose et 1 transition.</span></span> <span class="repertoire-count__role repertoire-count__role--flyer"><span><strong>En flyer :</strong> 2 poses.</span></span></p>
+          <p class="repertoire-help">Coche ce que tu sais faire, en base et en flyer. Enregistré dès que tu coches.</p>
+          <div class="repertoire-tools">
+            <search class="field">
+              <label for="s2">Rechercher une pose ou une transition</label>
+              <div class="field__search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="s2" type="search" enterkeyhint="search"></div>
+            </search>
+            <fieldset class="tile-group">
+              <legend>Afficher</legend>
+              <div class="tile-group__tiles--inline">
+                <label class="tile"><input type="radio" name="v2" checked><span>Tout le catalogue</span></label>
+                <label class="tile"><input type="radio" name="v2"><span>Seulement ce que je sais faire</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <a class="page-link repertoire-skip" href="#">Aller aux transitions</a>
+
+          <section class="repertoire-section" aria-labelledby="n2-poses">
+            <h2 id="n2-poses" tabindex="-1">Poses</h2>
+            <ul class="repertoire-list repertoire-list--poses" role="list">
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Bird</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Bird</span></a>
+                  </div>
+                </div>
+                <svg class="repertoire-row__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Folded Leaf</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Folded Leaf</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Folded Leaf </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Folded Leaf </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Star</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m3"/></svg>Intermédiaire</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Star</span></a>
+                  </div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Star</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Star </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Star </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Throne</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Throne</span></a>
+                  </div>
+                </div>
+                <svg class="repertoire-row__thumbnail" viewBox="0 0 200 300" aria-hidden="true"><use href="#ph-throne"/></svg>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Throne</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Throne </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Throne </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <a class="page-link" href="#">Revenir à la recherche</a>
+          </section>
+
+          <section class="repertoire-section" aria-labelledby="n2-transitions">
+            <h2 id="n2-transitions" tabindex="-1">Transitions</h2>
+            <h3 class="repertoire-group-title is-focus" tabindex="-1">Depuis Bird</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-bird-throne">Vers Throne</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition de Bird vers Throne</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Bird vers Throne </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Bird vers Throne </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <h3 class="repertoire-group-title" tabindex="-1">Depuis Star</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-ninja-star">Ninja Star, vers Star</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition Ninja Star</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <h3 class="repertoire-group-title" tabindex="-1">Depuis Throne</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-throne-bird">Vers Bird</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition de Throne vers Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <a class="page-link" href="#">Revenir à la recherche</a>
+          </section>
+        </main>
+      </div>
+    </figure>
+  </div>
+  <p class="mq-omitted">Grand écran : « Depuis Bird » est montré avec l'anneau de focus, comme après « Ses transitions » de Bird (R12).</p>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-check">
+  <h2 id="mq-check">3. Cocher : échec et suggestion (R4, R5)</h2>
+  <p>L'alerte compacte et la suggestion se placent sous la rangée ; sur grand écran, sous les cases, à droite, sur 400 px au plus. Le focus reste sur la case.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Injoignable en cochant Bird en base ; suggestion après « Vers Bird » en base, 320 px</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <section class="repertoire-section" style="margin-top:0" aria-labelledby="c1-poses">
+            <h2 id="c1-poses">Poses</h2>
+            <ul class="repertoire-list repertoire-list--poses" role="list">
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Bird</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Bird</span></a>
+                  </div>
+                </div>
+                <svg class="repertoire-row__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base is-focus-choice"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div></fieldset>
+                <div class="mastery-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg><p role="alert">Impossible d'enregistrer que tu sais faire Bird en base : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie.</p></div>
+              </li>
+            </ul>
+          </section>
+          <section class="repertoire-section" aria-labelledby="c1-tr">
+            <h2 id="c1-tr">Transitions</h2>
+            <h3 class="repertoire-group-title">Depuis Throne</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-throne-bird">Vers Bird</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition de Throne vers Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base is-focus-choice"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                </div></fieldset>
+                <div class="mastery-suggestion">
+                  <p>Et ses poses, tu sais les faire en base ?</p>
+                  <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Cocher aussi Throne et Bird en base</button>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Même état, 1074 px</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <section class="repertoire-section" style="margin-top:0" aria-labelledby="c2-poses">
+            <h2 id="c2-poses">Poses</h2>
+            <ul class="repertoire-list repertoire-list--poses" role="list">
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Bird</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Bird</span></a>
+                  </div>
+                </div>
+                <svg class="repertoire-row__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base is-focus-choice"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div></fieldset>
+                <div class="mastery-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg><p role="alert">Impossible d'enregistrer que tu sais faire Bird en base : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie.</p></div>
+              </li>
+            </ul>
+          </section>
+          <section class="repertoire-section" aria-labelledby="c2-tr">
+            <h2 id="c2-tr">Transitions</h2>
+            <h3 class="repertoire-group-title">Depuis Throne</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-throne-bird">Vers Bird</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition de Throne vers Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base is-focus-choice"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                </div></fieldset>
+                <div class="mastery-suggestion">
+                  <p>Et ses poses, tu sais les faire en base ?</p>
+                  <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Cocher aussi Throne et Bird en base</button>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-view">
+  <h2 id="mq-view">4. Vue « Seulement ce que je sais faire » (R6)</h2>
+  <p>À gauche : Alice sait faire Bird en flyer et Ninja Star en base ; Star n'a aucune transition présentée au départ dans cette vue, Bird non plus : pas de « Ses transitions ». Bird vient d'être décochée : elle reste, sans rendu propre (UX-103). À droite : répertoire vide, compteur masqué.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Vue restreinte, Bird décochée, 320 px</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <p class="repertoire-count"><span class="repertoire-count__role repertoire-count__role--base"><span><strong>En base :</strong> 1 transition.</span></span> <span class="repertoire-count__role repertoire-count__role--flyer"><span><strong>En flyer :</strong> rien de coché.</span></span></p>
+          <p class="repertoire-help">Coche ce que tu sais faire, en base et en flyer. Enregistré dès que tu coches.</p>
+          <div class="repertoire-tools">
+            <search class="field">
+              <label for="s3">Rechercher une pose ou une transition</label>
+              <div class="field__search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="s3" type="search" enterkeyhint="search"></div>
+            </search>
+            <fieldset class="tile-group">
+              <legend>Afficher</legend>
+              <div class="tile-group__tiles--inline">
+                <label class="tile"><input type="radio" name="v3"><span>Tout le catalogue</span></label>
+                <label class="tile"><input type="radio" name="v3" checked><span>Seulement ce que je sais faire</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <a class="page-link repertoire-skip" href="#">Aller aux transitions</a>
+          <section class="repertoire-section" aria-labelledby="r1-poses">
+            <h2 id="r1-poses">Poses</h2>
+            <ul class="repertoire-list repertoire-list--poses" role="list">
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Bird</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl></div>
+                </div>
+                <svg class="repertoire-row__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <a class="page-link" href="#">Revenir à la recherche</a>
+          </section>
+          <section class="repertoire-section" aria-labelledby="r1-tr">
+            <h2 id="r1-tr">Transitions</h2>
+            <h3 class="repertoire-group-title">Depuis Star</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-ninja-star">Ninja Star, vers Star</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition Ninja Star</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <a class="page-link" href="#">Revenir à la recherche</a>
+          </section>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Vue restreinte, répertoire vide, 320 px</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <p class="repertoire-help">Coche ce que tu sais faire, en base et en flyer. Enregistré dès que tu coches.</p>
+          <div class="repertoire-tools">
+            <search class="field">
+              <label for="s4">Rechercher une pose ou une transition</label>
+              <div class="field__search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="s4" type="search" enterkeyhint="search"></div>
+            </search>
+            <fieldset class="tile-group">
+              <legend>Afficher</legend>
+              <div class="tile-group__tiles--inline">
+                <label class="tile"><input type="radio" name="v4"><span>Tout le catalogue</span></label>
+                <label class="tile"><input type="radio" name="v4" checked><span>Seulement ce que je sais faire</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="catalog-empty">
+            <p>Tu n'as encore coché aucune pose ni aucune transition.</p>
+            <button type="button" class="button button--secondary">Voir tout le catalogue</button>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mid">
+      <figcaption>Vue restreinte, répertoire vide, 722 px : bouton à la largeur de son contenu</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <p class="repertoire-help">Coche ce que tu sais faire, en base et en flyer. Enregistré dès que tu coches.</p>
+          <div class="repertoire-tools">
+            <search class="field">
+              <label for="s5">Rechercher une pose ou une transition</label>
+              <div class="field__search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="s5" type="search" enterkeyhint="search"></div>
+            </search>
+            <fieldset class="tile-group">
+              <legend>Afficher</legend>
+              <div class="tile-group__tiles--inline">
+                <label class="tile"><input type="radio" name="v5"><span>Tout le catalogue</span></label>
+                <label class="tile"><input type="radio" name="v5" checked><span>Seulement ce que je sais faire</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="catalog-empty">
+            <p>Tu n'as encore coché aucune pose ni aucune transition.</p>
+            <button type="button" class="button button--secondary">Voir tout le catalogue</button>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-search">
+  <h2 id="mq-search">5. Recherche (R7)</h2>
+  <p>« NINJA » : la section « Poses » garde son titre et le dit (UX-107). « Hand to Hand » : un seul message, sans titres. Vue restreinte, « bird » sans résultat : le même bloc avec « Chercher dans tout le catalogue » (D4).</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>« NINJA », 320 px</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <div class="repertoire-tools" style="margin-top:0">
+            <search class="field">
+              <label for="s6">Rechercher une pose ou une transition</label>
+              <div class="field__search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="s6" type="search" enterkeyhint="search" value="NINJA"><button type="button" class="field__clear"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Effacer la recherche</span></button></div>
+            </search>
+          </div>
+          <p class="mq-omitted" style="margin-top: var(--afj-spacing-md)">Vues et « Aller aux transitions » (inchangés)</p>
+          <section class="repertoire-section" aria-labelledby="q1-poses">
+            <h2 id="q1-poses">Poses</h2>
+            <p class="repertoire-section__empty">Aucune pose ne correspond à « NINJA ».</p>
+          </section>
+          <section class="repertoire-section" aria-labelledby="q1-tr">
+            <h2 id="q1-tr">Transitions</h2>
+            <h3 class="repertoire-group-title">Depuis Star</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-ninja-star">Ninja Star, vers Star</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition Ninja Star</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+            <a class="page-link" href="#">Revenir à la recherche</a>
+          </section>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>« Hand to Hand », tout le catalogue, 320 px</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <div class="repertoire-tools" style="margin-top:0">
+            <search class="field">
+              <label for="s7">Rechercher une pose ou une transition</label>
+              <div class="field__search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="s7" type="search" enterkeyhint="search" value="Hand to Hand"><button type="button" class="field__clear"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Effacer la recherche</span></button></div>
+            </search>
+            <fieldset class="tile-group">
+              <legend>Afficher</legend>
+              <div class="tile-group__tiles--inline">
+                <label class="tile"><input type="radio" name="v7" checked><span>Tout le catalogue</span></label>
+                <label class="tile"><input type="radio" name="v7"><span>Seulement ce que je sais faire</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="catalog-empty">
+            <p>Aucune pose ni aucune transition ne correspond à « Hand to Hand ».</p>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>« bird », vue restreinte, sans résultat, 320 px</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <div class="repertoire-tools" style="margin-top:0">
+            <search class="field">
+              <label for="s8">Rechercher une pose ou une transition</label>
+              <div class="field__search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="s8" type="search" enterkeyhint="search" value="bird"><button type="button" class="field__clear"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Effacer la recherche</span></button></div>
+            </search>
+            <fieldset class="tile-group">
+              <legend>Afficher</legend>
+              <div class="tile-group__tiles--inline">
+                <label class="tile"><input type="radio" name="v8"><span>Tout le catalogue</span></label>
+                <label class="tile"><input type="radio" name="v8" checked><span>Seulement ce que je sais faire</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="catalog-empty">
+            <p>Aucune pose ni aucune transition que tu sais faire ne correspond à « bird ».</p>
+            <button type="button" class="button button--secondary">Chercher dans tout le catalogue</button>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-states">
+  <h2 id="mq-states">6. Chargement, échecs, session expirée (R9, R4, UX-108 à UX-110)</h2>
+  <p>Chargement : le titre, puis une silhouette inerte ; le statut texte apparaît au-delà d'environ 1 s. Échec : un seul message, celui de la source qui a échoué, et « Réessayer » ; aucune case. Session expirée : bandeau habituel, en-tête visiteur, invitation à la place du corps.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Chargement (après 1 s), 320 px</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <p class="repertoire-status" role="status">Chargement de ce que tu sais faire…</p>
+          <div class="repertoire-skeleton" aria-hidden="true">
+            <span class="skeleton-bar" style="inline-size: 60%"></span>
+            <span class="skeleton-bar skeleton-bar--sm" style="inline-size: 85%"></span>
+            <div class="skeleton-field"></div>
+            <div class="skeleton-list">
+              <div class="skeleton-row"><div><span class="skeleton-bar" style="inline-size: 50%"></span><span class="skeleton-bar skeleton-bar--sm" style="inline-size: 80%"></span><span class="skeleton-bar skeleton-bar--sm" style="inline-size: 70%"></span></div><div class="skeleton-row__thumb"></div><div class="skeleton-row__pills"><span class="skeleton-pill"></span><span class="skeleton-pill"></span></div></div>
+              <div class="skeleton-row"><div><span class="skeleton-bar" style="inline-size: 60%"></span><span class="skeleton-bar skeleton-bar--sm" style="inline-size: 75%"></span></div><div></div><div class="skeleton-row__pills"><span class="skeleton-pill"></span><span class="skeleton-pill"></span></div></div>
+              <div class="skeleton-row"><div><span class="skeleton-bar" style="inline-size: 40%"></span><span class="skeleton-bar skeleton-bar--sm" style="inline-size: 80%"></span></div><div class="skeleton-row__thumb"></div><div class="skeleton-row__pills"><span class="skeleton-pill"></span><span class="skeleton-pill"></span></div></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Catalogue, puis répertoire impossibles à charger, 320 px</figcaption>
+      <div class="mq-screen">
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <div class="form-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg>
+            <div class="form-alert__content"><p role="alert">Impossible de charger le catalogue. Vérifie ta connexion Internet, puis réessaie.</p><button type="button" class="button button--secondary">Réessayer</button></div>
+          </div>
+          <p class="mq-omitted" style="margin-top: var(--afj-spacing-lg)">Autre cas, même place :</p>
+          <div class="form-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg>
+            <div class="form-alert__content"><p role="alert">Impossible de charger ce que tu sais faire. Vérifie ta connexion Internet, puis réessaie.</p><button type="button" class="button button--secondary" aria-disabled="true">Nouvelle tentative…</button></div>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Session expirée en cochant Bird en base, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <nav class="site-header__account" aria-label="Compte">
+            <a class="button button--secondary" href="#">Se connecter</a>
+            <a class="button button--primary" href="#" style="min-height: var(--afj-size-touch-target)">S'inscrire</a>
+          </nav>
+        </div></header>
+        <div class="info-banner" role="region" aria-label="Information">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <p class="info-banner__text">Ta session a expiré : ton choix pour Bird en base n'a pas été enregistré. <a href="#" class="is-focus">Se connecter</a></p>
+          <button type="button" class="info-banner__close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Fermer</span></button>
+        </div>
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <div class="mastery-panel mastery-invitation">
+            <p>Connecte-toi pour noter les poses et les transitions que tu sais faire.</p>
+            <a href="#">Se connecter</a>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-pose">
+  <h2 id="mq-pose">7. Page d'une pose : « Tout ce que je sais faire » (D8)</h2>
+  <p>Dernière ligne du cadre du bloc, hors du groupe de cases : un lien ordinaire, en petit.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Bird, 320 px</figcaption>
+      <div class="mq-screen">
+        <main class="pose-body">
+          <p class="mq-omitted">Ciel de Bird (inchangé)</p>
+          <div class="mastery-panel">
+            <fieldset class="mastery mastery--pose" aria-describedby="p1-help">
+              <legend class="mastery__legend">Je sais faire</legend>
+              <p class="mastery__help" id="p1-help">Enregistré dès que tu coches.</p>
+              <div class="mastery__choices">
+                <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+              </div>
+            </fieldset>
+            <p class="mastery__more"><a href="#">Tout ce que je sais faire</a></p>
+          </div>
+          <p class="mq-omitted">Photos de Bird, transitions… (inchangées)</p>
+        </main>
+      </div>
+    </figure>
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Bird, 1074 px : cadre de 400 px</figcaption>
+      <div class="mq-screen">
+        <main class="pose-body">
+          <p class="mq-omitted">Ciel de Bird (inchangé)</p>
+          <div class="mastery-panel">
+            <fieldset class="mastery mastery--pose" aria-describedby="p2-help">
+              <legend class="mastery__legend">Je sais faire</legend>
+              <p class="mastery__help" id="p2-help">Enregistré dès que tu coches.</p>
+              <div class="mastery__choices">
+                <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+              </div>
+            </fieldset>
+            <p class="mastery__more"><a href="#">Tout ce que je sais faire</a></p>
+          </div>
+          <p class="mq-omitted">Photos de Bird, transitions… (inchangées)</p>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-night">
+  <h2 id="mq-night">8. La nuit</h2>
+  <p>Les mêmes rangées forcées en thème sombre : mots du rôle en terre et ciel clairs (10,0:1 et 9,9:1 sur le fond), pastilles cochées, alerte et suggestion.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Nuit, 320 px</figcaption>
+      <div class="mq-screen mq-dark">
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <p class="repertoire-count"><span class="repertoire-count__role repertoire-count__role--base"><span><strong>En base :</strong> 2 poses et 1 transition.</span></span> <span class="repertoire-count__role repertoire-count__role--flyer"><span><strong>En flyer :</strong> 1 pose.</span></span></p>
+          <p class="repertoire-help">Coche ce que tu sais faire, en base et en flyer. Enregistré dès que tu coches.</p>
+          <div class="repertoire-tools">
+            <search class="field">
+              <label for="s9">Rechercher une pose ou une transition</label>
+              <div class="field__search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="s9" type="search" enterkeyhint="search" value="bird"><button type="button" class="field__clear"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Effacer la recherche</span></button></div>
+            </search>
+          </div>
+          <section class="repertoire-section" aria-labelledby="d1-poses">
+            <h2 id="d1-poses">Poses</h2>
+            <ul class="repertoire-list repertoire-list--poses" role="list">
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Bird</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Bird</span></a>
+                  </div>
+                </div>
+                <svg class="repertoire-row__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+          </section>
+          <section class="repertoire-section" aria-labelledby="d1-tr">
+            <h2 id="d1-tr">Transitions</h2>
+            <h3 class="repertoire-group-title">Depuis Bird</h3>
+            <ul class="repertoire-list repertoire-list--transitions" role="list">
+              <li class="repertoire-row repertoire-row--transition">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#transition-depuis-bird-throne">Vers Throne</a></p>
+                  <div class="repertoire-row__meta"><dl class="difficulty-inline">
+                    <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                  </dl></div>
+                </div>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire la transition de Bird vers Throne</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Bird vers Throne </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Bird vers Throne </span>en flyer</span></label>
+                </div></fieldset>
+                <div class="mastery-suggestion">
+                  <p>Et ses poses, tu sais les faire en base ?</p>
+                  <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Cocher aussi Throne en base</button>
+                </div>
+              </li>
+              <li class="repertoire-row repertoire-row--transition">
+                <p class="mq-omitted" style="grid-column: 1 / -1">Sous « Depuis Throne », « Vers Bird » en échec :</p>
+                <div class="mastery-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg><p role="alert">Impossible d'enregistrer que tu sais faire la transition de Throne vers Bird en flyer : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie.</p></div>
+              </li>
+            </ul>
+          </section>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Nuit : vides, échec, chargement, 320 px</figcaption>
+      <div class="mq-screen mq-dark">
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <div class="catalog-empty">
+            <p>Aucune pose ni aucune transition que tu sais faire ne correspond à « bird ».</p>
+            <button type="button" class="button button--secondary">Chercher dans tout le catalogue</button>
+          </div>
+          <section class="repertoire-section" aria-labelledby="d2-poses">
+            <h2 id="d2-poses">Poses</h2>
+            <p class="repertoire-section__empty">Aucune pose ne correspond à « NINJA ».</p>
+          </section>
+          <div class="form-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg>
+            <div class="form-alert__content"><p role="alert">Impossible de charger le catalogue. Vérifie ta connexion Internet, puis réessaie.</p><button type="button" class="button button--secondary">Réessayer</button></div>
+          </div>
+          <div class="repertoire-skeleton" aria-hidden="true">
+            <div class="skeleton-list">
+              <div class="skeleton-row"><div><span class="skeleton-bar" style="inline-size: 50%"></span><span class="skeleton-bar skeleton-bar--sm" style="inline-size: 80%"></span></div><div class="skeleton-row__thumb"></div><div class="skeleton-row__pills"><span class="skeleton-pill"></span><span class="skeleton-pill"></span></div></div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-forced">
+  <h2 id="mq-forced">9. Couleurs forcées (simulation)</h2>
+  <p>Approximation avec les couleurs système en mode normal (<code>forced-color-adjust: none</code>) : filets et contours en <code>CanvasText</code>, cases et tuiles cochées en <code>Highlight</code>, liens en <code>LinkText</code>, mots du rôle en <code>CanvasText</code> (le mot porte le sens), points du compteur retirés.</p>
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Couleurs forcées, 320 px</figcaption>
+      <div class="mq-screen mq-forced">
+        <main class="repertoire-page">
+          <h1>Ce que je sais faire</h1>
+          <p class="repertoire-count"><span class="repertoire-count__role repertoire-count__role--base"><span><strong>En base :</strong> 1 pose.</span></span> <span class="repertoire-count__role repertoire-count__role--flyer"><span><strong>En flyer :</strong> rien de coché.</span></span></p>
+          <div class="repertoire-tools">
+            <fieldset class="tile-group">
+              <legend>Afficher</legend>
+              <div class="tile-group__tiles--inline">
+                <label class="tile"><input type="radio" name="v10" checked><span>Tout le catalogue</span></label>
+                <label class="tile"><input type="radio" name="v10"><span>Seulement ce que je sais faire</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <section class="repertoire-section" aria-labelledby="f1-poses">
+            <h2 id="f1-poses">Poses</h2>
+            <ul class="repertoire-list repertoire-list--poses" role="list">
+              <li class="repertoire-row">
+                <div class="repertoire-row__info">
+                  <p class="repertoire-row__title"><a class="repertoire-row__name" href="#">Bird</a></p>
+                  <div class="repertoire-row__meta">
+                    <dl class="difficulty-inline">
+                      <div class="difficulty-inline__base"><dt>Base</dt><dd><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                      <div class="difficulty-inline__flyer"><dt>Flyer</dt><dd><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    </dl>
+                    <a class="repertoire-row__more" href="#">Ses transitions<span class="visually-hidden"> depuis Bird</span></a>
+                  </div>
+                </div>
+                <svg class="repertoire-row__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg>
+                <fieldset class="mastery mastery--row"><legend class="visually-hidden">Je sais faire Bird</legend><div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div></fieldset>
+              </li>
+            </ul>
+          </section>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<script>
+  // Bascule du thème de la maquette : par défaut celui du système, puis le choix explicite.
+  (function () {
+    var root = document.documentElement;
+    var media = window.matchMedia('(prefers-color-scheme: dark)');
+    var buttons = document.querySelectorAll('[data-theme-choice]');
+    function effective() { return root.getAttribute('data-theme') || (media.matches ? 'dark' : 'light'); }
+    function sync() {
+      var current = effective();
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themeChoice === current)); });
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { root.setAttribute('data-theme', b.dataset.themeChoice); sync(); });
+    });
+    media.addEventListener('change', sync);
+    sync();
+  })();
+</script>
+</body>
+</html>

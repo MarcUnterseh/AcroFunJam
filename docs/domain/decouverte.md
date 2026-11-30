@@ -1546,6 +1546,127 @@ Carte d'example mapping du 2026-11-30 (bdd-analyst), revue par l'acroyoga-expert
 6. Site : M14 (repère du catalogue, répertoire non chargé), M13 côté site.
 7. Politique de confidentialité (Q348) **avant la mise en production**.
 
+### Story 15b « Mon répertoire » (carte du 2026-11-30, **validée le 2026-11-30**)
+Carte d'example mapping du 2026-11-30 (bdd-analyst), revue par l'acroyoga-expert et l'ux-expert (UX-86 à UX-112, D1 à D8), **validée le 2026-11-30** par le porteur du produit. Prévue par le découpage de la story 15 (Q352 : « page Mon répertoire, liste, cocher en série : le moyen rapide de remplir son répertoire »). Scénarios (tous `@wip`) : `specs/features/repertoire/remplir-ce-que-je-sais-faire.feature` (R1 à R10, R12, R13, @web) et `specs/features/catalogue/lister-les-transitions-du-catalogue.feature` (R11, @api). Contexte **Répertoire** (page) et **Catalogue** (nouvelle lecture) ; cibles @web et @api ; pas de mobile (Q347). À l'écran : « Je sais faire », jamais « maîtriser » ni « valider » (décision 1 de la story 15).
+
+**Story** : en tant qu'utilisateur connecté, j'ouvre depuis l'en-tête une page « Ce que je sais faire » qui présente tout le catalogue publié, les poses (avec leur vignette) puis les transitions, avec leurs cases « Je sais faire » en base / en flyer ; je coche et décoche sans ouvrir la page de chaque pose, je cherche par nom, je restreins la page à ce que je sais faire et je vois, rôle par rôle, combien de poses et de transitions je sais faire, afin de remplir vite mon répertoire et d'en avoir la vue d'ensemble.
+
+**Existant vérifié le 2026-11-30**
+- **API** : `GET /repertoire` (éléments maîtrisés, nom actuel, rôles, ordre de M12), `PUT` / `DELETE /repertoire/{poses|transitions}/{id}/practice-roles/{role}` (capacité « tenir un répertoire », accordée dès le rôle utilisateur). Le chemin `/repertoire` (et `/repertoire/*`) est **réservé à l'API** et transmis par le serveur : la page du site doit en avoir un autre (Q372).
+- **Catalogue** : `GET /catalog/poses` liste les poses publiées (nom, difficultés, indicateurs de flow, étiquettes, vignette : `thumbnail`, adresse de la vignette de la photo principale, absente sans photo ; vérifié le 2026-11-30, la vignette de la page ne demande aucune donnée nouvelle) ; `GET /catalog/poses/{id}` donne la page d'une pose avec ses transitions depuis et vers. **Aucune lecture ne liste toutes les transitions publiées** : il faudrait ouvrir la page de chaque pose (Q366).
+- **Site** : composants de la story 15 dans `front/apps/web/src/repertoire/` (`MasteryProvider`, cases, enregistrement dès qu'on coche, une requête par case, messages d'échec, suggestion des poses, silhouette de chargement) ; le site compose le catalogue et le répertoire côté client (carte des contextes) ; repère « Tu sais la faire… » sur les cartes du catalogue.
+- **En-tête** : marque, navigation « Propositions à valider » (validateurs et administrateurs, avec pastille), zone « Compte » (adresse, initiale, « Se déconnecter » ; visiteur : « Se connecter », « S'inscrire »). **Aucun menu du compte** ; « Mes propositions » s'ouvre depuis les actions du catalogue (« Générer un flow », « Proposer une pose », « Mes propositions », « Étiquettes »).
+- **« Mes propositions »** (modèle de page personnelle) : `/mes-propositions` ; un visiteur est envoyé vers la connexion avec une ligne de contexte et revient ; session expirée : bloc durable « se reconnecter » ; titre de document « Mes propositions – AcroFunJam ».
+- **Glossaire** : « Consulter son répertoire » annonce la page « Mon répertoire » (15b) ; à l'écran, le répertoire se dit « ce que tu sais faire » (« Impossible de charger ce que tu sais faire. »).
+
+**Règles et exemples** (Alice et Chloé utilisatrices, Bruno validateur ; poses Bird, Star, Throne ; transitions Bird → Throne, Throne → Bird, Ninja Star de Star vers Star)
+- **R1. Toute personne connectée trouve la page « Ce que je sais faire » depuis l'en-tête et depuis la page d'une pose ; un visiteur doit se connecter** (Q354, Q369, décision 1, D1, D8).
+  - Utilisateur, validateur, administrateur : lien « Ce que je sais faire » dans la zone Compte ; il ouvre la page. Écran étroit : « Je sais faire » visible, nom accessible « Ce que je sais faire ». Visiteur : aucun lien.
+  - Visiteur qui ouvre la page : connexion avec « Connecte-toi pour noter les poses et les transitions que tu sais faire. », puis retour sur la page.
+  - Page de Bird : le lien « Tout ce que je sais faire », dans l'aide du bloc « Je sais faire », ouvre la page.
+- **R2. La page présente toutes les poses, puis toutes les transitions publiées, chacune avec ses cases cochées selon le répertoire** (Q355, Q357, Q358 changée par la décision 2).
+  - Poses dans l'ordre du catalogue : Bird (flyer), Star (rien), Throne (base et flyer).
+  - Transitions groupées par pose de départ : « Depuis Bird » : « Vers Throne » ; « Depuis Star » : « Ninja Star, vers Star » ; « Depuis Throne » : « Vers Bird ». Une transition d'une pose vers elle-même une seule fois, sous sa pose de départ.
+  - « High Bird » en attente : absente. Chaque élément présente ses difficultés base et flyer (Ninja Star : avancé / avancé) ; ni étiquette, ni description.
+  - Bird, qui a une photo : vignette de sa photo principale (décorative) ; Star, sans photo : ni vignette ni espace réservé ; une transition : jamais de vignette.
+- **R3. Chaque élément mène à sa page : une pose à la sienne, une transition à sa place dans la page de sa pose de départ** (Q359, D5) : Throne → Bird mène à la page de Throne, sur la transition (`#transition-<id>`, focus dessus).
+- **R4. Cocher ou décocher sur la page déclare ou retire la maîtrise, comme sur la page d'une pose** (règles M1 à M8, M11 inchangées ; D7).
+  - Bird cochée en base ici : cochée en base sur la page de Bird. Throne → Bird décochée en flyer : plus cochée sur la page de Throne.
+  - Injoignable : la case revient, « Impossible d'enregistrer que tu sais faire Bird en base : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie. ».
+  - Session expirée : bandeau « Ta session a expiré : ton choix pour Bird en base n'a pas été enregistré. » ; le corps de la page laisse place à « Connecte-toi pour noter les poses et les transitions que tu sais faire. » et « Se connecter » (retour sur la même vue et la même recherche).
+- **R5. Cocher une transition suggère de cocher aussi ses poses, sans les cocher à sa place** (M15 reprise, Q365, D3) : « Cocher aussi Throne et Bird en base » coche les cases des poses dans la section des poses ; dans la vue « Seulement ce que je sais faire », il n'insère aucune pose dans la liste.
+- **R6. La vue « Seulement ce que je sais faire » ne présente que les éléments cochés dans au moins un rôle** (Q355, Q356, Q368, D2).
+  - Vue présentée à l'arrivée : « Tout le catalogue ». Vue « Seulement ce que je sais faire » : Bird (flyer), Ninja Star (base).
+  - Bird décochée dans cette vue : elle reste présentée, décochée, jusqu'au changement de vue, à une nouvelle recherche ou au rechargement.
+  - Répertoire vide : « Tu n'as encore coché aucune pose ni aucune transition. » et « Voir tout le catalogue », qui présente la vue « Tout le catalogue ».
+- **R7. La recherche par nom restreint les poses et les transitions présentées** (Q360, D3, D4).
+  - « bird » : Bird ; Bird → Throne, Throne → Bird. « NINJA » : aucune pose (« Aucune pose ne correspond à « NINJA ». ») ; Ninja Star. « star » : Star ; Ninja Star.
+  - « Hand to Hand » : « Aucune pose ni aucune transition ne correspond à « Hand to Hand ». ».
+  - Vue restreinte (Bird et Star en base) : « bird » présente Bird seule ; Bird décochée puis « r » : Star seule (la recherche recalcule la vue).
+  - Vue restreinte (Star seule), « bird » : « Aucune pose ni aucune transition que tu sais faire ne correspond à « bird ». » et « Chercher dans tout le catalogue », qui présente Bird dans la vue « Tout le catalogue ».
+- **R8. La page dit, pour chaque rôle de pratique, combien de poses et de transitions la personne sait faire** (Q363, décision 3).
+  - Rien : « Tu n'as encore rien coché. » Bird en base : « En base : 1 pose. En flyer : rien de coché. » Ninja Star en flyer : « En base : rien de coché. En flyer : 1 transition. » Bird dans les deux rôles : « En base : 1 pose. En flyer : 1 pose. » Bird, Star et Ninja Star en base, Bird en flyer : « En base : 2 poses et 1 transition. En flyer : 1 pose. »
+  - Le compteur suit les cases (sans annonce) et porte sur tout le répertoire, même pendant une recherche ; masqué quand la vue restreinte est vide.
+- **R9. La page ne présente une case que si le catalogue et le répertoire sont connus** (M16 reprise, D6) : aucune case et « Réessayer » ; répertoire impossible à charger : « Impossible de charger ce que tu sais faire. Vérifie ta connexion Internet, puis réessaie. » ; catalogue impossible à charger : « Impossible de charger le catalogue. Vérifie ta connexion Internet, puis réessaie. ».
+- **R10. Une section sans élément le dit** : « Le catalogue ne contient encore aucune pose. », « Le catalogue ne contient encore aucune transition. » (tests unitaires, sans scénario).
+- **R11. (API, Catalogue) La liste des transitions du catalogue présente chaque transition publiée, avec ses poses sous leur nom actuel et ses difficultés, dans l'ordre du catalogue** (Q366) : publique ; ordre pose de départ, pose d'arrivée, nom (sans nom en premier) ; une transition en attente n'y est pas ; « Foldd Leaf » renommée « Folded Leaf » : présentée « Folded Leaf ».
+- **R12. Chaque pose dont des transitions au départ sont présentées mène à son groupe « Depuis » dans la page** (décision 4) : Bird, lien « Ses transitions » (nom accessible « Ses transitions depuis Bird ») vers « Depuis Bird » ; Folded Leaf, sans transition au départ : aucun lien ; vue restreinte où aucune transition depuis Bird n'est cochée : aucun lien.
+- **R13. La vue et la recherche sont retrouvées au retour depuis la page d'une pose** (Q371, UX-92) : vue « Seulement ce que je sais faire », recherche « bird », ouverture de Bird puis retour : même vue, même recherche, même position.
+
+**Décisions du porteur du produit (2026-11-30)**
+1. **En-tête** (D1, option a) : lien direct dans la zone Compte ; libellé « Ce que je sais faire » à partir de 64em, « Je sais faire » visible en dessous avec le nom accessible complet ; avatar masqué sous 40em. **La refonte de l'en-tête (Q23) reste due avant la prochaine entrée de navigation** : aucune autre entrée ne s'ajoute sans elle.
+2. **Vignette** de la photo principale pour chaque pose, pas pour les transitions (Q358 changée). `GET /catalog/poses` la fournit déjà (`thumbnail`) : aucune donnée nouvelle, aucun scénario `@api` ajouté.
+3. **Compteur par rôle** : « En base : 2 poses et 1 transition. En flyer : 12 poses. » ; un rôle sans rien : « rien de coché » ; rien du tout : « Tu n'as encore rien coché. » (Q363 changée).
+4. **Lien « Ses transitions »** sur chaque pose qui a des transitions au départ présentées, vers son groupe « Depuis Bird » dans la page (R12).
+5. **Toutes les autres recommandations sont retenues** : celles de la carte (Q354 à Q372, ci-dessous) et celles de l'ux-expert (UX-86 à UX-112, D1 à D8 recommandés).
+6. **Restent notés, non retenus maintenant** : autres noms des poses (« Chair », « l'oiseau », « H2H ») comme **dette connue**, cette page en étant le premier usage (voir « Alias / nom d'usage » au glossaire) ; état « j'apprends » ; date d'une case. Pas de définition de « je sais faire » à l'écran (décision 2 de la story 15 maintenue). « Washing machine » n'est pas employé pour toute transition X → X (remarque de l'acroyoga-expert : le terme désigne une séquence en boucle) : les textes de la story disent « transition d'une pose vers elle-même ».
+
+**Décisions du 2026-11-30** (questions de la carte, recommandations retenues sauf mention)
+- **Q354** Page « Ce que je sais faire » (« répertoire » n'apparaît pas à l'écran) ; lien direct dans la zone Compte de l'en-tête pour toute personne connectée (décision 1) ; **et** lien discret « Tout ce que je sais faire » depuis le bloc d'une pose (D8, change la recommandation).
+- **Q355** Les deux : vues « Tout le catalogue » et « Seulement ce que je sais faire » (libellé D2).
+- **Q356** Toujours « Tout le catalogue » à l'arrivée ; vue gardée dans l'adresse.
+- **Q357** Poses, puis transitions groupées par pose de départ (« Depuis Throne »), ordre de M12 ; une transition d'une pose vers elle-même une fois ; raccourci « Ses transitions » (décision 4) pour compenser la distance entre une pose et ses transitions.
+- **Q358** Nom, difficultés base et flyer, cases ; **vignette pour chaque pose** (décision 2), aucune pour les transitions ; ni étiquette, ni description, ni vidéo.
+- **Q359** Une pose mène à sa page ; une transition à la page de sa pose de départ, **ancrée sur la transition** (D5).
+- **Q360** Recherche par nom, un seul champ, sur les deux sections ; nom de la transition ou de ses poses ; sans casse, accents ni traits d'union ; recalcule la vue restreinte (D3).
+- **Q361** Pas de filtre par difficulté ou par étiquette : 15c.
+- **Q362** Pas de filtre « pas encore coché » ; à reconsidérer à l'usage.
+- **Q363** Compteur **par rôle** (décision 3), sans « sur N », sur tout le répertoire, jamais annoncé.
+- **Q364** Pas de cochage en masse (confirmé par l'acroyoga-expert : risque de sécurité pour les flows de 15d, 15e).
+- **Q365** Suggestion des poses reprise ; elle n'insère rien dans la vue restreinte (D3).
+- **Q366** `GET /catalog/transitions`, publique, dans le Catalogue (R11) ; à consigner dans un ADR court ou en complément de l'ADR 0043.
+- **Q367** Trois lectures au chargement, ni pagination ni virtualisation (UX-96) ; une requête par case.
+- **Q368** Élément décoché gardé dans la vue restreinte jusqu'au changement de vue, à une nouvelle recherche ou au rechargement.
+- **Q369** Visiteur : aucun lien, connexion avec ligne de contexte puis retour ; session expirée : bandeau et invitation à la place du corps (D7).
+- **Q370** Site seulement ; partage hors périmètre.
+- **Q371** Vue et recherche dans l'adresse (`replaceState`), position gardée au retour (UX-92) ; un scénario ajouté (R13).
+- **Q372** Adresse `/je-sais-faire`.
+
+**Décisions UX (revue de l'ux-expert, toutes retenues)**
+- **UX-86** Sous 40em, avatar retiré quand le lien est présent ; l'en-tête passe à la ligne au zoom, sans défilement horizontal.
+- **UX-87** « Ce que je sais faire » visible à partir de 64em ; « Je sais faire » visible en dessous (`aria-hidden`), nom accessible complet dans le lien, sans `aria-label`.
+- **UX-88** Page courante marquée (`aria-current`, soulignement) ; lien absent pour un visiteur et tant que la session est en attente ; titre « Ce que je sais faire – AcroFunJam ».
+- **UX-89** Ordre : h1, compteur, aide « Coche ce que tu sais faire, en base et en flyer. Enregistré dès que tu coches. », recherche, vues, « Aller aux transitions », h2 « Poses », h2 « Transitions » et h3 « Depuis Bird ».
+- **UX-90** Vues en boutons radio, légende « Afficher » ; ni onglets ni case unique.
+- **UX-91** Champ « Rechercher une pose ou une transition », filtrage pendant la frappe, « Entrée » ferme le clavier, « Effacer la recherche » visible, « Échap » efface ; pas de recherche collante.
+- **UX-92** Vue et recherche dans l'adresse par `replaceState` ; position de défilement rétablie au retour.
+- **UX-93** Une rangée par élément, sans carte (variante `mastery--row` pour le ui-designer) : nom, difficultés compactes avec le rôle écrit, pastilles ; légende « Je sais faire » masquée visuellement.
+- **UX-94** Sous « Depuis Bird » : « Vers Throne », « Ninja Star, vers Star » ; nom accessible des cases complet.
+- **UX-95** Titres pour la navigation, « Aller aux transitions » en haut, « Revenir à la recherche » en fin de section ; pas d'index alphabétique.
+- **UX-96** Pas de virtualisation ; `content-visibility: auto` au-delà de quelques centaines d'éléments ; tout d'un bloc après les trois lectures.
+- **UX-97** Lien d'une transition ancré `#transition-<id>` sur la page de sa pose de départ, focus sur la transition.
+- **UX-98** Cases comme à la story 15 ; échec sous la rangée, focus sur la case ; alertes empilées hors ligne acceptées, à revoir à l'usage.
+- **UX-99** Un échec d'enregistrement en cours quand on quitte la page n'est pas perdu en silence (`MasteryProvider` au-dessus des routes ou échec dit au retour) ; à vérifier à l'implémentation.
+- **UX-100** Suggestion sous la rangée de la transition ; accepter ne fait rien défiler, focus sur la case de la transition, annonce existante.
+- **UX-101** Recherche annoncée environ 500 ms après la dernière frappe : « 1 pose et 2 transitions correspondent. ».
+- **UX-102** Changement de vue annoncé : « Seulement ce que je sais faire : 2 poses et 1 transition. » ; focus sur le bouton radio.
+- **UX-103** Élément décoché dans la vue restreinte sans rendu propre.
+- **UX-104** Liste de la vue restreinte figée ; la recherche recalcule, la suggestion n'insère rien (D3).
+- **UX-105** « Voir tout le catalogue » bascule la vue, focus sur « Tout le catalogue » ; compteur masqué quand la vue restreinte est vide.
+- **UX-106** Vue restreinte sans résultat : « Aucune pose ni aucune transition que tu sais faire ne correspond à « x ». » et « Chercher dans tout le catalogue » (D4).
+- **UX-107** Une section vidée par la recherche garde son titre et dit « Aucune pose ne correspond à « NINJA ». » (ou « Aucune transition… »).
+- **UX-108** Chargement : h1, silhouette inerte sans contrôle ; au-delà d'environ 1 s, « Chargement de ce que tu sais faire… » (`role="status"`).
+- **UX-109** Échec de chargement : un message, « Réessayer », focus sur le h2 « Poses » après une nouvelle tentative réussie ; message propre au catalogue (D6).
+- **UX-110** Session expirée : bandeau, en-tête visiteur, corps remplacé par l'invitation, retour avec la vue et la recherche (D7).
+- **UX-111** `ul` par section, `fieldset` par élément (légende masquée « Je sais faire Bird »), cibles de 44 px, rien par la seule couleur, 320 px et zoom 400 %, annonces de statut.
+- **UX-112** Site à 320 px : clavier fermé par « Entrée », aucun défilement horizontal, pas de barre collante ; pas d'application mobile.
+
+**Décisions D1 à D8 (ux-expert, recommandations retenues)** : D1 lien direct (option a), refonte Q23 due avant la prochaine entrée ; D2 « Seulement ce que je sais faire » ; D3 la recherche recalcule, la suggestion n'insère rien ; D4 « Chercher dans tout le catalogue » ; D5 lien ancré sur la transition ; D6 message propre à la source qui échoue ; D7 invitation à la place du corps quand la session expire ; D8 lien discret « Tout ce que je sais faire » depuis le bloc d'une pose.
+
+**Revue de l'acroyoga-expert** : confirme une page à cases, poses puis transitions groupées « Depuis », transition d'une pose vers elle-même une fois, pas de cochage en masse, compteur sans « sur N », cases par rôle, suggestion des poses. Challenges traités : vignette (décision 2), raccourci vers les transitions (décision 4), compteur par rôle (décision 3), suggestion en série (déjà absente si les poses sont cochées, M15). Notés : autres noms des poses, « j'apprends », compétence qui se perd (date d'une case), définition de « je sais faire » (non retenue).
+
+**Glossaire** : termes validés le 2026-11-30 : « Ce que je sais faire » (page), « Vue (de la page Ce que je sais faire) », « Compteur de ce que je sais faire » (par rôle), « Liste des transitions du catalogue » ; « Alias / nom d'usage » : dette connue, premier usage sur cette page ; « Washing machine » : remarque de l'acroyoga-expert notée.
+
+**Hors périmètre** : filtre par difficulté ou par étiquette (15c) ; cocher en masse ; partage du répertoire ; application mobile ; étiquettes et descriptions dans la page, vignette des transitions ; autres noms des poses ; état « j'apprends » ; date d'une case ; définition affichée de « je sais faire » ; flow dans son répertoire (15d) ou pour un duo (15e) ; refonte de l'en-tête (Q23, due avant la prochaine entrée).
+
+**Ordre d'implémentation conseillé**
+1. API : R11 (liste des transitions publiées, ordre, en attente exclue, nom actuel).
+2. Site : R1 (lien de l'en-tête et ouverture, visiteur), R2 (poses puis transitions groupées, cases, difficultés), R9 (chargement, échec du répertoire, échec du catalogue).
+3. Site : R4 (cocher, décocher, injoignable, session expirée, en réutilisant les composants de la story 15), R3 (liens, ancre de la transition).
+4. Site : R8 (compteur par rôle), R6 (vues, vue vide), R7 (recherche, sections vides, vue restreinte, « Chercher dans tout le catalogue »).
+5. Site : R2 (vignette), R12 (« Ses transitions »), R13 (retour), R1 (écran étroit, lien depuis la page d'une pose).
+6. Site : R5 (suggestion des poses, dans la vue restreinte), R10 (sections vides).
+
 ### Découpage des stories suivantes (décidé le 2026-11-02)
 1. **Comptes et rôles** (Identité) : s’inscrire, se connecter, un administrateur attribue ou retire un rôle.
 2. **Proposer une pose** (Contribution) : reprend les règles de contenu de `specs/features/catalogue/publier-une-pose.feature` (brouillon) ; publication directe pour un validateur ou un administrateur.
@@ -1573,6 +1694,8 @@ Le marqueur **[bloquant]** signale une question à trancher avant la story conce
 - Convention de nommage des variantes (« Front Bird », « Hand-to-Hand (L-base) ») et orthographe canonique d’un nom : qui la fixe ?
 - Ordre alphabétique : faut-il aussi ignorer les accents (« Étoile » avec les E) et les autres signes (parenthèses, apostrophes) ? En attendant, la règle retenue est la suivante : on retire les traits d'union, on compare sans tenir compte de la casse et sans culture, et le nom exact sert à départager deux noms équivalents.
 - Lien variante → pose principale : faut-il le modéliser ? Est-ce utile pour la recherche ou l'affichage ?
+- Autres noms des poses (« Chair » pour Throne, « l'oiseau », « H2H ») : dette connue depuis la story 15b (2026-11-30), dont la recherche de la page « Ce que je sais faire » est le premier usage ; une story à ouvrir quand le manque se fera sentir.
+- « Washing machine » (remarque de l'acroyoga-expert, story 15b) : le terme désigne une séquence en boucle ; une transition d'une pose vers elle-même n'en est pas forcément une. Le site la marque pourtant « washing machine » dans un flow (`IsWashingMachine` = même pose). Faut-il revoir ce marquage ? Non bloquant.
 - Que devient une pose retirée ou fusionnée qui a des transitions ? Peut-on retirer un élément publié ?
 - ~~Que devient une étiquette retirée de la liste alors que des transitions la portent ?~~ Tranché (story 8, 2026-11-13) : le retrait est impossible tant qu'une transition publiée ou une proposition en attente la porte ; le refus les liste.
 - ~~Une transition doit-elle porter au moins une étiquette ?~~ Tranché (story 8, 2026-11-13) : non, de 0 à n, sans exigence d'étiquetage complet, même avant le générateur.

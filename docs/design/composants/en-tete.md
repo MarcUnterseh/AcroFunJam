@@ -150,3 +150,70 @@ Réalisation : la grille mobile actuelle (`.site-header__inner`, une colonne) de
 - Le lien n'apparaît qu'une fois la session connue et le rôle confirmé ; pendant l'attente, rien n'est affiché à sa place (ni squelette, ni lien grisé).
 - La pastille apparaît quand le nombre est reçu ; le lien s'élargit alors vers la gauche (mobile, aligné à droite) ou vers la droite (grand écran), sans décaler le contenu de la page.
 - Le nombre se met à jour après une décision sans animation.
+
+## Lien « Ce que je sais faire » (story 15b)
+
+Décision 1 de la story 15b (D1, option a ; UX-86 à UX-88) : un lien direct dans la zone **Compte**, pour toute personne connectée (utilisateur, validateur, administrateur), vers `/je-sais-faire`. **Absent** pour un visiteur et tant que la session est en attente (ni squelette, ni place réservée). Écran : `../ecrans/15b-ce-que-je-sais-faire.md`. **La refonte de l'en-tête (Q23) reste due avant la prochaine entrée de navigation** : ce lien est la dernière entrée ajoutée sans elle.
+
+Ordre du DOM dans `nav[aria-label="Compte"]` : **lien**, adresse, avatar, « Se déconnecter ». Le lien vient d'abord pour que l'identité (adresse, initiale) reste collée au bouton qui la concerne.
+
+### Rendu
+
+Exactement celui du lien « Propositions à valider » : `button button--secondary` de l'en-tête (pilule discrète : fond `surfaceHover`, sans contour, `size.sm`, `weight.semibold`, hauteur `sizes.touchTarget`, padding horizontal `spacing.md`, `flex-shrink: 0`). Pas d'icône : le texte suffit et une coche ferait croire à une case.
+
+| État | Rendu |
+|---|---|
+| Repos | fond `surfaceHover`, texte `text` (13,5:1 / 12,6:1) |
+| Survol (pointeur fin) | règle existante du bouton secondaire : contour `text` 1 px (le fond reste `surfaceHover`) |
+| Focus (`:focus-visible`) | anneau `focus` 3 px décalé de 2 px, rayon `radius.pill` |
+| Pressé | fond `divider` |
+| Page courante (`aria-current="page"`, posé par `NavLink`) | **soulignement 2 px (`borderWidthStrong`) du libellé visible** (règle existante `[aria-current='page']`), sans changement de couleur |
+
+### Libellé court et nom accessible (UX-87)
+
+Même mécanique que « Propositions à valider », un seul lien, **aucun `aria-label`** :
+
+```
+<a href="/je-sais-faire" class="button button--secondary header-link">
+  <span class="header-link__long">Ce que je sais faire</span>              visible ≥ 64em, masqué visuellement sinon
+  <span class="header-link__short" aria-hidden="true">Je sais faire</span>  visible < 64em, display: none sinon
+</a>
+```
+
+- Nom accessible : toujours « Ce que je sais faire ». Sous 64em, le libellé visible « Je sais faire » est contenu dans ce nom (critère 2.5.3 respecté).
+- Proposition de nommage : les classes `validation-link__long` / `__short` deviennent génériques (`header-link__long` / `__short`) et servent aux deux liens ; à défaut, dupliquer les deux règles.
+
+### Disposition
+
+**Mobile (< 40em)** : le lien prend place dans la **rangée 2** (zone Compte), à gauche de « Se déconnecter ». **L'avatar est retiré** (UX-86 : il est décoratif ; `display: none`, l'adresse reste dans le nom accessible de la zone). La hauteur de l'en-tête ne change pas (108 px).
+
+```
+┌────────────────────────────────────┐
+│ ◒ AcroFunJam        [À valider (3)]│  rangée 1 (validateur) ; un utilisateur n'a que la marque
+│      [Je sais faire] [Se déconnecter] │  rangée 2 : lien + bouton, alignés à droite
+└────────────────────────────────────┘
+```
+
+À 320 px (288 utiles) : « Je sais faire » ≈ 117 px (85 + 2 × 16) + écart 8 + « Se déconnecter » ≈ 130 px = **255 px**. Avec l'avatar, on arriverait à 299 px : d'où son retrait. Texte agrandi ou zoom : la rangée passe à la ligne (`flex-wrap` déjà en place sur `.site-header__inner` ; ajouter `flex-wrap: wrap` et `row-gap: spacing.xs` sur `.site-header__account`), jamais de défilement horizontal.
+
+**De 40em à 64em** : une rangée. Libellé court. **Proposition** : l'adresse reste masquée visuellement jusqu'à 64em (au lieu de 40em aujourd'hui), l'avatar revient à partir de 40em.
+
+```
+640–1023 px :
+│ ◒ AcroFunJam  [À valider (3)]          [Je sais faire] (A) [Se déconnecter] │
+```
+
+Calcul à 640 px (592 utiles), validateur : marque ≈ 143 + 24 + « À valider (3) » ≈ 124 + 16 + lien 117 + 8 + avatar 36 + 8 + « Se déconnecter » 130 = **606 px** : 14 px de trop. Entre 640 et 654 px de large seulement, et pour un validateur, la zone Compte passe sous la marque (`flex-wrap`, sans défilement), comme au zoom. Avec l'adresse visible dès 40em, elle serait réduite à quelques caractères (« al… ») chez un validateur : elle n'apporte rien à ces largeurs, d'où la proposition de ne l'afficher qu'à partir de 64em (point à trancher dans l'écran 15b).
+
+**Grand écran (≥ 64em)** : libellé long, adresse visible (tronquée par l'ellipse si besoin, comme aujourd'hui), avatar.
+
+```
+≥ 1024 px :
+│ ◒ AcroFunJam  [Propositions à valider (3)]   [Ce que je sais faire] alice@example.org (A) [Se déconnecter] │
+```
+
+À 1024 px (976 utiles), validateur : 143 + 24 + 214 + 16 + 167 + 8 + 36 + 8 + 130 + 8 = 754 px fixes ; l'adresse dispose de 222 px (≈ 26 caractères avant l'ellipse).
+
+### Couleurs forcées
+
+Rendu des boutons de l'en-tête : contour `ButtonText` 1 px (le fond `surfaceHover` disparaît) ; page courante : soulignement conservé (c'est du texte) ; focus en `Highlight`.

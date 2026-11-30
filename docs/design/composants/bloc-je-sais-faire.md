@@ -1,6 +1,6 @@
 # Bloc « Je sais faire » (page d'une pose)
 
-Story 15 « Déclarer ce que je maîtrise ». Écran : `../ecrans/15-je-sais-faire.md`. Maquette : `../maquettes/15-je-sais-faire.html`. Carte : `docs/domain/decouverte.md`, « Story 15 » (M9 à M11, M15, M16, UX-72 à UX-85, décisions 1 à 4).
+Story 15 « Déclarer ce que je maîtrise ». Écran : `../ecrans/15-je-sais-faire.md`. Maquette : `../maquettes/15-je-sais-faire.html`. Story 15b (variante rangée, lien « Tout ce que je sais faire ») : `../ecrans/15b-ce-que-je-sais-faire.md`, `../maquettes/15b-ce-que-je-sais-faire.html`. Carte : `docs/domain/decouverte.md`, « Story 15 » (M9 à M11, M15, M16, UX-72 à UX-85, décisions 1 à 4).
 
 Le terme métier est **maîtrise** (code : `mastery`) ; à l'écran, on écrit toujours **« Je sais faire »**, jamais « Je maîtrise » ni « valider ».
 
@@ -10,6 +10,7 @@ Un groupe de deux **vraies cases à cocher** en pastilles, « en base » et « e
 |---|---|---|
 | **Pose** (`mastery--pose`) | en haut du corps de la page, sous le ciel, avant la section des photos (UX-72) | petit cadre (`surface`, contour `divider`, `radius.md`), légende `size.md` en `text`, **aide** sous la légende |
 | **Transition** (`mastery--transition`) | dans chaque élément de transition, juste après les pastilles de difficulté et avant la ligne « Étiquettes » (UX-73) | sans cadre (l'élément est déjà une carte), légende `size.sm` en `textMuted`, sans aide |
+| **Rangée** (`mastery--row`, story 15b) | dans chaque rangée de la page « Ce que je sais faire » (`rangee-repertoire.md`) | sans cadre, **légende masquée visuellement** (« Je sais faire Bird »), sans aide ; pastilles alignées à droite sur grand écran (section « Variante rangée » ci-dessous) |
 
 Le même emplacement de la variante pose reçoit aussi la **silhouette du chargement**, l'**invitation du visiteur** et le **message « Impossible de charger ce que tu sais faire »**, à la même largeur. La page ne saute donc pas d'un état à l'autre (sections « Chargement », « Invitation » et « Répertoire impossible à charger » ci-dessous).
 
@@ -92,6 +93,49 @@ Contrastes (aube / nuit) :
 | `focus` sur `surface` (anneau) | 5,7 | 9,1 | 3 |
 
 À noter : `flyer` et `focus` ont la même valeur (`#1D69AE` / `#8FC1F3`). Une pastille « en flyer » cochée et focalisée montre donc deux contours bleus, séparés par le décalage de 2 px. Ce n'est pas ambigu, car l'état coché se lit aussi par la coche, le fond et la graisse. Les tuiles de difficulté « Flyer » font de même.
+
+## Lien « Tout ce que je sais faire » (variante pose, story 15b, D8)
+
+Un lien discret vers `/je-sais-faire`, **dernière ligne du cadre** de la variante pose (après les pastilles et après un éventuel message d'échec), **hors du `fieldset`** : il n'appartient pas au groupe de cases et n'entre pas dans sa description (`aria-describedby` de l'aide inchangé).
+
+```
+┌────────────────────────────────────┐
+│ Je sais faire                      │
+│ Enregistré dès que tu coches.      │
+│ (☐ en base)  (☐ en flyer)          │
+│ Tout ce que je sais faire          │   lien : sm, primary, souligné, 44 px de cible
+│ ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾          │
+└────────────────────────────────────┘
+```
+
+| Élément | Tokens |
+|---|---|
+| Ligne (`p.mastery__more`) | marge nulle ; dans la grille du cadre (écart `spacing.sm`) |
+| Lien | `size.sm`, `weight.regular`, `primary` (7,1:1 / 8,1:1 sur `surface`), souligné `borderWidth` ; `display: inline-flex`, `align-items: center`, `min-block-size: sizes.touchTarget` ; marge haute négative `calc(spacing.sm - spacing.md)` (−8 px) pour que la ligne ne paraisse pas détachée des pastilles |
+| Survol / focus / pressé | `primaryHover` et soulignement `borderWidthStrong` / anneau `focus`, rayon `radius.sm` / `primaryActive` (règles de l'invitation) |
+
+- Discret par la taille (`sm`) et la graisse normale, mais **lien ordinaire** (souligné, couleur des liens), jamais un bouton : il mène ailleurs.
+- Le cadre gagne environ 44 px de haut (130 → 174 px à 320 px ; l'écart `spacing.sm` est repris par la marge négative, le texte ne s'écarte des pastilles que de la demi-cible). La **silhouette du chargement** contient la même ligne (invisible), pour garder la même hauteur.
+- Absent de l'invitation du visiteur, du message « Impossible de charger ce que tu sais faire » et de la variante transition. Présent sur la page de toute personne connectée, même quand rien n'est coché.
+- Couleurs forcées : `LinkText`.
+
+## Variante rangée (`mastery--row`, story 15b, UX-93)
+
+Les mêmes pastilles, sans cadre, sans aide, sans légende visible. Rangée complète (nom, vignette, difficultés, « Ses transitions ») : `rangee-repertoire.md`.
+
+| Élément | Tokens |
+|---|---|
+| `fieldset.mastery.mastery--row` | marge, padding, bordure à zéro ; `min-inline-size: 0` ; zone `choices` de la grille de la rangée ; `align-self: center` sur grand écran |
+| `legend` | **masquée visuellement** (`visually-hidden`) : « Je sais faire Bird », « Je sais faire la transition de Throne vers Bird », « Je sais faire la transition Ninja Star » (UX-111) |
+| Libellés | préfixe masqué complet, comme ailleurs (« Je sais faire Bird en base ») : le nom accessible ne dépend jamais du titre « Depuis Bird » ni du libellé court « Vers Throne » (UX-94) |
+| Conteneur des pastilles | `display: flex`, `flex-wrap: wrap`, écart `spacing.sm` ; **`justify-content: flex-end` à partir de 40em de liste** (les pastilles s'alignent à droite, dans les poses comme dans les transitions) ; `flex-start` en dessous |
+| Pastilles | rendu et états **inchangés** (repos, survol, focus, cochée terre / ciel) |
+
+À 320 px : 108 + 8 + 112 = **228 px** sur une ligne de 288 px. Au zoom à 200 %, « en flyer » passe sous « en base ».
+
+Message d'échec et suggestion : **même rendu** que la variante transition (alerte compacte, zone `surfaceHover`), placés **sous la rangée** (`grid-column: 1 / -1`). À partir de 40em de liste, ils se rangent **sous les pastilles, à droite** (`justify-self: end`, `inline-size: min(100%, sizes.formMaxWidth)`) : ils restent près de la case qu'ils concernent, et le focus, resté sur la case, les a juste au-dessous. Rien ne défile quand on accepte la suggestion (UX-100).
+
+Élément décoché dans la vue « Seulement ce que je sais faire » : **aucun rendu propre** (UX-103) ; ses deux pastilles au repos suffisent.
 
 ## Message d'échec (UX-78, M11)
 

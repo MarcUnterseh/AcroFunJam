@@ -66,6 +66,27 @@ Animation : aucune ; si une transition de fond est ajoutée, 150 ms au plus, sup
 - Le style « groupe invalide » s'appuie sur le même état que l'affichage du message (par exemple une classe `tile-group--invalid` posée en même temps), pour que visuel et message ne divergent jamais. `aria-invalid` n'est pas pris en charge sur `fieldset` ; s'il est mis sur les radios, le style peut s'y accrocher.
 - Pas d'`aria-pressed`, pas de rôle ajouté : les radios natifs suffisent.
 
+## Disposition « en ligne » (story 15b : choix de la vue)
+
+Le choix de la vue de la page « Ce que je sais faire » (UX-90) : légende « Afficher », tuiles « Tout le catalogue » et « Seulement ce que je sais faire ». Les libellés sont longs et inégaux : des colonnes égales de `tileMinWidth` couperaient le second sur deux lignes. Variante `tile-group__tiles--inline` :
+
+| Règle | Valeur |
+|---|---|
+| Conteneur des tuiles | `display: flex`, `flex-wrap: wrap`, écart `spacing.sm` (au lieu de la grille) |
+| Tuile | `flex: 1 1 auto` (largeur du libellé, étirée pour finir la ligne), `min-inline-size: 0` ; libellé sur une ligne tant qu'il tient |
+| Rendu, états | ceux des groupes Oui / Non : radio visible, coché en `selected` / `selectedSurface`, bordure 2 px, semi-gras ; hauteur `sizes.control` (48) |
+
+À 320 px : « Tout le catalogue » (≈ 174 px) et « Seulement ce que je sais faire » (≈ 249 px) ne tiennent pas côte à côte : chacune prend sa ligne, sur toute la largeur. Côte à côte à partir d'environ 440 px de conteneur.
+
+```
+Afficher
+┏━━━━━━━━━━━━━━━━━━━━┓ ┌──────────────────────────────────┐
+┃ ◉ Tout le catalogue ┃ │ ○ Seulement ce que je sais faire │
+┗━━━━━━━━━━━━━━━━━━━━┛ └──────────────────────────────────┘
+```
+
+Ni onglets ni case unique (UX-90). Changer de vue ne déplace pas le focus (critère 3.2.2).
+
 ## Bloc d'indicateurs de flow
 
 Les deux groupes Oui / Non sont réunis dans un bloc qui porte une **aide commune** :
