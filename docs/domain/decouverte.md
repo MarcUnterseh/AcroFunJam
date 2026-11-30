@@ -1405,6 +1405,147 @@ Carte d'example mapping du 2026-11-27 (bdd-analyst), validée le 2026-11-27 par 
 6. Site, contributeur (P22) : invitation, page dédiée (charte repliable, phrase d'usage), confirmation, blocs des 10 en attente et des 5 photos, puis « Mes propositions » avec aperçu, statuts et retrait ; politique de confidentialité (P24) et signalement (P25) **avant la mise en production**.
 7. Site, validateur (P23) : carte de la file, place qui reste, agrandissement, décisions et comptes rendus, pose à 5 photos.
 
+### Story 15 « Déclarer ce que je maîtrise » (carte du 2026-11-30, validée le 2026-11-30)
+Carte d'example mapping du 2026-11-30 (bdd-analyst), revue par l'acroyoga-expert et l'ux-expert (UX-72 à UX-85), **validée le 2026-11-30** par le porteur du produit : quatre décisions propres (ci-dessous), toutes les autres recommandations retenues (Q334 à Q353, UX-72 à UX-85, exclusions de l'acroyoga-expert). Les numéros 13 (photos dans le flow et l'application) et 14 (photos des transitions) étant réservés, la story prend le numéro 15. Scénarios (tous `@wip`) : `specs/features/repertoire/declarer-ce-que-je-maitrise.feature` (M1 à M11, M15, M16), `specs/features/repertoire/consulter-mon-repertoire.feature` (M12 à M14), et une règle ajoutée à `specs/features/informations-legales/mentions-legales-et-confidentialite.feature` (Q348). Contexte **Répertoire**, cibles @api et @web.
+
+**Décisions du porteur du produit (2026-11-30)**
+1. **« Je sais faire » à l'écran**, au lieu de « Je maîtrise » : légende « Je sais faire », cases « en base » / « en flyer » ; noms accessibles « Je sais faire Bird en base », « Je sais faire la transition de Throne vers Bird en flyer », « Je sais faire la transition Ninja Star en base » ; repère du catalogue « Tu sais la faire en base » / « … en flyer » / « … en base et en flyer » ; aide « Enregistré dès que tu coches. » (raccourcie par la décision C ci-dessous) ; messages d'échec reformulés (M11, M16). Le terme métier reste **maîtrise** (`Mastery`, `DeclareMastery`) dans le glossaire, les scénarios et le code ; « valider » reste interdit.
+2. **Aucune définition** affichée près des cases (la définition « sans spotter, avec un partenaire de niveau comparable » proposée par l'acroyoga-expert n'est pas retenue).
+3. **Cocher une transition suggère ses poses** (M15) : une phrase propose de cocher aussi la pose de départ et la pose d'arrivée dans le même rôle, quand elles ne le sont pas, sans les cocher à la place de la personne. Aucune implication côté API : M5 inchangée.
+4. **Visiteur** (remplace la recommandation Q339) : une seule invitation par page de pose, « Connecte-toi pour noter les poses et les transitions que tu sais faire. » avec « Se connecter », retour à la même page après la connexion (M10).
+
+**Décisions du porteur du produit après la revue de la story (2026-11-30)** (revues UX, architecture et visuelle de l'implémentation)
+- **A. Session expirée en cochant** : le bandeau habituel dit ce qui n'a pas été enregistré, « Ta session a expiré : ton choix pour Bird en base n'a pas été enregistré. Se connecter » (« ton choix pour … » évite l'accord avec l'élément : « … pour la transition de Throne vers Bird en flyer n'a pas été enregistré » ; plusieurs : « tes choix pour Throne en base et Bird en base n'ont pas été enregistrés ») ; le focus va sur le lien du bandeau ; plus d'alerte masquée en double (remplace l'annonce `assertive` d'UX-80 ; scénario M11 réécrit).
+- **B. Chargement** : pendant le chargement de ce que la personne sait faire, la place du cadre de la pose est réservée par une silhouette inerte (`aria-hidden`, aucune case) ; la règle « pas d'espace réservé » des éléments qui dépendent de la session est levée ici (question 1 de `docs/design/ecrans/15-je-sais-faire.md`).
+- **C. Aide** : seulement « Enregistré dès que tu coches. » ; on ne dit plus que la personne seule voit ce qu'elle sait faire, car ses contacts ou amis pourront peut-être le voir plus tard (piste ajoutée aux suites). Le répertoire reste privé pour l'instant (M13, Q337) ; la politique de confidentialité est inchangée sur ce point.
+- **D. Libellés des échecs** : élément plus publié, « Impossible d'enregistrer que tu sais faire Bird en base : cette pose n'est plus dans le catalogue. Recharge la page pour le voir à jour. » (« cette transition » pour une transition) ; site périmé, « … : le site a été mis à jour. Recharge la page, puis réessaie. » ; espace fine insécable (U+202F, comme les guillemets des libellés des photos) avant « : » et « ? » dans les libellés de la story.
+
+**Demande du porteur du produit** : « j'aimerais qu'on ajoute la possibilité pour un utilisateur de cocher les figures et transitions qu'il maîtrise ». « Figure » est un terme écarté (« Vocabulaire écarté ») : on dit **pose**, ou **élément** pour « pose ou transition ».
+
+**Story** : en tant qu'utilisateur connecté, je déclare maîtriser, en base, en flyer ou les deux, les poses et les transitions publiées du catalogue, et je retire une maîtrise au besoin ; je retrouve mes maîtrises sur la page de chaque pose et sur les cartes du catalogue, et personne d'autre ne les voit, afin de garder trace de ce que je sais faire et, plus tard, de générer des flows à ma mesure (décisions 18 et 19 de la découverte).
+
+**Existant vérifié le 2026-11-30**
+- **Découverte** (décisions 18 et 19, 2026-11-02) : cocher ce qu'on maîtrise est déjà prévu ; la maîtrise est **déclarative** ; l'ensemble forme le **répertoire** ; un flow **pour un duo** se restreindra aux éléments maîtrisés.
+- **Carte des contextes** : le contexte **Répertoire** (supporting) est prévu, mais n'existe pas dans le code (seul un test d'architecture le nomme). Relations prévues : Catalogue → Répertoire (identifiants d'éléments, port `IPublishedCatalogItems` pour vérifier qu'un élément est publié ; événements de retrait ou de fusion, qui n'existent pas encore), Identité → Répertoire (`PractitionerId`), Répertoire → Génération de flow (`IMasteredItemsSource`). Il a été choisi plutôt qu'Identité ou que le Catalogue : donnée personnelle, privée, à son propre cycle de vie (« Pourquoi un contexte Répertoire »).
+- **Glossaire** : Pratiquant, Répertoire, Maîtrise (« par rôle : non tranché »), Déclarer maîtriser / retirer une maîtrise (`DeclareMastery` / `WithdrawMastery`, « cocher » réservé à l'interface), Duo, Flow pour un duo.
+- **Questions ouvertes** (« Répertoire et duo ») : maîtrise par rôle **[bloquant]** ; règle du duo ; composition du duo ; élément modifié, fusionné ou retiré ; visibilité ; implication transition → poses ; flow pour un seul pratiquant.
+- **Génération de flow** (story 9) : anonyme et sans état ; flow pour un duo et répertoire hors périmètre (Q202) ; « pratiquant » réservé à l'utilisateur qui tient un répertoire (Q210).
+- **Site** : catalogue en cartes (`/`) ; page d'une pose (`/poses/:id`) avec ses sections « Transitions depuis » et « Transitions vers » ; **aucune page propre à une transition** ; aucune page « Mon compte » à l'écran. **Application** : générateur de flow seulement, sans compte ni catalogue (story 9b).
+- **Données personnelles** : la politique de confidentialité liste les données et leur durée ; la suppression d'un compte se fait à la main (Q274, `docs/deploiement.md`).
+- **Aucun retrait ni aucune fusion** d'élément publié n'existe ; une pose se modifie (story 6, renommage compris) ; une transition ne se modifie pas encore.
+
+**Règles et exemples** (Alice et Chloé utilisatrices, Bruno validateur, Paul administrateur ; poses Throne, Bird, Star ; transitions Throne → Bird sans nom et Ninja Star de Star vers Star)
+- **M1. Un pratiquant déclare maîtriser une pose publiée en base, en flyer, ou les deux** (Q335, Q336).
+  - Alice déclare Bird en base : son répertoire contient Bird, en base oui, en flyer non. En flyer : l'inverse.
+  - Alice, qui maîtrise Bird en base, la déclare en flyer : oui / oui.
+- **M2. Un pratiquant déclare maîtriser une transition publiée en base, en flyer, ou les deux.**
+  - Throne → Bird en flyer ; Ninja Star (washing machine) en base, comme toute transition.
+  - Transition où les rôles s'échangent (rare en L-basing, plus courant en standing) : « en base » et « en flyer » désignent le rôle tenu **au départ** (acroyoga-expert). Le catalogue devra le dire quand il décrira de telles transitions ; sans scénario ici.
+- **M3. Un pratiquant retire une maîtrise pour un rôle, sans toucher à l'autre.**
+  - Bird en base et en flyer, retrait en flyer : reste en base. Retrait des deux : Bird quitte le répertoire ; répertoire vide.
+- **M4. Déclarer une maîtrise déjà déclarée, ou retirer une maîtrise absente, est sans effet** (Q343).
+  - Bird en base déclarée deux fois : une seule maîtrise. Retirer Bird en flyer jamais déclarée : rien ne change, aucune erreur.
+- **M5. Maîtriser une transition n'implique pas de maîtriser ses poses, ni l'inverse** (Q342).
+  - Alice déclare Throne → Bird en base : son répertoire ne contient ni Throne ni Bird.
+  - Sur le site, une suggestion propose de cocher les poses (M15) ; la règle du domaine ne change pas.
+- **M6. Seule une personne connectée déclare ou retire une maîtrise** (Q338).
+  - Bruno (validateur) et Paul (administrateur) tiennent aussi un répertoire.
+  - Un visiteur : il faut être connecté. Un compte supprimé depuis la connexion : se reconnecter.
+- **M7. Seuls une pose ou une transition publiées se déclarent** (Q340).
+  - « High Bird », proposée par Chloé et en attente : pose introuvable. Bird → Star, proposée et en attente : transition introuvable.
+- **M8. Une modification de la pose ne change pas sa maîtrise** (Q341).
+  - Alice maîtrise Bird en flyer ; une modification passe sa difficulté flyer à « intermédiaire » : Alice la maîtrise toujours en flyer.
+- **M9. Sur le site, une personne connectée déclare et retire ses maîtrises depuis la page d'une pose** (Q344, Q350, Q351, UX-72 à UX-77, UX-81, UX-84, UX-85, décisions 1 et 2).
+  - Un bloc « Je sais faire » (`fieldset`, légende visible) avec deux cases en pastilles « en base » et « en flyer » : celui de la pose en haut du corps de la page (sous le ciel, avant la photo principale) ; celui de chaque transition des deux sections juste après ses difficultés. Aucune définition près des cases.
+  - Enregistrées dès qu'on coche, sans bouton ni annonce de succès ; une seule aide, sous la légende du bloc de la pose : « Enregistré dès que tu coches. » (décision C).
+  - Alice coche Bird en base : à la visite suivante, Bird est cochée en base, pas en flyer.
+  - Alice coche Throne → Bird en flyer depuis la page de Throne : la page de Bird la présente cochée en flyer dans « Transitions vers Bird ».
+  - Alice décoche Bird en base : plus rien n'est coché.
+  - Sur la page de Star, Alice coche Ninja Star en base dans « Transitions depuis Star » : elle est aussi cochée en base dans « Transitions vers Star » (UX-81).
+- **M10. Sur le site, un visiteur est invité une seule fois, sur la page d'une pose, à se connecter pour noter ce qu'il sait faire** (décision 4, remplace la recommandation Q339).
+  - « Connecte-toi pour noter les poses et les transitions que tu sais faire. » et « Se connecter », à l'emplacement du bloc de la pose ; aucune case, aucune invitation par transition.
+  - Après la connexion, retour sur la même page, avec les cases.
+- **M11. Sur le site, une maîtrise qui n'a pas pu être enregistrée n'est pas présentée comme déclarée** (Q351, UX-78, UX-80).
+  - AcroFunJam injoignable en cochant : la case revient décochée ; sous le bloc : « Impossible d'enregistrer que tu sais faire Bird en base : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie. » (transition : « … que tu sais faire la transition de Throne vers Bird en flyer… »).
+  - En décochant : la case revient cochée ; « Impossible de retirer Bird en base de ce que tu sais faire : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie. ».
+  - Session expirée ou compte supprimé : comportement habituel du site (bandeau « session expirée », en-tête en mode visiteur, focus sur le lien du bandeau) ; le bandeau dit « Ta session a expiré : ton choix pour Bird en base n'a pas été enregistré. » ; aucune autre annonce ; les cases disparaissent (décision A, scénario réécrit).
+  - Pose ou transition plus publiée, site périmé : libellés de la décision D.
+- **M15. Sur le site, cocher une transition suggère de cocher aussi ses poses, sans les cocher à sa place** (décision 3).
+  - Alice coche Throne → Bird en base depuis la page de Throne : sous le bloc de la transition, « Et ses poses, tu sais les faire en base ? » avec le bouton « Cocher aussi Throne et Bird en base » ; Throne n'est pas cochée pour autant.
+  - Throne déjà cochée en base : « Cocher aussi Bird en base ». Les deux déjà cochées dans ce rôle : aucune suggestion. Ninja Star en base : « Cocher aussi Star en base ».
+  - Le bouton coche les poses dans ce rôle (la case de Throne en haut de la page aussi) ; la suggestion disparaît alors, ou quand Alice décoche la transition, ou en quittant la page. Jamais présentée au chargement de la page.
+- **M16. Sur le site, une case n'est présentée que si le répertoire est connu** (UX-79).
+  - Les cases n'apparaissent qu'une fois la session et le répertoire chargés (une case vide affichée trop tôt serait fausse) ; en attendant, une silhouette inerte, sans case, réserve la place du cadre de la pose (décision B).
+  - Répertoire impossible à charger : aucune case dans la page ; à la place du bloc de la pose, « Impossible de charger ce que tu sais faire. Vérifie ta connexion Internet, puis réessaie. » et « Réessayer » ; le reste de la page s'affiche normalement.
+- **M12. Le pratiquant consulte son répertoire : chaque élément maîtrisé, sous son nom actuel, avec les rôles où il le maîtrise** (API ; la page « Mon répertoire » est la story 15b).
+  - Ordre : les poses dans l'ordre du catalogue, puis les transitions dans l'ordre du catalogue sur la pose de départ, puis sur la pose d'arrivée, puis sur le nom, sans nom en premier (recommandation, alignée sur la page d'une pose).
+  - Répertoire vide. « Foldd Leaf » renommée « Folded Leaf » : présentée « Folded Leaf ». Un visiteur : il faut être connecté.
+- **M13. Le répertoire est privé : chacun ne voit que ses propres maîtrises** (Q337).
+  - Alice maîtrise Bird en base ; Chloé consulte son répertoire : vide ; sur la page de Bird, rien n'est coché pour Chloé.
+- **M14. Sur le site, la carte d'une pose du catalogue indique si on la maîtrise, et dans quel rôle** (Q344).
+  - Repère en lecture seule, une ligne de texte (icône coche décorative) après les difficultés et les étiquettes : « Tu sais la faire en base », « Tu sais la faire en flyer », « Tu sais la faire en base et en flyer » (UX-82) ; aucun repère pour une pose non maîtrisée, ni pour un visiteur.
+  - Répertoire impossible à charger sur le catalogue : aucun repère et aucune erreur (enrichissement).
+- **Politique de confidentialité** (Q348) : le répertoire (« les poses et les transitions qu'on déclare savoir faire ») n'est présenté qu'à son titulaire ; conservé jusqu'à ce qu'on décoche chaque élément ou à la suppression du compte.
+
+**Décisions du 2026-11-30** (le porteur du produit retient toutes les recommandations, sauf Q339 et le libellé de Q350, remplacés par ses décisions 1 et 4)
+- **Q334** Contexte **Répertoire** (déjà prévu), dossier `specs/features/repertoire/` ; ni Identité, ni nouveau contexte « Progression ».
+- **Q335** Maîtrise **binaire**, sans niveaux ; une liste « je travaille » (terme de la communauté : **travailler** un élément) pourra venir à part.
+- **Q336** Maîtrise **par rôle de pratique**, en base et en flyer, indépendamment (confirmée par l'acroyoga-expert).
+- **Q337** Répertoire **privé** : ni les autres utilisateurs, ni les validateurs, ni les administrateurs ; le partage viendra avec le duo (15e), avec accord.
+- **Q338** **Toute personne connectée** tient un répertoire, vide au départ ; capacité dédiée ou simple authentification : au domain-expert.
+- **Q339** Remplacée par la décision 4 : une invitation unique par page de pose pour le visiteur (M10).
+- **Q340** **Publié seulement** : une pose ou une transition en attente, ou inconnue, est introuvable.
+- **Q341** Élément **modifié** : la maîtrise reste, nom actuel ; **retiré ou fusionné** (n'existe pas encore) : maîtrise retirée avec l'élément, reportée sur l'élément gardé en cas de fusion, à la story qui l'introduira.
+- **Q342** **Aucune implication** transition → poses côté domaine ; sur le site, une suggestion (décision 3, M15) ; l'exigence des poses dans un flow « dans mon répertoire » se tranchera en 15d (l'acroyoga-expert recommande de les exiger).
+- **Q343** Déclaration répétée ou retrait d'une maîtrise absente : **sans effet**.
+- **Q344** Cases sur la **page d'une pose** (la pose et chaque transition des deux sections) ; **repère** en lecture seule sur la carte du catalogue ; cocher depuis le catalogue : 15b.
+- **Q345** Filtre du catalogue : **story 15c**.
+- **Q346** Génération : **15d** « Générer un flow dans mon répertoire » (seul, en choisissant son rôle), **15e** « Générer un flow pour un duo » ; garder le rappel du spotter dans ces flows (acroyoga-expert : un répertoire déclaratif ne remplace pas un spotter).
+- **Q347** **Site et API** seulement ; le répertoire sur mobile viendra avec la connexion dans l'application.
+- **Q348** **Politique de confidentialité** mise à jour avec la story ; la procédure de suppression du compte (`docs/deploiement.md`) supprime aussi le répertoire.
+- **Q349** **Date de déclaration enregistrée** (`MasteryDeclared` / `MasteryWithdrawn`), **jamais présentée** ; pas d'historique. Un rappel « toujours d'actualité ? » (une maîtrise se perd : blessure, pause) est noté pour plus tard.
+- **Q350** Libellés : **« Je sais faire »** (décision 1), cases « en base » / « en flyer », repère « Tu sais la faire… » ; jamais « Je maîtrise » à l'écran ni « valider ».
+- **Q351** Enregistrement **dès qu'on coche**, sans bouton ; en cas d'échec, la case revient à son état enregistré et le site le signale (M11).
+- **Q352** Découpage : **15** (page d'une pose, API du répertoire, repère, politique de confidentialité) ; **15b** page « Mon répertoire » (liste, cocher en série : le moyen rapide de remplir son répertoire) ; **15c** filtre ; **15d** flow dans mon répertoire ; **15e** flow pour un duo ; plus tard, l'application.
+- **Q353** **Aucune limite** au nombre de maîtrises.
+
+**Décisions UX (revue de l'ux-expert, toutes retenues)**
+- **UX-72** Bloc de la pose en haut du corps de la page, sous le ciel, avant la photo principale (pas dans le ciel : contrastes non vérifiés).
+- **UX-73** Bloc de chaque transition juste après ses lignes de difficulté, avant étiquettes, description et vidéos ; distinct du pied de gestion des validateurs.
+- **UX-74** Un `fieldset` de légende visible « Je sais faire », deux vraies cases en pastilles (`groupe-cases-pastilles.md`), 44 px de haut ; à 320 px, légende au-dessus, pastilles sur une ligne, à la ligne au zoom ; couleur de rôle pour l'état coché à étudier par le ui-designer.
+- **UX-75** Noms accessibles par un préfixe masqué dans le `label` (jamais `aria-label`) : « Je sais faire Bird en base », « Je sais faire la transition de Throne vers Bird en flyer », « Je sais faire la transition Ninja Star en base ».
+- **UX-76** Case mise à jour tout de suite, jamais désactivée pendant l'envoi ; clics rapides : seul le dernier état voulu est envoyé ; requête jamais annulée en quittant la page ; répertoire rechargé après un succès.
+- **UX-77** Succès silencieux (pas de toast ni d'annonce) ; une seule aide sous la légende de la pose, reliée par `aria-describedby`.
+- **UX-78** Injoignable : case revenue à son état, message d'erreur (`role="alert"`) sous le bloc, nommant l'élément et le rôle, focus gardé, message effacé au prochain succès du bloc.
+- **UX-79** Cases présentées seulement une fois la session et le répertoire connus ; répertoire impossible à charger : un message et « Réessayer » à la place du bloc de la pose, aucune case (M16).
+- **UX-80** Session expirée ou compte supprimé : bandeau habituel, en-tête en mode visiteur, cases disparues, focus sur le bandeau, annonce `assertive` de ce qui n'a pas été enregistré, retour sur la même page après la reconnexion (scénario M11 réécrit). **Remplacé en partie par la décision A** : c'est le bandeau qui dit ce qui n'a pas été enregistré, sans annonce `assertive`.
+- **UX-81** Washing machine présente dans les deux sections : ses deux blocs partagent le même état (scénario ajouté).
+- **UX-82** Repère du catalogue : ligne de texte avec icône coche décorative, après difficultés et étiquettes, ni pastille ni case ni arrêt de tabulation ; répertoire non chargé sur le catalogue : aucun repère, aucune erreur.
+- **UX-83** Visiteur : au plus une phrase par page, à l'emplacement du bloc de la pose (retenue, décision 4).
+- **UX-84** Ordre de tabulation : dans une transition, lien de l'autre pose, « en base », « en flyer », puis vidéos et gestion ; le bloc de la pose est le premier contrôle après le lien « Catalogue » ; focus visible autour de toute la pastille.
+- **UX-85** Rien par la seule couleur : coche, bordure de 2 px, semi-gras ; repère en texte ; couleurs forcées `Highlight` et `CanvasText`.
+
+**Suggestion des poses (décision 3) : forme recommandée** (à confirmer par l'ux-expert et le ui-designer lors de la maquette)
+- Juste sous le bloc de la transition qu'on vient de cocher, une phrase et **un seul bouton** (pas un lien : il agit sur la page) : « Et ses poses, tu sais les faire en base ? » + « Cocher aussi Throne et Bird en base ». Le bouton ne nomme que les poses pas encore cochées dans ce rôle (« Cocher aussi Bird en base » ; washing machine : « Cocher aussi Star en base ») ; aucune suggestion si elles le sont déjà.
+- Pas de bouton « Non merci » : ignorer la suggestion suffit ; elle disparaît quand on l'utilise, quand on décoche la transition ou en quittant la page, et n'est jamais présentée au chargement.
+- Annoncée une fois en `polite` (le texte du bouton suffit) ; placée juste après les cases dans l'ordre de tabulation ; le bouton déclare chaque pose comme une case (mêmes messages d'échec), et la case de la pose de la page se coche aussi.
+- Une seule suggestion par transition, pour le dernier rôle coché.
+
+**Exclusions assumées (acroyoga-expert)** : côté gauche ou droit (une variante du catalogue, jamais une case de plus) ; **spotter** non couvert comme rôle de pratique ; **partenaire** non modélisé (on sait faire un élément avec un partenaire donné, pas dans l'absolu : à garder en tête pour 15e) ; transitions où les rôles s'échangent : le rôle de pratique désigne celui tenu **au départ**.
+
+**Glossaire** : termes validés le 2026-11-30, section « Répertoire du pratiquant » : Pratiquant, Répertoire, Maîtrise, Rôle de pratique, Déclarer maîtriser / retirer une maîtrise, Consulter son répertoire, Repère de maîtrise ; ajouts : « Je sais faire » (libellé d'interface de la maîtrise), Suggestion des poses (d'une transition) ; Spotter précisé (pas un rôle de pratique). Noms de code (`PracticeRole`, `GetMyRepertoire`) : au domain-expert.
+
+**Hors périmètre** : page « Mon répertoire » (15b) ; filtre du catalogue (15c) ; génération de flow dans son répertoire (15d) ou pour un duo (15e) ; niveaux de maîtrise ; liste « je travaille » ; partage du répertoire (piste notée par la décision C : plus tard, ses contacts ou amis pourront peut-être voir ce qu'une personne sait faire ; à cadrer avec 15e et la politique de confidentialité) ; application mobile ; retrait ou fusion d'un élément du catalogue ; définition affichée de la maîtrise (décision 2) ; côté gauche ou droit ; spotter ; partenaire ; rappel « toujours d'actualité ? ».
+
+**Ordre d'implémentation conseillé** (après le modèle du domain-expert : agrégat `Repertoire`, `PractitionerId`, port `IPublishedCatalogItems`, et la création du contexte avec `/new-bounded-context`)
+1. API : M1 (pose en base) avec M12 (consulter son répertoire, qui sert d'assertion), puis M3 (retrait) et M4 (sans effet).
+2. API : M2 (transitions), M7 (publié seulement), M6 (personne connectée, compte supprimé).
+3. API : M5 (indépendance), M13 (privé), M8 et le renommage de M12 (nom actuel), ordre de M12.
+4. Site : M9 (bloc de la pose, aide, puis transitions, washing machine), M16 (répertoire non chargé), M11 (injoignable, session expirée).
+5. Site : M10 (invitation du visiteur et retour après connexion), M15 (suggestion des poses).
+6. Site : M14 (repère du catalogue, répertoire non chargé), M13 côté site.
+7. Politique de confidentialité (Q348) **avant la mise en production**.
+
 ### Découpage des stories suivantes (décidé le 2026-11-02)
 1. **Comptes et rôles** (Identité) : s’inscrire, se connecter, un administrateur attribue ou retire un rôle.
 2. **Proposer une pose** (Contribution) : reprend les règles de contenu de `specs/features/catalogue/publier-une-pose.feature` (brouillon) ; publication directe pour un validateur ou un administrateur.
@@ -1447,13 +1588,14 @@ Tranché par la story 9 (2026-11-19), voir « Story 9 Générer un flow » ci-de
 - ~~Un flow de longueur zéro est-il possible ?~~ Tranché (Q184) : non.
 
 ### Répertoire et duo
-- **[bloquant : maîtrise]** La maîtrise se déclare-t-elle par rôle (« je maîtrise Bird en base mais pas en flyer ») ?
+Story 15 « Déclarer ce que je maîtrise » validée le 2026-11-30 (Q334 à Q353).
+- ~~La maîtrise se déclare-t-elle par rôle ?~~ Tranché (Q336) : oui, en base et en flyer, indépendamment.
 - **[bloquant : flow pour un duo]** La restriction porte-t-elle sur les éléments maîtrisés par les **deux** pratiquants, ou par chacun **dans son rôle** (la base maîtrise l'élément en base, le flyer en flyer) ?
 - **[bloquant : flow pour un duo]** Le duo est-il composé de deux comptes de l'application, ce qui exigerait un accord ou une relation entre eux, ou d'un compte et d'un profil saisi localement ?
-- Que devient une maîtrise si la pose ou la transition est modifiée, fusionnée ou retirée ?
-- La maîtrise est-elle privée ou visible par d'autres (partenaires, public) ?
-- Maîtriser une transition implique-t-il de maîtriser ses poses de départ et d'arrivée ? Un flow pour un duo exige-t-il que les poses aussi soient maîtrisées, ou seulement les transitions ?
-- Peut-on générer un flow pour **un seul** pratiquant restreint à son répertoire, sans partenaire désigné ?
+- ~~Que devient une maîtrise si la pose ou la transition est modifiée, fusionnée ou retirée ?~~ Tranché (Q341) : modifiée, elle reste ; retirée ou fusionnée, règle proposée pour la story qui l'introduira.
+- ~~La maîtrise est-elle privée ou visible par d'autres ?~~ Tranché (Q337) : privée ; partage avec accord, avec le duo (15e).
+- ~~Maîtriser une transition implique-t-il de maîtriser ses poses ?~~ Tranché (Q342, décision 3) : non, mais le site suggère de cocher les poses. **Reste ouvert (15d, 15e)** : un flow dans son répertoire ou pour un duo exige-t-il aussi les poses ? (L'acroyoga-expert recommande oui.)
+- ~~Peut-on générer un flow pour un seul pratiquant ?~~ Prévu (Q346) : story 15d, en choisissant son rôle.
 
 ### Contribution et validation
 - ~~Une modification est-elle visible (par son auteur, par tous) avant validation ?~~ Tranché (story 6, 2026-11-12) : non, la pose publiée reste inchangée jusqu'à l'acceptation, même pour son contributeur.

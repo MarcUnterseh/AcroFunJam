@@ -27,3 +27,5 @@ Disposition : icône, texte et lien en flux (le lien suit la phrase et passe à 
 - Ne repose pas sur la couleur : icône « i » + texte explicite.
 
 L'annonce aux lecteurs d'écran passe par l'annonce de statut (`annonce-statut.md`), pas par un déplacement du focus.
+
+**Ce qui n'a pas été enregistré** (story 15, décision A du 2026-11-30) : quand une requête refusée faute de session n'a pas enregistré un choix fait d'un clic (une case « Je sais faire »), le bandeau le dit après « Ta session a expiré » : « Ta session a expiré : ton choix pour Bird en base n'a pas été enregistré. Se connecter » (espace fine insécable avant « : »), et l'annonce de statut reprend cette phrase. Le contrôle utilisé disparaissant avec la session, le focus va alors sur le lien « Se connecter », avec l'anneau `focus` même mis par le code (`.info-banner a:focus`).

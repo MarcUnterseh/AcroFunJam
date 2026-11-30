@@ -156,6 +156,28 @@ Remplace l'ancien « emplacement futur » (pleine largeur 4:3), écarté par la 
 - Glyphes (plus tard) : une pose avec photo montre sa vignette ; sans photo, son glyphe (à confirmer quand les glyphes seront dessinés).
 - `forced-colors: active` : aucun contour ajouté (image décorative) ; le passe-partout disparaît, la photo reste.
 
+## Repère « Tu sais la faire » (story 15)
+
+Écran : `../ecrans/15-je-sais-faire.md`, § 6 (M14, UX-82). Une **phrase en lecture seule**, dans le catalogue uniquement, pour une personne connectée qui a déclaré savoir faire la pose : « Tu sais la faire en base », « Tu sais la faire en flyer », « Tu sais la faire en base et en flyer ». Rien sinon (visiteur, pose non maîtrisée, répertoire non chargé), sans place réservée.
+
+```
+│ ↓ Peut terminer un flow   Oui    │
+│                                  │   écart md
+│ ✓ Tu sais la faire en base et en flyer   p : sm, semibold, text ; coche selected
+│ ──────────────────────────────── │
+│ Proposer une modification        │
+```
+
+| Élément | Tokens |
+|---|---|
+| Phrase (`p.pose-card__mastery`) | **après** la `dl` (difficultés, bornes de flow, étiquettes), avant la zone du lien « Proposer une modification » ; marge haute `spacing.md` (l'écart entre les groupes de la `dl`) ; `display: flex`, `align-items: flex-start`, écart `spacing.xs` ; `size.sm`, `weight.semibold`, `text`, interligne `tight` ; quand le lien suit, c'est la phrase qui porte la marge basse `spacing.sm` (au lieu de la `dl`) |
+| Icône | **coche**, `sizes.icon`, couleur **`selected`** (9,6:1 / 10,5:1 sur `surface`, 8,0:1 / 9,2:1 sur `surfaceHover` au survol), `aria-hidden` |
+
+- **Ni pastille ni case** : ni la couleur d'un rôle (elle se confondrait avec les pastilles de difficulté), ni un fond, ni un contour. La phrase dit les rôles en toutes lettres. La coche `selected` rappelle « ce que tu as coché » et aide à repérer les cartes dans la grille.
+- Dans la zone étendue du lien du nom : un clic ouvre la page de la pose ; ce n'est pas un arrêt de tabulation, et le nom du lien reste celui de la pose.
+- À 320 px, même la phrase la plus longue tient sur une ligne ; avec un texte agrandi, elle passe à la ligne sous l'icône alignée en haut.
+- `forced-colors: active` : icône et texte en `CanvasText`, sans contour ajouté.
+
 ## Mobile (React Native)
 
 `View` avec les mêmes tokens ; liste en `FlatList` à une colonne (deux colonnes sur tablette à partir de `breakpoints.md`). `accessibilityRole="header"` sur le nom.

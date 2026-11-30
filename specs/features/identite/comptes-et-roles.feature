@@ -92,6 +92,9 @@ Fonctionnalité: Comptes et rôles
   # story 8 : retirer le tag dès que la capacité existe.
   # Q230 : « gérer les vidéos » (code manage-videos) est ajoutée par la story 12 « Vidéos des transitions » (validée le
   # 2026-11-26), entre « gérer les photos » et « gérer les rôles ».
+  # Q338 : « tenir un répertoire » (code keep-repertoire) est ajoutée par la story 15 « Déclarer ce que je maîtrise »
+  # (validée le 2026-11-30, ADR 0043), accordée dès le rôle utilisateur, entre « proposer » et « accepter ou refuser
+  # une proposition ».
   Règle: Les capacités d'un rôle s'ajoutent à celles du rôle précédent
 
     @api
@@ -101,10 +104,10 @@ Fonctionnalité: Comptes et rôles
       Alors les capacités d'Alice sont exactement : <capacités>
 
       Exemples:
-        | rôle           | capacités                                                                                                                |
-        | utilisateur    | proposer                                                                                                                 |
-        | validateur     | proposer, accepter ou refuser une proposition, gérer les étiquettes, gérer les photos, gérer les vidéos                  |
-        | administrateur | proposer, accepter ou refuser une proposition, gérer les étiquettes, gérer les photos, gérer les vidéos, gérer les rôles |
+        | rôle           | capacités                                                                                                                                     |
+        | utilisateur    | proposer, tenir un répertoire                                                                                                                 |
+        | validateur     | proposer, tenir un répertoire, accepter ou refuser une proposition, gérer les étiquettes, gérer les photos, gérer les vidéos                  |
+        | administrateur | proposer, tenir un répertoire, accepter ou refuser une proposition, gérer les étiquettes, gérer les photos, gérer les vidéos, gérer les rôles |
 
   # Q8 : l'administrateur désigne l'utilisateur par son adresse e-mail.
   Règle: Un administrateur attribue le rôle validateur ou administrateur à un autre utilisateur
@@ -195,7 +198,7 @@ Fonctionnalité: Comptes et rôles
       Et Bruno est connecté
       Et Paul a retiré le rôle validateur à "bruno@example.org"
       Quand Bruno consulte ses capacités
-      Alors les capacités de Bruno sont exactement : proposer
+      Alors les capacités de Bruno sont exactement : proposer, tenir un répertoire
 
   # Q5 : le rôle utilisateur est celui de tout compte ; la suspension d'un compte est hors périmètre.
   Règle: Le rôle utilisateur ne s'attribue ni ne se retire

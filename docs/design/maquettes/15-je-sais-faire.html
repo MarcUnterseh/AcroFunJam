@@ -1,0 +1,1688 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : Je sais faire (story 15)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<style>
+/* Maquette statique de la story 15 « Déclarer ce que je maîtrise » (docs/design/ecrans/15-je-sais-faire.md).
+   Valeurs : @acrofunjam/ui-tokens (front/packages/ui-tokens/src/index.ts), mêmes noms de variables que le site
+   (--afj-*). Aucun token nouveau. Les classes existantes reprennent celles du site ; les nouvelles (mastery*,
+   pose-card__mastery) sont proposées dans composants/bloc-je-sais-faire.md et composants/carte-pose.md.
+   Les cases sont de vraies cases : on peut les cocher pour voir les états (sans enregistrement, évidemment).
+   Les cadres réagissent à leur propre largeur (requêtes de conteneur) : 40em = breakpoints.md, 64em = breakpoints.lg. */
+
+:root {
+  color-scheme: light;
+  --afj-color-primary: #5B3FC4;
+  --afj-color-primary-hover: #47309F;
+  --afj-color-primary-active: #38267E;
+  --afj-color-primary-contrast: #FFFFFF;
+  --afj-color-background: #F5F2FA;
+  --afj-color-surface: #FFFFFF;
+  --afj-color-surface-hover: #EDE8F7;
+  --afj-color-text: #211C3B;
+  --afj-color-text-muted: #5B5577;
+  --afj-color-border: #8F87A8;
+  --afj-color-divider: #DCD5EA;
+  --afj-color-focus: #1D69AE;
+  --afj-color-danger: #B42318;
+  --afj-color-danger-surface: #FDECEA;
+  --afj-color-info: #1D69AE;
+  --afj-color-info-surface: #DFEAFA;
+  --afj-color-selected: #47309F;
+  --afj-color-selected-surface: #EBE5FB;
+  --afj-color-base: #2C6A4C;
+  --afj-color-base-surface: #DCEFE3;
+  --afj-color-flyer: #1D69AE;
+  --afj-color-flyer-surface: #DFEAFA;
+  --afj-color-sun: #E8961E;
+  --afj-color-sun-strong: #A15C00;
+  --afj-color-sun-surface: #FFEBC4;
+  --afj-color-sky-text: #211C3B;
+  --afj-color-tag-surface: #F2EFEA;
+  --afj-color-tag-border: #CFC8BD;
+  --afj-color-photo-mat: #E9E6EF;
+
+  --afj-sky-gradient: linear-gradient(172deg, #FFE1A0 0%, #FBC0A4 36%, #D3C1F1 72%, #A797E6 100%);
+  --afj-sky-orb: radial-gradient(circle at 50% 50%, #FFF6D8 0%, #FFD36B 38%, #F6A43A 70%, rgba(246, 164, 58, 0) 71%);
+  --afj-sky-orb-glow: rgba(255, 196, 92, 0.55);
+  --afj-sky-grain-opacity: 0.18;
+
+  --afj-spacing-xs: 4px;
+  --afj-spacing-sm: 8px;
+  --afj-spacing-md: 16px;
+  --afj-spacing-lg: 24px;
+  --afj-spacing-xl: 32px;
+  --afj-spacing-xxl: 48px;
+
+  --afj-radius-sm: 10px;
+  --afj-radius-md: 16px;
+  --afj-radius-lg: 26px;
+  --afj-radius-pill: 9999px;
+
+  --afj-font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --afj-font-family-display: "Unbounded", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --afj-font-size-xs: 0.75rem;
+  --afj-font-size-sm: 0.875rem;
+  --afj-font-size-md: 1rem;
+  --afj-font-size-lg: 1.25rem;
+  --afj-font-size-xl: 1.75rem;
+  --afj-font-size-xxl: 2.5rem;
+  --afj-font-size-display: 4rem;
+  --afj-font-size-display-large: 6rem;
+  --afj-font-weight-regular: 400;
+  --afj-font-weight-medium: 500;
+  --afj-font-weight-semibold: 600;
+  --afj-font-weight-bold: 700;
+  --afj-line-height-tight: 1.25;
+  --afj-line-height-normal: 1.5;
+
+  --afj-size-touch-target: 44px;
+  --afj-size-control: 48px;
+  --afj-size-border-width: 1px;
+  --afj-size-border-width-strong: 2px;
+  --afj-size-accent-bar: 4px;
+  --afj-size-focus-ring-width: 3px;
+  --afj-size-focus-ring-offset: 2px;
+  --afj-size-form-wide-max-width: 640px;
+  --afj-size-content-max-width: 1040px;
+  --afj-size-icon: 20px;
+  --afj-size-moon: 18px;
+  --afj-size-avatar: 36px;
+  --afj-size-logo: 30px;
+  --afj-size-trajectory-width: 46px;
+  --afj-size-trajectory-height: 20px;
+  --afj-size-orb: 180px;
+  --afj-size-orb-large: 300px;
+  --afj-size-horizon: 26px;
+  --afj-size-thumbnail: 80px;
+  --afj-size-photo-max-height: 560px;
+}
+
+/* La nuit (colorsDark, skyDark) : suit le système, sauf choix explicite dans la barre ; .mq-dark force un cadre. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --afj-color-primary: #B6A6FF;
+    --afj-color-primary-hover: #CDC2FF;
+    --afj-color-primary-active: #E0D9FF;
+    --afj-color-primary-contrast: #15122B;
+    --afj-color-background: #110F24;
+    --afj-color-surface: #1A1733;
+    --afj-color-surface-hover: #252148;
+    --afj-color-text: #ECE8F8;
+    --afj-color-text-muted: #ABA4C8;
+    --afj-color-border: #6F6896;
+    --afj-color-divider: #322D57;
+    --afj-color-focus: #8FC1F3;
+    --afj-color-danger: #FF9C8F;
+    --afj-color-danger-surface: #3A1714;
+    --afj-color-info: #8FC1F3;
+    --afj-color-info-surface: #13283F;
+    --afj-color-selected: #CDC2FF;
+    --afj-color-selected-surface: #2A2456;
+    --afj-color-base: #82CDA2;
+    --afj-color-base-surface: #163024;
+    --afj-color-flyer: #8FC1F3;
+    --afj-color-flyer-surface: #13283F;
+    --afj-color-sun: #F5C15A;
+    --afj-color-sun-strong: #F5C15A;
+    --afj-color-sun-surface: #3A2E14;
+    --afj-color-sky-text: #F3F0FF;
+    --afj-color-tag-surface: #2A2733;
+    --afj-color-tag-border: #4D4858;
+    --afj-color-photo-mat: #2A2833;
+    --afj-sky-gradient: linear-gradient(172deg, #2E2670 0%, #211C55 45%, #151233 100%);
+    --afj-sky-orb: radial-gradient(circle at 42% 40%, #FFFDF2 0%, #EDE6CF 45%, #CFC6AC 70%, rgba(207, 198, 172, 0) 71%);
+    --afj-sky-orb-glow: rgba(220, 214, 255, 0.28);
+    --afj-sky-grain-opacity: 0.12;
+  }
+}
+
+:root[data-theme="dark"],
+.mq-dark {
+  color-scheme: dark;
+  --afj-color-primary: #B6A6FF;
+  --afj-color-primary-hover: #CDC2FF;
+  --afj-color-primary-active: #E0D9FF;
+  --afj-color-primary-contrast: #15122B;
+  --afj-color-background: #110F24;
+  --afj-color-surface: #1A1733;
+  --afj-color-surface-hover: #252148;
+  --afj-color-text: #ECE8F8;
+  --afj-color-text-muted: #ABA4C8;
+  --afj-color-border: #6F6896;
+  --afj-color-divider: #322D57;
+  --afj-color-focus: #8FC1F3;
+  --afj-color-danger: #FF9C8F;
+  --afj-color-danger-surface: #3A1714;
+  --afj-color-info: #8FC1F3;
+  --afj-color-info-surface: #13283F;
+  --afj-color-selected: #CDC2FF;
+  --afj-color-selected-surface: #2A2456;
+  --afj-color-base: #82CDA2;
+  --afj-color-base-surface: #163024;
+  --afj-color-flyer: #8FC1F3;
+  --afj-color-flyer-surface: #13283F;
+  --afj-color-sun: #F5C15A;
+  --afj-color-sun-strong: #F5C15A;
+  --afj-color-sun-surface: #3A2E14;
+  --afj-color-sky-text: #F3F0FF;
+  --afj-color-tag-surface: #2A2733;
+  --afj-color-tag-border: #4D4858;
+  --afj-color-photo-mat: #2A2833;
+  --afj-sky-gradient: linear-gradient(172deg, #2E2670 0%, #211C55 45%, #151233 100%);
+  --afj-sky-orb: radial-gradient(circle at 42% 40%, #FFFDF2 0%, #EDE6CF 45%, #CFC6AC 70%, rgba(207, 198, 172, 0) 71%);
+  --afj-sky-orb-glow: rgba(220, 214, 255, 0.28);
+  --afj-sky-grain-opacity: 0.12;
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; padding: var(--afj-spacing-lg) var(--afj-spacing-md) var(--afj-spacing-xxl);
+  font-family: var(--afj-font-family); font-size: var(--afj-font-size-md); line-height: var(--afj-line-height-normal);
+  color: var(--afj-color-text); background: var(--afj-color-background);
+}
+h1, h2, h3 { text-wrap: balance; }
+h1 {
+  margin: 0 0 var(--afj-spacing-lg); font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-xl);
+  font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-tight); letter-spacing: -0.02em; overflow-wrap: anywhere;
+}
+a { color: var(--afj-color-primary); }
+:focus-visible { outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icon { inline-size: var(--afj-size-icon); block-size: var(--afj-size-icon); flex-shrink: 0; }
+.moon { inline-size: var(--afj-size-moon); block-size: var(--afj-size-moon); flex-shrink: 0; }
+
+/* ---------- Habillage de la maquette (hors site) ---------- */
+
+.mq-intro { max-width: 1120px; margin: 0 auto var(--afj-spacing-xl); }
+.mq-intro h1 { margin-bottom: var(--afj-spacing-sm); }
+.mq-intro p { margin: 0 0 var(--afj-spacing-sm); max-width: 80ch; color: var(--afj-color-text-muted); }
+.mq-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--afj-spacing-sm); margin-top: var(--afj-spacing-md); }
+.mq-theme[aria-pressed="true"] { background: var(--afj-color-selected-surface); border: var(--afj-size-border-width-strong) solid var(--afj-color-selected); }
+.mq-section { max-width: 1440px; margin: 0 auto var(--afj-spacing-xxl); }
+.mq-section > h2 {
+  margin: 0 0 var(--afj-spacing-xs); font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-lg);
+  font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight);
+}
+.mq-section > p { margin: 0 0 var(--afj-spacing-md); max-width: 90ch; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.mq-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--afj-spacing-lg); margin-bottom: var(--afj-spacing-lg); }
+.mq-frame { margin: 0; min-width: 0; }
+.mq-frame--mobile { flex: 0 0 320px; width: 320px; max-width: 100%; }
+.mq-frame--wide { width: min(100%, 1074px); }
+.mq-frame > figcaption { margin-bottom: var(--afj-spacing-xs); font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-text-muted); }
+.mq-screen {
+  container: screen / inline-size; position: relative; overflow: hidden;
+  color: var(--afj-color-text); background: var(--afj-color-background);
+  border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-md);
+}
+.mq-omitted {
+  margin: 0; padding: var(--afj-spacing-sm) var(--afj-spacing-md); font-size: var(--afj-font-size-sm); font-style: italic;
+  color: var(--afj-color-text-muted); border: var(--afj-size-border-width) dashed var(--afj-color-border); border-radius: var(--afj-radius-sm);
+}
+.mq-states { display: grid; gap: var(--afj-spacing-md); }
+.mq-state { display: grid; gap: var(--afj-spacing-xs); }
+.mq-state__name { margin: 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+
+/* ---------- En-tête, boutons, bandeau ---------- */
+
+.site-header { background: var(--afj-color-background); border-bottom: var(--afj-size-border-width) solid var(--afj-color-divider); }
+.site-header__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--afj-spacing-xs) var(--afj-spacing-md); max-width: var(--afj-size-content-max-width); margin-inline: auto; padding: var(--afj-spacing-sm) var(--afj-spacing-md); }
+.site-header__brand { display: inline-flex; align-items: center; gap: var(--afj-spacing-sm); min-height: var(--afj-size-touch-target); font-family: var(--afj-font-family-display); font-weight: var(--afj-font-weight-semibold); letter-spacing: -0.01em; color: var(--afj-color-text); text-decoration: none; }
+.logo { inline-size: var(--afj-size-logo); block-size: var(--afj-size-logo); flex-shrink: 0; }
+.site-header__account { display: flex; align-items: center; gap: var(--afj-spacing-sm); margin-inline-start: auto; }
+.site-header__avatar { display: inline-grid; place-items: center; inline-size: var(--afj-size-avatar); block-size: var(--afj-size-avatar); border-radius: 50%; font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-bold); color: var(--afj-color-text); background: var(--afj-color-sun-surface); }
+.site-header .button { min-height: var(--afj-size-touch-target); padding: 0 var(--afj-spacing-md); font-size: var(--afj-font-size-sm); background: var(--afj-color-surface-hover); border-color: transparent; }
+main { max-width: var(--afj-size-content-max-width); margin: 0 auto; padding: var(--afj-spacing-lg) var(--afj-spacing-md); }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--afj-spacing-xs);
+  min-height: var(--afj-size-touch-target); padding: 0 var(--afj-spacing-lg);
+  border: var(--afj-size-border-width) solid transparent; border-radius: var(--afj-radius-pill);
+  font: inherit; font-weight: var(--afj-font-weight-semibold); text-align: center; text-decoration: none; cursor: pointer;
+}
+.button--primary { min-height: var(--afj-size-control); color: var(--afj-color-primary-contrast); background: var(--afj-color-primary); }
+.button--secondary { color: var(--afj-color-text); background: transparent; border-color: var(--afj-color-border); }
+.button--small { padding: 0 var(--afj-spacing-md); }
+.button[aria-disabled="true"] { cursor: progress; }
+@media (hover: hover) {
+  .button--primary:not([aria-disabled="true"]):hover { background: var(--afj-color-primary-hover); }
+  .button--secondary:hover { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); }
+}
+.button--primary:active { background: var(--afj-color-primary-active); }
+.button--secondary:active { background: var(--afj-color-divider); }
+
+.back-link { display: inline-flex; align-items: center; gap: var(--afj-spacing-xs); min-block-size: var(--afj-size-touch-target); color: var(--afj-color-primary); text-decoration: underline; justify-self: start; }
+
+/* Bandeau d'information (bandeau-information.md) : session expirée. */
+.info-banner {
+  display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); margin: 0 0 var(--afj-spacing-md);
+  padding: var(--afj-spacing-sm) var(--afj-spacing-xs) var(--afj-spacing-sm) var(--afj-spacing-md);
+  color: var(--afj-color-text); background: var(--afj-color-info-surface);
+  border-left: var(--afj-size-accent-bar) solid var(--afj-color-info); border-radius: var(--afj-radius-md);
+}
+.info-banner > .icon { margin-top: 0.75rem; color: var(--afj-color-info); }
+.info-banner__text { flex: 1; margin: 0; padding-block: 0.625rem; }
+.info-banner__text a { display: inline-flex; align-items: center; min-block-size: var(--afj-size-touch-target); margin-block: -0.625rem; color: var(--afj-color-text); font-weight: var(--afj-font-weight-semibold); text-decoration: underline; }
+.info-banner__close { display: inline-grid; place-items: center; flex: none; inline-size: var(--afj-size-touch-target); block-size: var(--afj-size-touch-target); padding: 0; color: var(--afj-color-text); background: transparent; border: 0; border-radius: var(--afj-radius-pill); cursor: pointer; }
+.is-focus-link { outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset); border-radius: var(--afj-radius-sm); }
+
+/* ---------- Rôles, bornes de flow ---------- */
+
+.pose-card__details { display: grid; gap: var(--afj-spacing-md); margin: 0; }
+.pose-card__roles { display: flex; flex-wrap: wrap; gap: var(--afj-spacing-sm); margin: 0; }
+.pose-card__flow { display: grid; gap: var(--afj-spacing-xs); }
+.role-pill { display: inline-flex; align-items: center; gap: var(--afj-spacing-sm); max-width: 100%; padding: var(--afj-spacing-xs) var(--afj-spacing-md) var(--afj-spacing-xs) var(--afj-spacing-xs); border-radius: var(--afj-radius-pill); font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-tight); }
+.role-pill--base { color: var(--afj-color-base); background: var(--afj-color-base-surface); }
+.role-pill--flyer { color: var(--afj-color-flyer); background: var(--afj-color-flyer-surface); }
+.role-pill__word { padding: 0.125rem var(--afj-spacing-sm); border-radius: var(--afj-radius-pill); font-size: var(--afj-font-size-xs); font-weight: var(--afj-font-weight-bold); color: var(--afj-color-surface); }
+.role-pill--base .role-pill__word { background: var(--afj-color-base); }
+.role-pill--flyer .role-pill__word { background: var(--afj-color-flyer); }
+.role-pill__level { display: inline-flex; align-items: center; gap: var(--afj-spacing-xs); margin: 0; color: var(--afj-color-text); }
+.flow-boundary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--afj-spacing-xs) var(--afj-spacing-sm); font-size: var(--afj-font-size-sm); }
+.flow-boundary dt { display: inline-flex; align-items: center; gap: var(--afj-spacing-xs); }
+.flow-boundary dd { margin: 0; padding: 0 var(--afj-spacing-sm); border-radius: var(--afj-radius-pill); font-weight: var(--afj-font-weight-semibold); }
+.flow-boundary--yes dt { font-weight: var(--afj-font-weight-semibold); }
+.flow-boundary--yes .icon { color: var(--afj-color-sun-strong); }
+.flow-boundary--yes dd { color: var(--afj-color-text); background: var(--afj-color-sun-surface); }
+.flow-boundary--no { color: var(--afj-color-text-muted); }
+.flow-boundary--no .flow-boundary__question { text-decoration: line-through; text-decoration-color: var(--afj-color-border); }
+.flow-boundary--no dd { background: var(--afj-color-surface-hover); }
+
+.tag-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--afj-spacing-xs) var(--afj-spacing-sm); margin: 0; }
+.tag-line__term { font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-text-muted); }
+.tag-line__list { display: flex; flex-wrap: wrap; gap: var(--afj-spacing-xs) var(--afj-spacing-sm); margin: 0; padding: 0; list-style: none; }
+.tag-pill { display: inline-flex; align-items: center; padding: var(--afj-spacing-xs) calc(var(--afj-spacing-sm) + var(--afj-spacing-xs)); background: var(--afj-color-tag-surface); border: var(--afj-size-border-width) solid var(--afj-color-tag-border); border-radius: var(--afj-radius-pill); font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight); color: var(--afj-color-text); }
+
+/* ---------- Catalogue : carte de pose ---------- */
+
+.page-header h1 { margin: 0 0 var(--afj-spacing-md); line-height: 1; }
+.catalog__count { margin: 0 0 var(--afj-spacing-lg); color: var(--afj-color-text-muted); }
+.pose-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--afj-spacing-md); margin: 0; padding: 0; list-style: none; }
+.pose-card {
+  position: relative; display: flex; flex-direction: column; padding: var(--afj-spacing-lg);
+  background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-lg);
+}
+.pose-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--afj-spacing-md); margin-bottom: var(--afj-spacing-md); }
+.pose-card__name { margin: 0; min-width: 0; font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-lg); font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-tight); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.pose-card__link { color: var(--afj-color-text); text-decoration: underline; text-decoration-thickness: var(--afj-size-border-width); }
+.pose-card__link::after { content: ''; position: absolute; inset: 0; border-radius: var(--afj-radius-lg); }
+.pose-card__link:focus-visible { outline: none; }
+.pose-card:has(.pose-card__link:focus-visible) { outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset); }
+.pose-card__thumbnail { display: block; inline-size: var(--afj-size-thumbnail); block-size: var(--afj-size-thumbnail); flex-shrink: 0; border-radius: var(--afj-radius-sm); background: var(--afj-color-photo-mat); overflow: hidden; }
+@media (hover: hover) {
+  .pose-card:hover { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); box-shadow: 0 0.625rem 1.875rem -1.125rem var(--afj-color-primary); }
+  .pose-card:hover .pose-card__link { text-decoration-thickness: var(--afj-size-border-width-strong); }
+}
+.pose-card.is-hover { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); box-shadow: 0 0.625rem 1.875rem -1.125rem var(--afj-color-primary); }
+.pose-card__revision { margin: auto 0 0; padding-top: var(--afj-spacing-xs); border-top: var(--afj-size-border-width) solid var(--afj-color-divider); }
+.pose-card__details:has(+ .pose-card__revision) { margin-bottom: var(--afj-spacing-sm); }
+.pose-card__revision-link { position: relative; z-index: 1; display: inline-flex; align-items: center; min-block-size: var(--afj-size-touch-target); color: var(--afj-color-primary); text-decoration: underline; }
+
+/* Story 15 : le repère « Tu sais la faire … » (carte-pose.md). Phrase en lecture seule, dans la zone étendue du nom. */
+.pose-card__mastery {
+  display: flex; align-items: flex-start; gap: var(--afj-spacing-xs); margin: var(--afj-spacing-md) 0 var(--afj-spacing-sm);
+  font-size: var(--afj-font-size-sm); font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-tight);
+  color: var(--afj-color-text);
+}
+.pose-card__mastery .icon { color: var(--afj-color-selected); }
+
+/* ---------- Page d'une pose : le ciel (inchangé) ---------- */
+
+.pose-hero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; gap: var(--afj-spacing-md);
+  margin-bottom: var(--afj-spacing-lg);
+  padding: var(--afj-spacing-md) var(--afj-spacing-md) calc(var(--afj-size-horizon) + var(--afj-spacing-lg));
+  color: var(--afj-color-sky-text); background: var(--afj-sky-gradient); border-radius: var(--afj-radius-lg);
+}
+.pose-hero::before {
+  content: ''; position: absolute; z-index: -1;
+  top: calc(var(--afj-spacing-md) + var(--afj-size-touch-target) - var(--afj-size-orb)); right: calc(var(--afj-size-orb) / -3);
+  width: var(--afj-size-orb); height: var(--afj-size-orb); border-radius: 50%;
+  background: var(--afj-sky-orb); box-shadow: 0 0 5rem 1.875rem var(--afj-sky-orb-glow);
+}
+.pose-hero::after {
+  content: ''; position: absolute; z-index: -1; inset: 0; opacity: var(--afj-sky-grain-opacity); mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.pose-hero__horizon { position: absolute; z-index: -1; right: 0; bottom: 0; left: 0; width: 100%; height: var(--afj-size-horizon); fill: var(--afj-color-background); }
+.pose-hero .back-link { margin: 0; color: var(--afj-color-sky-text); }
+.pose-hero :focus-visible { outline-color: var(--afj-color-sky-text); }
+.pose-hero h1 { margin: 0; font-size: var(--afj-font-size-xxl); font-weight: var(--afj-font-weight-bold); line-height: 0.95; letter-spacing: -0.04em; overflow-wrap: break-word; hyphens: auto; }
+
+/* ---------- Page d'une pose : le corps ---------- */
+
+.pose-page__body { display: grid; gap: var(--afj-spacing-lg); align-items: start; }
+.pose-page__section { display: grid; gap: var(--afj-spacing-sm); min-width: 0; container-type: inline-size; }
+.pose-page__section-title { margin: 0; font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-lg); font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight); overflow-wrap: anywhere; }
+.safety-note { display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); margin: 0; padding: var(--afj-spacing-md); font-size: var(--afj-font-size-sm); color: var(--afj-color-text); background: var(--afj-color-sun-surface); border-radius: var(--afj-radius-md); }
+.safety-note .icon { color: var(--afj-color-sun-strong); }
+.pose-photos { display: grid; gap: var(--afj-spacing-md); min-width: 0; }
+.pose-photos__lead { display: grid; gap: var(--afj-spacing-md); align-items: start; min-width: 0; }
+.pose-photo { display: grid; gap: var(--afj-spacing-xs); margin: 0; min-width: 0; }
+.pose-photo__frame { background: var(--afj-color-photo-mat); border-radius: var(--afj-radius-md); overflow: hidden; }
+.photo-img { display: block; inline-size: 100%; block-size: auto; max-block-size: var(--afj-size-photo-max-height); }
+.pose-photo__credit { font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+
+.transition-list { display: grid; gap: var(--afj-spacing-sm); margin: 0; padding: 0; list-style: none; }
+.transition-list__empty { margin: 0; color: var(--afj-color-text-muted); }
+.transition {
+  display: grid; gap: var(--afj-spacing-sm); padding: var(--afj-spacing-md); min-width: 0;
+  background: var(--afj-color-surface); border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-md);
+}
+.transition__title { margin: 0; font-family: var(--afj-font-family-display); font-size: var(--afj-font-size-md); font-weight: var(--afj-font-weight-medium); line-height: var(--afj-line-height-tight); overflow-wrap: anywhere; }
+.transition__poses { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--afj-spacing-xs) var(--afj-spacing-sm); }
+.icon--trajectory { inline-size: var(--afj-size-trajectory-width); block-size: var(--afj-size-trajectory-height); flex-shrink: 0; color: var(--afj-color-sun-strong); }
+.transition__other-pose { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--afj-spacing-xs); margin: 0; color: var(--afj-color-text-muted); }
+.transition__other-pose-link { display: inline-flex; align-items: center; min-block-size: var(--afj-size-touch-target); min-inline-size: var(--afj-size-touch-target); font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-primary); text-decoration: underline; }
+.transition__description { margin: 0; color: var(--afj-color-text-muted); white-space: pre-line; overflow-wrap: anywhere; }
+
+/* ---------- Story 15 : bloc « Je sais faire » (bloc-je-sais-faire.md) ---------- */
+
+/* Variante pose : le cadre porte le fieldset et son message ; il prend la largeur de son contenu. */
+.mastery-panel {
+  display: grid; gap: var(--afj-spacing-sm); justify-self: start; min-width: 0;
+  inline-size: fit-content; max-inline-size: min(100%, var(--afj-size-form-wide-max-width));
+  padding: var(--afj-spacing-md); background: var(--afj-color-surface);
+  border: var(--afj-size-border-width) solid var(--afj-color-divider); border-radius: var(--afj-radius-md);
+}
+.mastery { display: grid; gap: var(--afj-spacing-xs); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.mastery__legend { padding: 0; margin-bottom: var(--afj-spacing-xs); font-weight: var(--afj-font-weight-semibold); line-height: var(--afj-line-height-tight); }
+.mastery--pose .mastery__legend { font-size: var(--afj-font-size-md); color: var(--afj-color-text); }
+.mastery--transition .mastery__legend { font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.mastery__help { margin: 0 0 var(--afj-spacing-xs); font-size: var(--afj-font-size-sm); color: var(--afj-color-text-muted); }
+.mastery__choices { display: flex; flex-wrap: wrap; gap: var(--afj-spacing-sm); }
+
+.mastery-choice {
+  display: inline-flex; align-items: center; gap: var(--afj-spacing-sm); max-inline-size: 100%;
+  min-block-size: var(--afj-size-touch-target);
+  padding: 0 var(--afj-spacing-md) 0 calc(var(--afj-spacing-sm) + var(--afj-spacing-xs));
+  color: var(--afj-color-text); background: var(--afj-color-surface);
+  border: var(--afj-size-border-width) solid var(--afj-color-border); border-radius: var(--afj-radius-pill);
+  cursor: pointer; overflow-wrap: anywhere;
+}
+.mastery-choice input { flex: none; inline-size: var(--afj-size-icon); block-size: var(--afj-size-icon); margin: 0; cursor: pointer; }
+.mastery-choice--base input { accent-color: var(--afj-color-base); }
+.mastery-choice--flyer input { accent-color: var(--afj-color-flyer); }
+.mastery-choice input:focus-visible { outline: none; }
+.mastery-choice:has(input:focus-visible), .mastery-choice.is-focus {
+  outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus); outline-offset: var(--afj-size-focus-ring-offset);
+}
+@media (hover: hover) {
+  .mastery-choice:not(:has(input:checked)):hover { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); }
+}
+.mastery-choice.is-hover:not(:has(input:checked)) { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); }
+/* Cochée : la couleur du rôle, jamais seule (coche, bordure 2 px, semi-gras, mot écrit). */
+.mastery-choice:has(input:checked) {
+  padding: 0 calc(var(--afj-spacing-md) - var(--afj-size-border-width)) 0 calc(var(--afj-spacing-sm) + var(--afj-spacing-xs) - var(--afj-size-border-width));
+  border-width: var(--afj-size-border-width-strong); font-weight: var(--afj-font-weight-semibold);
+}
+.mastery-choice--base:has(input:checked) { background: var(--afj-color-base-surface); border-color: var(--afj-color-base); }
+.mastery-choice--flyer:has(input:checked) { background: var(--afj-color-flyer-surface); border-color: var(--afj-color-flyer); }
+
+/* Message d'échec : alerte compacte (rendu de rangee-videos.md), sous le bloc. */
+.mastery-alert {
+  display: flex; align-items: flex-start; gap: var(--afj-spacing-sm); margin: var(--afj-spacing-xs) 0 0;
+  padding: var(--afj-spacing-sm) var(--afj-spacing-md); font-size: var(--afj-font-size-sm); color: var(--afj-color-text);
+  background: var(--afj-color-danger-surface); border-left: var(--afj-size-accent-bar) solid var(--afj-color-danger); border-radius: var(--afj-radius-md);
+}
+.mastery-alert .icon { color: var(--afj-color-danger); }
+.mastery-alert p { margin: 0; }
+.mastery-panel > .mastery-alert { margin-top: 0; }
+
+/* Répertoire impossible à charger : la même alerte, avec « Réessayer », à la place du cadre de la pose. */
+.mastery-unavailable { justify-self: start; inline-size: fit-content; max-inline-size: min(100%, var(--afj-size-form-wide-max-width)); margin: 0; }
+.mastery-unavailable__content { display: flex; flex-direction: column; align-items: flex-start; gap: var(--afj-spacing-sm); min-width: 0; }
+.mastery-unavailable .button { padding: 0 var(--afj-spacing-md); }
+
+/* Suggestion des poses : zone neutre, bouton secondaire sur fond surface (contour à 3,4:1). */
+.mastery-suggestion {
+  container-type: inline-size; display: grid; gap: var(--afj-spacing-sm); margin-top: var(--afj-spacing-xs);
+  padding: var(--afj-spacing-sm) var(--afj-spacing-md); background: var(--afj-color-surface-hover); border-radius: var(--afj-radius-sm);
+}
+.mastery-suggestion p { margin: 0; font-size: var(--afj-font-size-sm); color: var(--afj-color-text); }
+.mastery-suggestion .button { inline-size: 100%; padding: var(--afj-spacing-xs) var(--afj-spacing-md); background: var(--afj-color-surface); }
+@media (hover: hover) { .mastery-suggestion .button:hover { background: var(--afj-color-surface-hover); border-color: var(--afj-color-text); } }
+.mastery-suggestion .button:active { background: var(--afj-color-divider); }
+@container (width >= 22em) { .mastery-suggestion .button { inline-size: auto; justify-self: start; } }
+
+/* Invitation du visiteur : même cadre que le bloc de la pose. */
+.mastery-invitation { gap: var(--afj-spacing-xs); }
+.mastery-invitation p { margin: 0; }
+.mastery-invitation a {
+  display: inline-flex; align-items: center; justify-self: start; min-block-size: var(--afj-size-touch-target);
+  font-weight: var(--afj-font-weight-semibold); color: var(--afj-color-primary);
+  text-decoration: underline; text-decoration-thickness: var(--afj-size-border-width);
+}
+.mastery-invitation a:focus-visible { border-radius: var(--afj-radius-sm); }
+@media (hover: hover) { .mastery-invitation a:hover { color: var(--afj-color-primary-hover); text-decoration-thickness: var(--afj-size-border-width-strong); } }
+.mastery-invitation a:active { color: var(--afj-color-primary-active); }
+
+/* ---------- Simulation des couleurs forcées (approximative : couleurs système en mode normal) ---------- */
+
+.mq-forced {
+  --afj-color-background: Canvas; --afj-color-surface: Canvas; --afj-color-surface-hover: Canvas;
+  --afj-color-text: CanvasText; --afj-color-text-muted: CanvasText; --afj-color-border: CanvasText; --afj-color-divider: CanvasText;
+  --afj-color-base: Highlight; --afj-color-flyer: Highlight; --afj-color-base-surface: Canvas; --afj-color-flyer-surface: Canvas;
+  --afj-color-danger: CanvasText; --afj-color-danger-surface: Canvas; --afj-color-primary: LinkText; --afj-color-selected: CanvasText;
+  --afj-color-focus: Highlight; --afj-color-sun-strong: CanvasText; --afj-color-tag-surface: Canvas; --afj-color-tag-border: CanvasText;
+  forced-color-adjust: none;
+}
+.mq-forced .role-pill { color: CanvasText; background: Canvas; border: var(--afj-size-border-width) solid CanvasText; }
+.mq-forced .role-pill__word { color: CanvasText; background: Canvas; }
+.mq-forced .mastery-alert, .mq-forced .mastery-suggestion { border: var(--afj-size-border-width) solid CanvasText; }
+
+/* ---------- Grand écran (par cadre) ---------- */
+
+@container screen (width >= 40em) {
+  .site-header__inner, main { padding-inline: var(--afj-spacing-lg); }
+  .pose-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--afj-spacing-lg); }
+  .pose-hero { gap: var(--afj-spacing-lg); padding: var(--afj-spacing-lg) var(--afj-spacing-xl) calc(var(--afj-size-horizon) + var(--afj-spacing-xl)); }
+  .pose-hero h1 { font-size: var(--afj-font-size-display); }
+}
+@container screen (width >= 64em) {
+  .pose-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pose-hero::before { top: var(--afj-spacing-md); right: 6%; width: var(--afj-size-orb-large); height: var(--afj-size-orb-large); }
+  .pose-hero > h1, .pose-hero > .pose-card__details { max-inline-size: calc(100% - var(--afj-size-orb-large) - 10%); }
+  .pose-hero h1 { font-size: var(--afj-font-size-display-large); }
+  .pose-page__body { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--afj-spacing-xl); }
+  .pose-page__body > .mastery-panel, .pose-page__body > .mastery-unavailable, .pose-photos, .pose-page__body > .mq-omitted { grid-column: 1 / -1; }
+  .pose-photos__lead { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: var(--afj-spacing-xl); }
+  .pose-photos__lead > .safety-note { grid-column: 2; grid-row: 1; }
+  .pose-photos__lead > .pose-photo { grid-column: 1; grid-row: 1; }
+}
+
+@media (forced-colors: active) {
+  .pose-card, .transition, .mastery-panel, .mastery-alert, .mastery-suggestion, .info-banner { border-color: CanvasText; border-style: solid; border-width: var(--afj-size-border-width); }
+  .pose-hero { border: var(--afj-size-border-width) solid CanvasText; }
+  .pose-hero::before, .pose-hero::after, .pose-hero__horizon { display: none; }
+  .role-pill, .safety-note, .flow-boundary dd { border: var(--afj-size-border-width) solid CanvasText; }
+  .mastery-choice { border-color: CanvasText; }
+  .mastery-choice:has(input:checked) { border-color: Highlight; }
+  .pose-card__mastery, .pose-card__mastery .icon { color: CanvasText; }
+  .pose-hero .back-link, .pose-card__link, .transition__other-pose-link, .mastery-invitation a, .pose-card__revision-link { color: LinkText; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="logo" viewBox="0 0 30 30">
+      <circle cx="15" cy="11" r="6" style="fill: var(--afj-color-sun)"/>
+      <path d="M3 27a12 12 0 0 1 24 0z" style="fill: var(--afj-color-base)"/>
+    </symbol>
+    <symbol id="m1" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16a4.5 8 0 0 0 0-16z" fill="currentColor"/></symbol>
+    <symbol id="m2" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="m3" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2a8 8 0 0 1 0 16a4.5 8 0 0 1 0-16z" fill="currentColor"/></symbol>
+    <symbol id="m4" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-rise" viewBox="0 0 20 20"><path d="M4 14a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M2 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 2v5M7.5 4.5 10 2l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-set" viewBox="0 0 20 20"><path d="M4 14a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M2 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 2v5M7.5 4.5 10 7l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-error" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.5v5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="5.8" r="1.2" fill="currentColor"/><line x1="10" y1="9" x2="10" y2="14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 20 20"><polyline points="4,10.5 8.5,15 16,5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-spot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 6v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-trajectory" viewBox="0 0 46 20"><path d="M3 16C12 2 32 2 41 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/><path d="m36 14 5 0 0-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 46 20"><path d="M8 15c-6-2-5-12 3-12s14 10 24 10c6 0 7-8 1-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 4.5"/><path d="M33.5 1.5 37 4l-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="horizon" viewBox="0 0 1200 26" preserveAspectRatio="none"><path d="M0 14C150 0 300 26 450 13S750 0 900 13s200 11 300-3V26H0z"/></symbol>
+
+    <!-- Photos de remplacement (story 10) : dessins aux proportions réelles, aucun fichier externe. -->
+    <linearGradient id="g-wall-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7D8C3"/><stop offset="1" stop-color="#CDB89E"/></linearGradient>
+    <linearGradient id="g-park" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D9A6"/><stop offset="1" stop-color="#E4B98A"/></linearGradient>
+    <linearGradient id="g-wall-lilac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCD3EA"/><stop offset="1" stop-color="#BFB2D6"/></linearGradient>
+    <symbol id="ph-bird-side" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="url(#g-wall-warm)"/>
+      <circle cx="338" cy="62" r="30" fill="#F6E3B4"/>
+      <rect y="232" width="400" height="68" fill="#A88E72"/>
+      <rect x="58" y="228" width="290" height="8" rx="3" fill="#5D6F7A"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M110 220H198" stroke="#2F3F4C" stroke-width="15"/>
+        <path d="M198 220 232 150" stroke="#2F3F4C" stroke-width="12"/>
+        <path d="M128 218 268 160" stroke="#2F3F4C" stroke-width="8"/>
+        <path d="M168 140H300" stroke="#7A3F4F" stroke-width="15"/>
+        <path d="M168 140 106 132" stroke="#7A3F4F" stroke-width="11"/>
+        <path d="M286 143 268 160" stroke="#7A3F4F" stroke-width="8"/>
+      </g>
+      <circle cx="94" cy="216" r="13" fill="#2F3F4C"/>
+      <circle cx="318" cy="137" r="13" fill="#7A3F4F"/>
+    </symbol>
+    <symbol id="ph-throne" viewBox="0 0 200 300">
+      <rect width="200" height="300" fill="url(#g-park)"/>
+      <rect y="262" width="200" height="38" fill="#7D9A6A"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M52 256H110" stroke="#2F3F4C" stroke-width="13"/>
+        <path d="M110 256 112 166" stroke="#2F3F4C" stroke-width="11"/>
+        <path d="M70 252 106 186" stroke="#2F3F4C" stroke-width="7"/>
+        <path d="M112 160 108 98" stroke="#7A3F4F" stroke-width="13"/>
+        <path d="M112 160 140 164 116 196" stroke="#7A3F4F" stroke-width="9"/>
+        <path d="M109 112 134 150" stroke="#7A3F4F" stroke-width="7"/>
+      </g>
+      <circle cx="40" cy="253" r="11" fill="#2F3F4C"/>
+      <circle cx="106" cy="80" r="12" fill="#7A3F4F"/>
+    </symbol>
+    <symbol id="ph-star" viewBox="0 0 400 300">
+      <rect width="400" height="300" fill="url(#g-wall-lilac)"/>
+      <rect y="236" width="400" height="64" fill="#9C8670"/>
+      <rect x="56" y="232" width="290" height="8" rx="3" fill="#5D6F7A"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M120 224H196" stroke="#2F3F4C" stroke-width="14"/>
+        <path d="M196 224 204 150" stroke="#2F3F4C" stroke-width="11"/>
+        <path d="M204 140 204 70" stroke="#7A3F4F" stroke-width="14"/>
+        <path d="M204 100 160 74M204 100 248 74M204 140 170 178M204 140 238 178" stroke="#7A3F4F" stroke-width="8"/>
+      </g>
+      <circle cx="108" cy="221" r="12" fill="#2F3F4C"/>
+      <circle cx="204" cy="56" r="12" fill="#7A3F4F"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="mq-intro">
+  <h1>Story 15 « Je sais faire » : maquette</h1>
+  <p>Écrans de <code>docs/design/ecrans/15-je-sais-faire.md</code> et composant <code>docs/design/composants/bloc-je-sais-faire.md</code>, avec les valeurs de <code>@acrofunjam/ui-tokens</code> (aucun token nouveau). Chaque état est montré à 320 px et, quand c'est utile, sur grand écran ; les cadres réagissent à leur propre largeur. Section 8 : les mêmes écrans forcés en thème sombre.</p>
+  <p>Les cases sont de vraies cases : coche-les pour voir l'état coché (terre pour « en base », ciel pour « en flyer »). Libellés : ceux de la carte validée le 2026-11-30 (décision 1 : « Je sais faire » à l'écran).</p>
+  <div class="mq-toolbar" role="group" aria-label="Thème de la maquette">
+    <button type="button" class="button button--secondary mq-theme" data-theme-choice="light" aria-pressed="false">Aube (clair)</button>
+    <button type="button" class="button button--secondary mq-theme" data-theme-choice="dark" aria-pressed="false">Nuit (sombre)</button>
+  </div>
+</div>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-nominal">
+  <h2 id="mq-nominal">1. Page d'une pose, personne connectée : rien de coché, puis coché</h2>
+  <p>Le bloc de la pose est un petit cadre en tête du corps, sous le ciel et avant les photos ; l'aide n'y figure qu'une fois. Dans chaque transition, le bloc suit les difficultés, avec une légende discrète. Cochée, une case prend la couleur de son rôle, avec la coche, la bordure 2 px et le semi-gras.</p>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Bird, rien de coché, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Bird</h1>
+            <dl class="pose-card__details"><div class="pose-card__roles">
+              <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+              <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+            </div></dl>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <div class="mastery-panel">
+              <fieldset class="mastery mastery--pose" aria-describedby="n1-help">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <p class="mastery__help" id="n1-help">Enregistré dès que tu coches.</p>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <section class="pose-photos" aria-labelledby="n1-ph">
+              <h2 id="n1-ph" class="pose-page__section-title">Photos de Bird</h2>
+              <div class="pose-photos__lead">
+                <p class="safety-note"><svg class="icon" aria-hidden="true"><use href="#i-spot"/></svg><span>Tu restes juge de tes limites. Les chutes arrivent surtout pendant les transitions : apprends-les avec un spotter.</span></p>
+                <figure class="pose-photo"><div class="pose-photo__frame"><svg class="photo-img" viewBox="0 0 400 300" role="img" aria-label="Bird vue de profil"><use href="#ph-bird-side"/></svg></div><figcaption class="pose-photo__credit">Photo : Léa Martin</figcaption></figure>
+              </div>
+            </section>
+            <p class="mq-omitted">Étiquettes, actions, légende de l'échelle (inchangées)</p>
+            <section class="pose-page__section" aria-labelledby="n1-from">
+              <h2 id="n1-from" class="pose-page__section-title">Transitions depuis Bird</h2>
+              <p class="transition-list__empty">Aucune transition ne part de Bird pour l'instant.</p>
+            </section>
+            <section class="pose-page__section" aria-labelledby="n1-to">
+              <h2 id="n1-to" class="pose-page__section-title">Transitions vers Bird</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                  <p class="transition__other-pose"><span>Depuis</span><a class="transition__other-pose-link" href="#">Throne</a></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl>
+                  <fieldset class="mastery mastery--transition">
+                    <legend class="mastery__legend">Je sais faire</legend>
+                    <div class="mastery__choices">
+                      <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                      <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="tag-line"><span class="tag-line__term">Étiquettes</span><ul class="tag-line__list" role="list"><li class="tag-pill">pop</li></ul></div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Bird cochée en base, Throne → Bird cochée en flyer, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Bird</h1>
+            <dl class="pose-card__details"><div class="pose-card__roles">
+              <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+              <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+            </div></dl>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <div class="mastery-panel">
+              <fieldset class="mastery mastery--pose" aria-describedby="n2-help">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <p class="mastery__help" id="n2-help">Enregistré dès que tu coches.</p>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <p class="mq-omitted">Photos de Bird, étiquettes, actions, légende (inchangées)</p>
+            <section class="pose-page__section" aria-labelledby="n2-to">
+              <h2 id="n2-to" class="pose-page__section-title">Transitions vers Bird</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                  <p class="transition__other-pose"><span>Depuis</span><a class="transition__other-pose-link" href="#">Throne</a></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl>
+                  <fieldset class="mastery mastery--transition">
+                    <legend class="mastery__legend">Je sais faire</legend>
+                    <div class="mastery__choices">
+                      <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                      <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="tag-line"><span class="tag-line__term">Étiquettes</span><ul class="tag-line__list" role="list"><li class="tag-pill">pop</li></ul></div>
+                  <p class="transition__description">La base pousse les pieds du flyer, qui passe de l'assise à l'horizontale.</p>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Bird cochée en base, Throne → Bird cochée en flyer, grand écran : le cadre prend la largeur de son contenu</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Bird</h1>
+            <dl class="pose-card__details">
+              <div class="pose-card__roles">
+                <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+              </div>
+              <div class="pose-card__flow">
+                <div class="flow-boundary flow-boundary--yes"><dt><svg class="icon" aria-hidden="true"><use href="#i-rise"/></svg><span class="flow-boundary__question">Peut commencer un flow</span></dt><dd>Oui</dd></div>
+                <div class="flow-boundary flow-boundary--yes"><dt><svg class="icon" aria-hidden="true"><use href="#i-set"/></svg><span class="flow-boundary__question">Peut terminer un flow</span></dt><dd>Oui</dd></div>
+              </div>
+            </dl>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <div class="mastery-panel">
+              <fieldset class="mastery mastery--pose" aria-describedby="n3-help">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <p class="mastery__help" id="n3-help">Enregistré dès que tu coches.</p>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <section class="pose-photos" aria-labelledby="n3-ph">
+              <h2 id="n3-ph" class="pose-page__section-title">Photos de Bird</h2>
+              <div class="pose-photos__lead">
+                <p class="safety-note"><svg class="icon" aria-hidden="true"><use href="#i-spot"/></svg><span>Tu restes juge de tes limites. Les chutes arrivent surtout pendant les transitions : apprends-les avec un spotter.</span></p>
+                <figure class="pose-photo"><div class="pose-photo__frame"><svg class="photo-img" viewBox="0 0 400 300" role="img" aria-label="Bird vue de profil"><use href="#ph-bird-side"/></svg></div><figcaption class="pose-photo__credit">Photo : Léa Martin</figcaption></figure>
+              </div>
+            </section>
+            <p class="mq-omitted">Étiquettes, actions, légende de l'échelle (inchangées)</p>
+            <section class="pose-page__section" aria-labelledby="n3-from">
+              <h2 id="n3-from" class="pose-page__section-title">Transitions depuis Bird</h2>
+              <p class="transition-list__empty">Aucune transition ne part de Bird pour l'instant.</p>
+            </section>
+            <section class="pose-page__section" aria-labelledby="n3-to">
+              <h2 id="n3-to" class="pose-page__section-title">Transitions vers Bird</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                  <p class="transition__other-pose"><span>Depuis</span><a class="transition__other-pose-link" href="#">Throne</a></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl>
+                  <fieldset class="mastery mastery--transition">
+                    <legend class="mastery__legend">Je sais faire</legend>
+                    <div class="mastery__choices">
+                      <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                      <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="tag-line"><span class="tag-line__term">Étiquettes</span><ul class="tag-line__list" role="list"><li class="tag-pill">pop</li></ul></div>
+                  <p class="transition__description">La base pousse les pieds du flyer, qui passe de l'assise à l'horizontale.</p>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-states">
+  <h2 id="mq-states">2. États d'une case</h2>
+  <p>Repos, survol, focus clavier (anneau autour de toute la pastille), coché « en base » (terre), coché « en flyer » (ciel), coché et focalisé. « En flyer » coché et focalisé montre deux contours bleus, séparés par le décalage, car <code>flyer</code> et <code>focus</code> ont la même valeur ; la coche, le fond et la graisse lèvent l'ambiguïté. Dernier cadre : simulation approximative des couleurs forcées.</p>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>États, dans une transition, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="transition mq-states">
+            <div class="mq-state"><p class="mq-state__name">Repos</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span>en flyer</span></label>
+            </div></div>
+            <div class="mq-state"><p class="mq-state__name">Survol de « en base »</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base is-hover"><input type="checkbox"><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span>en flyer</span></label>
+            </div></div>
+            <div class="mq-state"><p class="mq-state__name">Focus clavier sur « en flyer »</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer is-focus"><input type="checkbox"><span>en flyer</span></label>
+            </div></div>
+            <div class="mq-state"><p class="mq-state__name">Cochées : « en base » puis « en flyer »</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span>en flyer</span></label>
+            </div></div>
+            <div class="mq-state"><p class="mq-state__name">« en base » cochée et focalisée ; « en flyer » cochée et focalisée</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base is-focus"><input type="checkbox" checked><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer is-focus"><input type="checkbox" checked><span>en flyer</span></label>
+            </div></div>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Nuit, mêmes états, 320 px</figcaption>
+      <div class="mq-screen mq-dark">
+        <main>
+          <div class="transition mq-states">
+            <div class="mq-state"><p class="mq-state__name">Repos</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span>en flyer</span></label>
+            </div></div>
+            <div class="mq-state"><p class="mq-state__name">Survol de « en base »</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base is-hover"><input type="checkbox"><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span>en flyer</span></label>
+            </div></div>
+            <div class="mq-state"><p class="mq-state__name">Focus clavier sur « en flyer »</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer is-focus"><input type="checkbox"><span>en flyer</span></label>
+            </div></div>
+            <div class="mq-state"><p class="mq-state__name">Cochées : « en base » puis « en flyer »</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span>en flyer</span></label>
+            </div></div>
+            <div class="mq-state"><p class="mq-state__name">« en base » cochée et focalisée ; « en flyer » cochée et focalisée</p><div class="mastery__choices">
+              <label class="mastery-choice mastery-choice--base is-focus"><input type="checkbox" checked><span>en base</span></label>
+              <label class="mastery-choice mastery-choice--flyer is-focus"><input type="checkbox" checked><span>en flyer</span></label>
+            </div></div>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Couleurs forcées (simulation), 320 px</figcaption>
+      <div class="mq-screen mq-forced">
+        <main>
+          <div class="transition">
+            <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+            <dl class="pose-card__roles">
+              <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+              <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+            </dl>
+            <fieldset class="mastery mastery--transition">
+              <legend class="mastery__legend">Je sais faire</legend>
+              <div class="mastery__choices">
+                <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span>en base</span></label>
+                <label class="mastery-choice mastery-choice--flyer is-focus"><input type="checkbox"><span>en flyer</span></label>
+              </div>
+            </fieldset>
+            <div class="mastery-suggestion">
+              <p>Et ses poses, tu sais les faire en base ?</p>
+              <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Cocher aussi Throne et Bird en base</button>
+            </div>
+            <div class="mastery-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg><p role="alert">Impossible d'enregistrer que tu sais faire la transition de Throne vers Bird en flyer : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie.</p></div>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-suggestion">
+  <h2 id="mq-suggestion">3. Suggestion des poses après avoir coché une transition</h2>
+  <p>Juste sous le bloc de la transition cochée, une zone neutre (<code>surfaceHover</code>) avec la phrase et un seul bouton, sur fond <code>surface</code>. Le bouton ne nomme que les poses pas encore cochées dans ce rôle. Après le clic, la zone disparaît et la case de la pose, en haut de la page, se coche.</p>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Throne : Throne → Bird cochée en base, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="pose-page__body">
+            <p class="mq-omitted">Ciel de Throne</p>
+            <div class="mastery-panel">
+              <fieldset class="mastery mastery--pose" aria-describedby="s1-help">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <p class="mastery__help" id="s1-help">Enregistré dès que tu coches.</p>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Throne </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Throne </span>en flyer</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <p class="mq-omitted">Photos, étiquettes, actions, légende</p>
+            <section class="pose-page__section" aria-labelledby="s1-from">
+              <h2 id="s1-from" class="pose-page__section-title">Transitions depuis Throne</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                  <p class="transition__other-pose"><span>Vers</span><a class="transition__other-pose-link" href="#">Bird</a></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl>
+                  <fieldset class="mastery mastery--transition">
+                    <legend class="mastery__legend">Je sais faire</legend>
+                    <div class="mastery__choices">
+                      <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                      <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="mastery-suggestion">
+                    <p>Et ses poses, tu sais les faire en base ?</p>
+                    <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Cocher aussi Throne et Bird en base</button>
+                  </div>
+                  <div class="tag-line"><span class="tag-line__term">Étiquettes</span><ul class="tag-line__list" role="list"><li class="tag-pill">pop</li></ul></div>
+                </li>
+              </ul>
+            </section>
+            <section class="pose-page__section" aria-labelledby="s1-to">
+              <h2 id="s1-to" class="pose-page__section-title">Transitions vers Throne</h2>
+              <p class="transition-list__empty">Aucune transition n'arrive à Throne pour l'instant.</p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Throne déjà cochée en base : seule Bird est proposée, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="pose-page__body">
+            <div class="mastery-panel">
+              <fieldset class="mastery mastery--pose" aria-describedby="s2-help">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <p class="mastery__help" id="s2-help">Enregistré dès que tu coches.</p>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Throne </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Throne </span>en flyer</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <ul class="transition-list" role="list">
+              <li class="transition">
+                <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                <p class="mq-omitted">Autre pose, difficultés</p>
+                <fieldset class="mastery mastery--transition">
+                  <legend class="mastery__legend">Je sais faire</legend>
+                  <div class="mastery__choices">
+                    <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                    <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                  </div>
+                </fieldset>
+                <div class="mastery-suggestion">
+                  <p>Et ses poses, tu sais les faire en base ?</p>
+                  <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Cocher aussi Bird en base</button>
+                </div>
+              </li>
+            </ul>
+            <p class="mq-state__name">Après le clic sur le bouton : la zone a disparu, rien d'autre ne bouge.</p>
+            <ul class="transition-list" role="list">
+              <li class="transition">
+                <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                <p class="mq-omitted">Autre pose, difficultés</p>
+                <fieldset class="mastery mastery--transition">
+                  <legend class="mastery__legend">Je sais faire</legend>
+                  <div class="mastery__choices">
+                    <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                    <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                  </div>
+                </fieldset>
+                <div class="tag-line"><span class="tag-line__term">Étiquettes</span><ul class="tag-line__list" role="list"><li class="tag-pill">pop</li></ul></div>
+              </li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Star : Ninja Star (washing machine) cochée en base dans « depuis », les deux blocs synchronisés, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="pose-page__body">
+            <p class="mq-omitted">Ciel de Star, bloc de la pose (rien de coché), photos…</p>
+            <section class="pose-page__section" aria-labelledby="s3-from">
+              <h2 id="s3-from" class="pose-page__section-title">Transitions depuis Star</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title">Ninja Star</h3>
+                  <p class="transition__other-pose"><span>Vers</span><svg class="icon--trajectory" aria-hidden="true"><use href="#i-loop"/></svg><a class="transition__other-pose-link" href="#">Star</a><span>(même pose)</span></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                  </dl>
+                  <fieldset class="mastery mastery--transition">
+                    <legend class="mastery__legend">Je sais faire</legend>
+                    <div class="mastery__choices">
+                      <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en base</span></label>
+                      <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en flyer</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="mastery-suggestion">
+                    <p>Et ses poses, tu sais les faire en base ?</p>
+                    <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Cocher aussi Star en base</button>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section class="pose-page__section" aria-labelledby="s3-to">
+              <h2 id="s3-to" class="pose-page__section-title">Transitions vers Star</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title">Ninja Star</h3>
+                  <p class="transition__other-pose"><span>Depuis</span><svg class="icon--trajectory" aria-hidden="true"><use href="#i-loop"/></svg><a class="transition__other-pose-link" href="#">Star</a><span>(même pose)</span></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m4"/></svg>Avancé</dd></div>
+                  </dl>
+                  <fieldset class="mastery mastery--transition">
+                    <legend class="mastery__legend">Je sais faire</legend>
+                    <div class="mastery__choices">
+                      <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en base</span></label>
+                      <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en flyer</span></label>
+                    </div>
+                  </fieldset>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Throne : suggestion, grand écran (le bouton prend la largeur de son contenu)</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Throne</h1>
+            <dl class="pose-card__details"><div class="pose-card__roles">
+              <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+              <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+            </div></dl>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <div class="mastery-panel">
+              <fieldset class="mastery mastery--pose" aria-describedby="s4-help">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <p class="mastery__help" id="s4-help">Enregistré dès que tu coches.</p>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Throne </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Throne </span>en flyer</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <p class="mq-omitted">Photos de Throne, étiquettes, actions, légende de l'échelle</p>
+            <section class="pose-page__section" aria-labelledby="s4-from">
+              <h2 id="s4-from" class="pose-page__section-title">Transitions depuis Throne</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                  <p class="transition__other-pose"><span>Vers</span><a class="transition__other-pose-link" href="#">Bird</a></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl>
+                  <fieldset class="mastery mastery--transition">
+                    <legend class="mastery__legend">Je sais faire</legend>
+                    <div class="mastery__choices">
+                      <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                      <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                    </div>
+                  </fieldset>
+                  <div class="mastery-suggestion">
+                    <p>Et ses poses, tu sais les faire en base ?</p>
+                    <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Cocher aussi Throne et Bird en base</button>
+                  </div>
+                  <div class="tag-line"><span class="tag-line__term">Étiquettes</span><ul class="tag-line__list" role="list"><li class="tag-pill">pop</li></ul></div>
+                </li>
+              </ul>
+            </section>
+            <section class="pose-page__section" aria-labelledby="s4-to">
+              <h2 id="s4-to" class="pose-page__section-title">Transitions vers Throne</h2>
+              <p class="transition-list__empty">Aucune transition n'arrive à Throne pour l'instant.</p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-failure">
+  <h2 id="mq-failure">4. Échec : AcroFunJam injoignable</h2>
+  <p>La case revient à son état enregistré et garde le focus ; une alerte compacte s'affiche sous le bloc concerné, sans contour rouge sur la case. Elle disparaît au prochain succès dans ce bloc.</p>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Bird, en cochant « en base » : revenue décochée, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <div class="pose-page__body">
+            <p class="mq-omitted">Ciel de Bird</p>
+            <div class="mastery-panel">
+              <fieldset class="mastery mastery--pose" aria-describedby="f1-help">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <p class="mastery__help" id="f1-help">Enregistré dès que tu coches.</p>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base is-focus"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div>
+              </fieldset>
+              <div class="mastery-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg><p role="alert">Impossible d'enregistrer que tu sais faire Bird en base : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie.</p></div>
+            </div>
+            <p class="mq-omitted">Photos de Bird…</p>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Throne → Bird, en décochant « en flyer » : revenue cochée, 320 px</figcaption>
+      <div class="mq-screen">
+        <main>
+          <ul class="transition-list" role="list">
+            <li class="transition">
+              <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+              <p class="transition__other-pose"><span>Depuis</span><a class="transition__other-pose-link" href="#">Throne</a></p>
+              <dl class="pose-card__roles">
+                <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+              </dl>
+              <fieldset class="mastery mastery--transition">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer is-focus"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                </div>
+              </fieldset>
+              <div class="mastery-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg><p role="alert">Impossible de retirer la transition de Throne vers Bird en flyer de ce que tu sais faire : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie.</p></div>
+              <div class="tag-line"><span class="tag-line__term">Étiquettes</span><ul class="tag-line__list" role="list"><li class="tag-pill">pop</li></ul></div>
+            </li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Session expirée : bandeau, en-tête visiteur, invitation à la place du bloc, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><a class="button button--secondary" href="#">Se connecter</a></div>
+        </div></header>
+        <main>
+          <div class="info-banner">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+            <p class="info-banner__text">Ta session a expiré. <a href="#" class="is-focus-link">Se connecter</a></p>
+            <button type="button" class="info-banner__close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Fermer le message</span></button>
+          </div>
+          <div class="pose-page__body">
+            <p class="mq-omitted">Ciel de Bird</p>
+            <div class="mastery-panel mastery-invitation">
+              <p>Connecte-toi pour noter les poses et les transitions que tu sais faire.</p>
+              <a href="#">Se connecter</a>
+            </div>
+            <p class="mq-omitted">Photos de Bird ; transitions sans bloc « Je sais faire »</p>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-unavailable">
+  <h2 id="mq-unavailable">5. Répertoire impossible à charger</h2>
+  <p>À la place du cadre de la pose, l'alerte compacte avec « Réessayer » ; aucune case dans la page, aucun cadre vide. Le reste de la page s'affiche normalement.</p>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Throne, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Throne</h1>
+            <dl class="pose-card__details"><div class="pose-card__roles">
+              <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+              <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+            </div></dl>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <div class="mastery-alert mastery-unavailable">
+              <svg class="icon" aria-hidden="true"><use href="#i-error"/></svg>
+              <div class="mastery-unavailable__content">
+                <p>Impossible de charger ce que tu sais faire. Vérifie ta connexion Internet, puis réessaie.</p>
+                <button type="button" class="button button--secondary">Réessayer</button>
+              </div>
+            </div>
+            <p class="mq-omitted">Photos de Throne, étiquettes, actions, légende</p>
+            <section class="pose-page__section" aria-labelledby="u1-from">
+              <h2 id="u1-from" class="pose-page__section-title">Transitions depuis Throne</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                  <p class="transition__other-pose"><span>Vers</span><a class="transition__other-pose-link" href="#">Bird</a></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl>
+                  <div class="tag-line"><span class="tag-line__term">Étiquettes</span><ul class="tag-line__list" role="list"><li class="tag-pill">pop</li></ul></div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Throne, grand écran ; « Réessayer » pendant la nouvelle tentative</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Throne</h1>
+            <dl class="pose-card__details"><div class="pose-card__roles">
+              <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+              <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+            </div></dl>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <div class="mastery-alert mastery-unavailable">
+              <svg class="icon" aria-hidden="true"><use href="#i-error"/></svg>
+              <div class="mastery-unavailable__content">
+                <p>Impossible de charger ce que tu sais faire. Vérifie ta connexion Internet, puis réessaie.</p>
+                <button type="button" class="button button--secondary" aria-disabled="true">Nouvelle tentative…</button>
+              </div>
+            </div>
+            <p class="mq-omitted">Photos de Throne, étiquettes, actions, légende de l'échelle</p>
+            <section class="pose-page__section" aria-labelledby="u2-from">
+              <h2 id="u2-from" class="pose-page__section-title">Transitions depuis Throne</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                  <p class="transition__other-pose"><span>Vers</span><a class="transition__other-pose-link" href="#">Bird</a></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl>
+                </li>
+              </ul>
+            </section>
+            <section class="pose-page__section" aria-labelledby="u2-to">
+              <h2 id="u2-to" class="pose-page__section-title">Transitions vers Throne</h2>
+              <p class="transition-list__empty">Aucune transition n'arrive à Throne pour l'instant.</p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-visitor">
+  <h2 id="mq-visitor">6. Visiteur : une seule invitation par page</h2>
+  <p>Dans le même cadre que le bloc de la pose (même silhouette, pas de saut à la connexion) : une phrase et le lien « Se connecter ». Aucune case, aucune invitation dans les transitions.</p>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Throne, visiteur, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><a class="button button--secondary" href="#">Se connecter</a></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Throne</h1>
+            <dl class="pose-card__details"><div class="pose-card__roles">
+              <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+              <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+            </div></dl>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <div class="mastery-panel mastery-invitation">
+              <p>Connecte-toi pour noter les poses et les transitions que tu sais faire.</p>
+              <a href="#">Se connecter</a>
+            </div>
+            <section class="pose-photos" aria-labelledby="v1-ph">
+              <h2 id="v1-ph" class="pose-page__section-title">Photos de Throne</h2>
+              <div class="pose-photos__lead">
+                <p class="safety-note"><svg class="icon" aria-hidden="true"><use href="#i-spot"/></svg><span>Tu restes juge de tes limites. Les chutes arrivent surtout pendant les transitions : apprends-les avec un spotter.</span></p>
+                <figure class="pose-photo"><div class="pose-photo__frame"><svg class="photo-img" viewBox="0 0 200 300" role="img" aria-label="Throne de face"><use href="#ph-throne"/></svg></div><figcaption class="pose-photo__credit">Photo : Hugo Bernard</figcaption></figure>
+              </div>
+            </section>
+            <section class="pose-page__section" aria-labelledby="v1-from">
+              <h2 id="v1-from" class="pose-page__section-title">Transitions depuis Throne</h2>
+              <ul class="transition-list" role="list">
+                <li class="transition">
+                  <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                  <p class="transition__other-pose"><span>Vers</span><a class="transition__other-pose-link" href="#">Bird</a></p>
+                  <dl class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  </dl>
+                  <div class="tag-line"><span class="tag-line__term">Étiquettes</span><ul class="tag-line__list" role="list"><li class="tag-pill">pop</li></ul></div>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Throne, visiteur, grand écran</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><a class="button button--secondary" href="#">Se connecter</a></div>
+        </div></header>
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Throne</h1>
+            <dl class="pose-card__details"><div class="pose-card__roles">
+              <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+              <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+            </div></dl>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <div class="mastery-panel mastery-invitation">
+              <p>Connecte-toi pour noter les poses et les transitions que tu sais faire.</p>
+              <a href="#">Se connecter</a>
+            </div>
+            <section class="pose-photos" aria-labelledby="v2-ph">
+              <h2 id="v2-ph" class="pose-page__section-title">Photos de Throne</h2>
+              <div class="pose-photos__lead">
+                <p class="safety-note"><svg class="icon" aria-hidden="true"><use href="#i-spot"/></svg><span>Tu restes juge de tes limites. Les chutes arrivent surtout pendant les transitions : apprends-les avec un spotter.</span></p>
+                <figure class="pose-photo"><div class="pose-photo__frame"><svg class="photo-img" viewBox="0 0 200 300" role="img" aria-label="Throne de face"><use href="#ph-throne"/></svg></div><figcaption class="pose-photo__credit">Photo : Hugo Bernard</figcaption></figure>
+              </div>
+            </section>
+            <p class="mq-omitted">Étiquettes, légende de l'échelle, transitions (sans bloc « Je sais faire »)</p>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-catalog">
+  <h2 id="mq-catalog">7. Catalogue : le repère « Tu sais la faire »</h2>
+  <p>Une phrase en lecture seule (coche <code>selected</code>, <code>sm</code> semi-gras) après les difficultés, les bornes de flow et les étiquettes, avant « Proposer une modification ». Ni pastille ni case ; dans la zone cliquable de la carte. Pose non maîtrisée : rien. Le dernier cadre montre une carte survolée.</p>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Personne connectée, 320 px</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="page-header"><h1>Catalogue des poses</h1></div>
+          <p class="catalog__count">3 poses</p>
+          <ul class="pose-grid" role="list">
+            <li class="pose-card">
+              <div class="pose-card__top">
+                <h2 class="pose-card__name"><a class="pose-card__link" href="#">Bird</a></h2>
+                <svg class="pose-card__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg>
+              </div>
+              <dl class="pose-card__details">
+                <div class="pose-card__roles">
+                  <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                  <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                </div>
+                <div class="pose-card__flow">
+                  <div class="flow-boundary flow-boundary--yes"><dt><svg class="icon" aria-hidden="true"><use href="#i-rise"/></svg><span class="flow-boundary__question">Peut commencer un flow</span></dt><dd>Oui</dd></div>
+                  <div class="flow-boundary flow-boundary--yes"><dt><svg class="icon" aria-hidden="true"><use href="#i-set"/></svg><span class="flow-boundary__question">Peut terminer un flow</span></dt><dd>Oui</dd></div>
+                </div>
+              </dl>
+              <p class="pose-card__mastery"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tu sais la faire en base et en flyer</span></p>
+              <p class="pose-card__revision"><a class="pose-card__revision-link" href="#">Proposer une modification <span class="visually-hidden">de Bird</span></a></p>
+            </li>
+            <li class="pose-card">
+              <div class="pose-card__top">
+                <h2 class="pose-card__name"><a class="pose-card__link" href="#">Star</a></h2>
+                <svg class="pose-card__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-star"/></svg>
+              </div>
+              <dl class="pose-card__details">
+                <div class="pose-card__roles">
+                  <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m3"/></svg>Intermédiaire</dd></div>
+                  <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m3"/></svg>Intermédiaire</dd></div>
+                </div>
+              </dl>
+              <p class="pose-card__revision"><a class="pose-card__revision-link" href="#">Proposer une modification <span class="visually-hidden">de Star</span></a></p>
+            </li>
+            <li class="pose-card">
+              <div class="pose-card__top">
+                <h2 class="pose-card__name"><a class="pose-card__link" href="#">Throne</a></h2>
+                <svg class="pose-card__thumbnail" viewBox="0 0 200 300" aria-hidden="true"><use href="#ph-throne"/></svg>
+              </div>
+              <dl class="pose-card__details">
+                <div class="pose-card__roles">
+                  <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                  <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                </div>
+              </dl>
+              <p class="pose-card__mastery"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tu sais la faire en base</span></p>
+              <p class="pose-card__revision"><a class="pose-card__revision-link" href="#">Proposer une modification <span class="visually-hidden">de Throne</span></a></p>
+            </li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--wide">
+      <figcaption>Personne connectée, grand écran (3 colonnes) ; Star survolée</figcaption>
+      <div class="mq-screen">
+        <header class="site-header"><div class="site-header__inner">
+          <a class="site-header__brand" href="#"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>AcroFunJam</a>
+          <div class="site-header__account"><span class="site-header__avatar" aria-hidden="true">A</span><button type="button" class="button button--secondary">Se déconnecter</button></div>
+        </div></header>
+        <main>
+          <div class="page-header"><h1>Catalogue des poses</h1></div>
+          <p class="catalog__count">3 poses</p>
+          <ul class="pose-grid" role="list">
+            <li class="pose-card">
+              <div class="pose-card__top">
+                <h2 class="pose-card__name"><a class="pose-card__link" href="#">Bird</a></h2>
+                <svg class="pose-card__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-bird-side"/></svg>
+              </div>
+              <dl class="pose-card__details">
+                <div class="pose-card__roles">
+                  <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                  <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                </div>
+                <div class="pose-card__flow">
+                  <div class="flow-boundary flow-boundary--yes"><dt><svg class="icon" aria-hidden="true"><use href="#i-rise"/></svg><span class="flow-boundary__question">Peut commencer un flow</span></dt><dd>Oui</dd></div>
+                  <div class="flow-boundary flow-boundary--yes"><dt><svg class="icon" aria-hidden="true"><use href="#i-set"/></svg><span class="flow-boundary__question">Peut terminer un flow</span></dt><dd>Oui</dd></div>
+                </div>
+              </dl>
+              <p class="pose-card__mastery"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tu sais la faire en base et en flyer</span></p>
+              <p class="pose-card__revision"><a class="pose-card__revision-link" href="#">Proposer une modification <span class="visually-hidden">de Bird</span></a></p>
+            </li>
+            <li class="pose-card is-hover">
+              <div class="pose-card__top">
+                <h2 class="pose-card__name"><a class="pose-card__link" href="#">Star</a></h2>
+                <svg class="pose-card__thumbnail" viewBox="0 0 400 300" aria-hidden="true"><use href="#ph-star"/></svg>
+              </div>
+              <dl class="pose-card__details">
+                <div class="pose-card__roles">
+                  <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m3"/></svg>Intermédiaire</dd></div>
+                  <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m3"/></svg>Intermédiaire</dd></div>
+                </div>
+                <div class="pose-card__flow">
+                  <div class="flow-boundary flow-boundary--no"><dt><svg class="icon" aria-hidden="true"><use href="#i-rise"/></svg><span class="flow-boundary__question">Peut commencer un flow</span></dt><dd>Non</dd></div>
+                  <div class="flow-boundary flow-boundary--yes"><dt><svg class="icon" aria-hidden="true"><use href="#i-set"/></svg><span class="flow-boundary__question">Peut terminer un flow</span></dt><dd>Oui</dd></div>
+                </div>
+              </dl>
+              <p class="pose-card__mastery"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tu sais la faire en flyer</span></p>
+              <p class="pose-card__revision"><a class="pose-card__revision-link" href="#">Proposer une modification <span class="visually-hidden">de Star</span></a></p>
+            </li>
+            <li class="pose-card">
+              <div class="pose-card__top">
+                <h2 class="pose-card__name"><a class="pose-card__link" href="#">Throne</a></h2>
+                <svg class="pose-card__thumbnail" viewBox="0 0 200 300" aria-hidden="true"><use href="#ph-throne"/></svg>
+              </div>
+              <dl class="pose-card__details">
+                <div class="pose-card__roles">
+                  <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                  <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                </div>
+                <div class="pose-card__flow">
+                  <div class="flow-boundary flow-boundary--yes"><dt><svg class="icon" aria-hidden="true"><use href="#i-rise"/></svg><span class="flow-boundary__question">Peut commencer un flow</span></dt><dd>Oui</dd></div>
+                  <div class="flow-boundary flow-boundary--no"><dt><svg class="icon" aria-hidden="true"><use href="#i-set"/></svg><span class="flow-boundary__question">Peut terminer un flow</span></dt><dd>Non</dd></div>
+                </div>
+              </dl>
+              <p class="pose-card__revision"><a class="pose-card__revision-link" href="#">Proposer une modification <span class="visually-hidden">de Throne</span></a></p>
+            </li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+<section class="mq-section" aria-labelledby="mq-night">
+  <h2 id="mq-night">8. La nuit, côte à côte</h2>
+  <p>Les mêmes écrans forcés en thème sombre : terre et ciel restent lisibles sur les surfaces de nuit (bordure 2 px à 9,2:1 et 9,1:1 sur <code>surface</code>).</p>
+
+  <div class="mq-row">
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Nuit : Bird, coché, 320 px</figcaption>
+      <div class="mq-screen mq-dark">
+        <main>
+          <div class="pose-hero">
+            <a class="back-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Catalogue</a>
+            <h1>Bird</h1>
+            <dl class="pose-card__details"><div class="pose-card__roles">
+              <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+              <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+            </div></dl>
+            <svg class="pose-hero__horizon" aria-hidden="true"><use href="#horizon"/></svg>
+          </div>
+          <div class="pose-page__body">
+            <div class="mastery-panel">
+              <fieldset class="mastery mastery--pose" aria-describedby="d1-help">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <p class="mastery__help" id="d1-help">Enregistré dès que tu coches.</p>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire Bird </span>en flyer</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <ul class="transition-list" role="list">
+              <li class="transition">
+                <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+                <p class="transition__other-pose"><span>Depuis</span><a class="transition__other-pose-link" href="#">Throne</a></p>
+                <dl class="pose-card__roles">
+                  <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                  <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m2"/></svg>Débutant</dd></div>
+                </dl>
+                <fieldset class="mastery mastery--transition">
+                  <legend class="mastery__legend">Je sais faire</legend>
+                  <div class="mastery__choices">
+                    <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                    <label class="mastery-choice mastery-choice--flyer"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                  </div>
+                </fieldset>
+              </li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Nuit : suggestion et échec, 320 px</figcaption>
+      <div class="mq-screen mq-dark">
+        <main>
+          <ul class="transition-list" role="list">
+            <li class="transition">
+              <h3 class="transition__title"><span class="visually-hidden">de Throne vers Bird</span><span class="transition__poses" aria-hidden="true">Throne<svg class="icon--trajectory"><use href="#i-trajectory"/></svg>Bird</span></h3>
+              <p class="transition__other-pose"><span>Vers</span><a class="transition__other-pose-link" href="#">Bird</a></p>
+              <fieldset class="mastery mastery--transition">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox" checked><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition de Throne vers Bird </span>en flyer</span></label>
+                </div>
+              </fieldset>
+              <div class="mastery-suggestion">
+                <p>Et ses poses, tu sais les faire en base ?</p>
+                <button type="button" class="button button--secondary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Cocher aussi Throne et Bird en base</button>
+              </div>
+            </li>
+            <li class="transition">
+              <h3 class="transition__title">Ninja Star</h3>
+              <fieldset class="mastery mastery--transition">
+                <legend class="mastery__legend">Je sais faire</legend>
+                <div class="mastery__choices">
+                  <label class="mastery-choice mastery-choice--base"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en base</span></label>
+                  <label class="mastery-choice mastery-choice--flyer"><input type="checkbox"><span><span class="visually-hidden">Je sais faire la transition Ninja Star </span>en flyer</span></label>
+                </div>
+              </fieldset>
+              <div class="mastery-alert"><svg class="icon" aria-hidden="true"><use href="#i-error"/></svg><p role="alert">Impossible d'enregistrer que tu sais faire la transition Ninja Star en base : AcroFunJam est injoignable. Vérifie ta connexion Internet, puis réessaie.</p></div>
+            </li>
+          </ul>
+        </main>
+      </div>
+    </figure>
+
+    <figure class="mq-frame mq-frame--mobile">
+      <figcaption>Nuit : invitation, chargement impossible, repère, 320 px</figcaption>
+      <div class="mq-screen mq-dark">
+        <main>
+          <div class="pose-page__body">
+            <div class="mastery-panel mastery-invitation">
+              <p>Connecte-toi pour noter les poses et les transitions que tu sais faire.</p>
+              <a href="#">Se connecter</a>
+            </div>
+            <div class="mastery-alert mastery-unavailable">
+              <svg class="icon" aria-hidden="true"><use href="#i-error"/></svg>
+              <div class="mastery-unavailable__content">
+                <p>Impossible de charger ce que tu sais faire. Vérifie ta connexion Internet, puis réessaie.</p>
+                <button type="button" class="button button--secondary">Réessayer</button>
+              </div>
+            </div>
+            <ul class="pose-grid" role="list">
+              <li class="pose-card">
+                <div class="pose-card__top">
+                  <h2 class="pose-card__name"><a class="pose-card__link" href="#">Throne</a></h2>
+                  <svg class="pose-card__thumbnail" viewBox="0 0 200 300" aria-hidden="true"><use href="#ph-throne"/></svg>
+                </div>
+                <dl class="pose-card__details">
+                  <div class="pose-card__roles">
+                    <div class="role-pill role-pill--base"><dt class="role-pill__word">Base</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                    <div class="role-pill role-pill--flyer"><dt class="role-pill__word">Flyer</dt><dd class="role-pill__level"><svg class="moon" aria-hidden="true"><use href="#m1"/></svg>Découverte</dd></div>
+                  </div>
+                </dl>
+                <p class="pose-card__mastery"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tu sais la faire en base et en flyer</span></p>
+                <p class="pose-card__revision"><a class="pose-card__revision-link" href="#">Proposer une modification <span class="visually-hidden">de Throne</span></a></p>
+              </li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<script>
+  // Bascule du thème de la maquette : par défaut celui du système, puis le choix explicite.
+  (function () {
+    var root = document.documentElement;
+    var media = window.matchMedia('(prefers-color-scheme: dark)');
+    var buttons = document.querySelectorAll('[data-theme-choice]');
+    function effective() { return root.getAttribute('data-theme') || (media.matches ? 'dark' : 'light'); }
+    function sync() {
+      var current = effective();
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themeChoice === current)); });
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { root.setAttribute('data-theme', b.dataset.themeChoice); sync(); });
+    });
+    media.addEventListener('change', sync);
+    sync();
+  })();
+</script>
+</body>
+</html>

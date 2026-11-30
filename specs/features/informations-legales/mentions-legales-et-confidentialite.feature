@@ -158,6 +158,15 @@ Fonctionnalité: Mentions légales et confidentialité
       Alors la politique de confidentialité indique qu'une photo proposée est gardée sans métadonnées, présentée seulement à son contributeur et aux validateurs tant qu'elle attend une validation, et supprimée dès son refus ou son retrait par le contributeur
       Et la politique de confidentialité indique que la confirmation des droits du contributeur est gardée aussi longtemps que la photo
 
+  # Story 15 « Déclarer ce que je maîtrise » (carte validée le 2026-11-30), Q348 : le répertoire est une donnée
+  # personnelle, privée. La date « Dernière mise à jour » change avec lui (2026-11-30).
+  # Le texte destiné au public dit « ce que tu sais faire » (décision 1 du 2026-11-30), jamais « valider ».
+  Règle: La politique de confidentialité dit ce qu'AcroFunJam fait du répertoire
+
+    Scénario: La politique de confidentialité présente le répertoire et sa durée de conservation
+      Quand un visiteur consulte la politique de confidentialité
+      Alors la politique de confidentialité indique que le répertoire (les poses et les transitions qu'on déclare savoir faire, en base ou en flyer) n'est présenté qu'à son titulaire, et qu'il est conservé jusqu'à ce qu'on décoche chaque élément ou jusqu'à la suppression du compte
+
   Règle: L'adresse de contact s'écrit depuis sa messagerie
 
     Scénario: L'adresse de contact du pied de page, écrite en toutes lettres, prépare un message à contact@acrofunjam.fr

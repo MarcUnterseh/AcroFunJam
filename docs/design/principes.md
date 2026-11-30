@@ -97,6 +97,10 @@ Une vidéo se traite **comme une photo** : contenue, jamais recadrée, sur le pa
 
 Tokens nouveaux : `sizes.videoPoster` (120), `sizes.videoMaxHeight` (480) ; aucune couleur nouvelle. Icônes nouvelles : **lecture** (triangle), **vidéo** (cadre arrondi et triangle), **plein écran** n'est pas à dessiner (contrôles du navigateur) ; **horloge** existe. Paire de contraste nouvelle : `danger` sur `photoMat` (5,3 / 7,2:1). Détail : `ecrans/12-videos-des-transitions.md`.
 
+## Ce que je sais faire (story 15)
+
+Le répertoire se déclare sur la page d'une pose, avec des **cases en pastilles** « en base » / « en flyer » sous la légende « Je sais faire » (`composants/bloc-je-sais-faire.md`). Pour la pose, elles sont dans un petit cadre en tête du corps, hors du ciel ; pour une transition, juste après ses difficultés. **Cochée, une case prend la couleur de son rôle** (bordure 2 px et fond terre ou ciel, coche teintée, semi-gras), comme les tuiles de difficulté. Le mot « base » ou « flyer » et la coche portent le sens. Le succès est silencieux. Un échec s'affiche en alerte compacte sous le bloc. La suggestion de cocher aussi les poses est une zone neutre `surfaceHover`. Dans le catalogue, le **repère** est une phrase (« Tu sais la faire en base ») précédée d'une coche `selected`, jamais une pastille. Aucun token nouveau. Détail : `ecrans/15-je-sais-faire.md`.
+
 ## Pied de page et pages de lecture (story « Mentions légales et confidentialité »)
 
 Un **pied de page** discret ferme toutes les pages, en bas de la fenêtre même sur une page courte : filet `divider`, texte `sm`, liens soulignés `primary`, « Contact : » en `textMuted` (`composants/pied-de-page.md`). Les **pages légales** sont des pages de lecture : texte sur le fond de page, colonne de 70 caractères (`sizes.readingMaxWidth`) alignée à gauche, hiérarchie par la typographie seule ; un seul encadré, « En bref » sur `surface` (`composants/encadre-en-bref.md`). Aucune nouvelle couleur. Détail : `ecrans/informations-legales.md`.

@@ -59,6 +59,12 @@ Ordre dans l'élément : titre, autre pose, difficultés, ligne « Étiquettes �
 
 L'élément garde son rendu de petite carte (`surface`, `divider`, `radius.md`, padding `spacing.md`) ; à 320 px, son contenu fait 256 px, ce qui fixe la rangée à 2 colonnes. Ancre de retour après l'ajout : `scroll-margin-block-start: spacing.lg`.
 
+## Story 15 : « Je sais faire »
+
+Ordre dans l'élément, pour une personne connectée dont le répertoire est chargé : titre, autre pose, difficultés, **bloc « Je sais faire »** (`bloc-je-sais-faire.md`, variante transition : légende `sm` `textMuted`, cases « en base » / « en flyer »), puis, s'il y a lieu, le **message d'échec** et la **suggestion des poses**, puis la ligne « Étiquettes », la description, les vidéos, le repli des étiquettes et le pied de gestion. Le bloc a la même place dans chaque élément, quelle que soit la longueur de la description (UX-73). Il est distinct du pied de gestion pointillé. Visiteur, répertoire en cours de chargement ou impossible à charger : aucun bloc, sans place réservée. Écran : `../ecrans/15-je-sais-faire.md`.
+
+Ordre de tabulation : lien de l'autre pose, « en base », « en flyer », bouton de la suggestion, puis vidéos, replis et gestion.
+
 ## États
 
 Aucun état propre à l'élément. Le lien de l'autre pose :

@@ -220,9 +220,13 @@ La politique de confidentialité promet une réponse **sous un mois**. Les comma
      ```sh
      docker compose exec -T postgres psql -U acrofunjam -d acrofunjam -c "delete from identity.users where \"NormalizedEmail\" = upper('<adresse>')"
      ```
-     Ses propositions et décisions restent, mais ne sont plus rattachées à aucune adresse ; une proposition en attente reste dans la file, un validateur la refuse (Q11).
+     Ses propositions et décisions restent, mais ne sont plus rattachées à aucune adresse ; une proposition en attente reste dans la file, un validateur la refuse (Q11). Son répertoire (ce qu'il a déclaré savoir faire) est effacé avec le compte, par la clé étrangère en cascade de `repertoire.masteries` (story 15, Q348, ADR 0043) : rien d'autre à faire.
   3. Réponds que c'est fait, en précisant que les sauvegardes en gardent trace 30 jours au plus.
 - **Accéder à ses données** : envoie l'adresse, le rôle, la date d'inscription si elle existe, et la liste de ses propositions (« Mes propositions » sur le site, en se connectant, en donne l'essentiel).
+  Ajoute son répertoire, les poses et transitions qu'il a déclaré savoir faire, avec les rôles (en base, en flyer) et les dates de déclaration (story 15, ADR 0043) :
+  ```sh
+  docker compose exec -T postgres psql -U acrofunjam -d acrofunjam -c "select m.item_kind, m.item_id, m.base_declared_at, m.flyer_declared_at from repertoire.masteries m join identity.users u on u.\"Id\" = m.practitioner_id where u.\"NormalizedEmail\" = upper('<adresse>')"
+  ```
 
 ## Grandir plus tard
 
