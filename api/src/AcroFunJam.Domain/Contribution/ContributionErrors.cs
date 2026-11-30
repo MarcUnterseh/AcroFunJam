@@ -12,7 +12,7 @@ public static class ContributionErrors
         new("contribution.pose-name-already-pending", "Une pose de ce nom est déjà en attente de validation.");
 
     public static readonly Error UnknownContributor =
-        new("contribution.unknown-contributor", "Ce compte n'existe plus : reconnectez-vous pour proposer une pose.");
+        new("contribution.unknown-contributor", "Ce compte n'existe plus : reconnectez-vous pour proposer.");
 
     public static readonly Error UnknownValidator =
         new("contribution.unknown-validator", "Ce compte n'existe plus : reconnectez-vous pour décider d'une proposition.");
@@ -82,4 +82,18 @@ public static class ContributionErrors
 
     public static readonly Error UnnamedTransitionAlreadyPending =
         new("contribution.unnamed-transition-already-pending", "Une transition sans nom entre ces poses est déjà en attente de validation : il faut nommer la nouvelle.");
+
+    // Story 11 (ADR 0042): the photo proposals.
+    public static readonly Error PosePhotoLimitReached =
+        new("contribution.pose-photo-limit-reached", "Cette pose a déjà 5 photos, le maximum : il n'est plus possible d'en proposer.");
+
+    public static readonly Error PendingPhotoProposalsLimitReached =
+        new("contribution.pending-photo-proposals-limit-reached",
+            $"Tu as déjà {PhotoProposalLimits.MaxPendingPerContributor} photos en attente de validation, le maximum.");
+
+    public static readonly Error PhotoSendingCeilingReached =
+        new("contribution.photo-sending-ceiling-reached", "Tu as envoyé beaucoup de photos en peu de temps. Réessaie dans une heure.");
+
+    public static readonly Error ProposedPhotoMissing =
+        new("contribution.proposed-photo-missing", "Le fichier de cette photo est introuvable : elle ne peut pas être publiée. Tu peux la refuser.");
 }

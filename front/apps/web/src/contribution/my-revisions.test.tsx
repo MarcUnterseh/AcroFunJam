@@ -34,7 +34,7 @@ describe('a revision in « Mes propositions »', () => {
     expect(await card('Modification de Thron')).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Les poses, les modifications et les transitions que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
+        "Les poses, les modifications, les transitions et les photos que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
       ),
     ).toBeInTheDocument();
   });

@@ -95,6 +95,8 @@ public sealed class ValidationSteps(
                     "pose-revision" => "modification de " + p.Pose?.Name,
                     // Story 7: « transition de Throne vers Bird », « transition Ninja Star de Star vers Star ».
                     "transition-proposal" => $"transition {(p.Name is null ? "" : p.Name + " ")}de {p.FromPose?.Name} vers {p.ToPose?.Name}",
+                    // Story 11: « photo de Bird ».
+                    "pose-photo-proposal" => "photo de " + p.Pose?.Name,
                     _ => "pose " + p.Name,
                 })
                 .ShouldBe(expected.Rows.Select(row => row["proposition"]));
@@ -421,6 +423,10 @@ public sealed class ValidationSteps(
             (HttpStatusCode.UnprocessableEntity, "contribution.adjustment-note-without-adjustment"),
         _ when reason.StartsWith("le niveau de difficulté \"", StringComparison.Ordinal) =>
             (HttpStatusCode.BadRequest, "pose.unknown-difficulty-level"),
+        // Story 11: the retained photo follows the content rules of a photo; the Catalog stays master of the 5 photos.
+        "le texte alternatif est trop long" => (HttpStatusCode.BadRequest, "photo.alt-text-too-long"),
+        "le crédit doit nommer l'auteur de la photo" => (HttpStatusCode.BadRequest, "photo.credit-not-an-author"),
+        "la pose a déjà 5 photos" => (HttpStatusCode.Conflict, "contribution.pose-photo-limit-reached"),
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Motif d'impossibilité inconnu."),
     };
 

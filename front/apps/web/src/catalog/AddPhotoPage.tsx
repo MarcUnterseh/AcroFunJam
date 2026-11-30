@@ -1,5 +1,10 @@
 import {
   addPosePhoto,
+  keepsRightsConfirmation,
+  photoProposalFailureMessage,
+  proposePosePhoto,
+  proposePhotoLabels,
+  type ProposePhotoError,
   altTextMaxLength,
   canManagePhotos,
   checkPhotoInput,
@@ -21,6 +26,8 @@ import { useSession } from '../identity/SessionContext';
 import { useAnnounce } from '../layout/Announcer';
 import { FormAlert } from '../layout/form-controls';
 import { Icon } from '../layout/Icon';
+import { usePhotoProposalPorts } from '../contribution/PhotoProposalContext';
+import { contactAddress, contactMailto } from '../legal/legal-facts';
 import { catalogPath, addPhotoPath, posePath, signInPath } from '../paths';
 import { LoadingFailure, PoseNotFound, usePosePage } from './PosePageRoute';
 import { usePosePhotosPorts } from './PosePhotosContext';
@@ -67,8 +74,38 @@ type Focus = keyof FieldMessages | 'alert' | 'submit';
 const firstInError = (messages: FieldMessages): keyof FieldMessages | null =>
   (['file', 'altText', 'credit', 'rights'] as const).find((field) => messages[field] !== undefined) ?? null;
 
-function AddPhotoForm({ poseId, poseName }: { readonly poseId: string; readonly poseName: string }) {
-  const ports = usePosePhotosPorts();
+/** What a sending refused: a failure of an addition (story 10), or of a proposal (story 11). */
+type FormFailure = PosePhotosError | ProposePhotoError;
+
+/** The failures of a proposal told as an information (a limit, not an error, 11-proposer-une-photo.md). */
+const informations: readonly string[] = [
+  'cancelled',
+  'pose-photo-limit-reached',
+  'pending-limit-reached',
+  'sending-ceiling-reached',
+];
+
+const failureMessage = (failure: FormFailure, pose: string): string =>
+  photoProposalFailureMessage(failure.kind, pose) ??
+  photoErrorMessage(failure as Exclude<FormFailure, ProposePhotoError>, pose);
+
+/**
+ * The form of a photo: added by a validator (story 10, « Ajouter une photo ») or proposed by a contributor (story 11,
+ * « Proposer une photo », same fields, with the sentence that says how the photo is used before the box of the rights).
+ */
+export function PhotoForm({
+  poseId,
+  poseName,
+  proposing,
+}: {
+  readonly poseId: string;
+  readonly poseName: string;
+  /** Story 11: the photo is proposed; called once AcroFunJam received it. */
+  readonly proposing?: { readonly onProposed: () => void } | undefined;
+}) {
+  const addPorts = usePosePhotosPorts();
+  const proposalPorts = usePhotoProposalPorts();
+  const ports = proposing ? proposalPorts : addPorts;
   const queryClient = useQueryClient();
   const announce = useAnnounce();
   const navigate = useNavigate();
@@ -78,7 +115,9 @@ function AddPhotoForm({ poseId, poseName }: { readonly poseId: string; readonly 
   const [credit, setCredit] = useState('');
   const [rights, setRights] = useState(false);
   const [errors, setErrors] = useState<FieldMessages>(fieldMessages({}));
-  const [failure, setFailure] = useState<PosePhotosError | null>(null);
+  const [failure, setFailure] = useState<FormFailure | null>(null);
+  // Story 11: the pose reached 5 photos during the input: the photo can no longer be proposed.
+  const [poseFull, setPoseFull] = useState(false);
   // A new alert node for each failure: an identical failure is announced again.
   const [attempt, setAttempt] = useState(0);
   const [sending, setSending] = useState<number | null>(null);
@@ -96,6 +135,7 @@ function AddPhotoForm({ poseId, poseName }: { readonly poseId: string; readonly 
     altText: useId(),
     credit: useId(),
     rights: useId(),
+    usage: useId(),
     progress: useId(),
     abandon: useId(),
   };
@@ -192,14 +232,18 @@ function AddPhotoForm({ poseId, poseName }: { readonly poseId: string; readonly 
     inFlight.current = true;
     abort.current = new AbortController();
     setSending(0);
-    const result = await addPosePhoto(
-      ports,
-      poseId,
-      { file: chosen?.file ?? null, altText, credit, rightsConfirmed: rights },
-      { onProgress: (sent) => setSending(sent), signal: abort.current.signal },
-    );
+    const input = { file: chosen?.file ?? null, altText, credit, rightsConfirmed: rights };
+    const options = { onProgress: (sent: number) => setSending(sent), signal: abort.current.signal };
+    const result = proposing
+      ? await proposePosePhoto(proposalPorts, poseId, input, options)
+      : await addPosePhoto(addPorts, poseId, input, options);
     inFlight.current = false;
     setSending(null);
+    if (result.ok && proposing) {
+      done.current = true;
+      proposing.onProposed();
+      return;
+    }
     if (result.ok) {
       done.current = true;
       await queryClient.invalidateQueries({ queryKey: publishedPosesKey });
@@ -225,30 +269,48 @@ function AddPhotoForm({ poseId, poseName }: { readonly poseId: string; readonly 
       return;
     }
     if (error.kind === 'session-expired') sessionExpired();
+    // UX-70: the confirmation of the rights is about a file, lost with the session: the photo is to be chosen again.
+    if (proposing && !keepsRightsConfirmation(error)) {
+      setRights(false);
+      setChosen(null);
+    }
+    // Story 11: the form gives way to the message, as on arrival: nothing left to send, nothing to abandon.
+    if (error.kind === 'pose-photo-limit-reached') {
+      done.current = true;
+      setPoseFull(true);
+    }
     setFailure(error);
     setAttempt((n) => n + 1);
     // Cancelled by the person: nothing went wrong, « Ajouter la photo » is there to send it again.
     setFocus(error.kind === 'cancelled' ? 'submit' : 'alert');
   };
 
+  const alertBlock =
+    failure &&
+    (informations.includes(failure.kind) ? (
+      <FormAlert ref={alert} key={attempt} variant="info">
+        <Icon name="info" />
+        <div className="form-alert__content">
+          <p>{failureMessage(failure, poseName)}</p>
+          {failure.kind === 'pose-photo-limit-reached' && (
+            <Link to={posePath(poseId)}>{proposePhotoLabels.backTo(poseName)}</Link>
+          )}
+        </div>
+      </FormAlert>
+    ) : (
+      <FormAlert ref={alert} key={attempt}>
+        <Icon name="error" />
+        <div className="form-alert__content">
+          <p>{failureMessage(failure, poseName)}</p>
+        </div>
+      </FormAlert>
+    ));
+
+  if (poseFull) return <div className="photo-form">{alertBlock}</div>;
+
   return (
     <form className="photo-form" onSubmit={(event) => void submit(event)} noValidate>
-      {failure &&
-        (failure.kind === 'cancelled' ? (
-          <FormAlert ref={alert} key={attempt} variant="info">
-            <Icon name="info" />
-            <div className="form-alert__content">
-              <p>{photoErrorMessage(failure, poseName)}</p>
-            </div>
-          </FormAlert>
-        ) : (
-          <FormAlert ref={alert} key={attempt}>
-            <Icon name="error" />
-            <div className="form-alert__content">
-              <p>{photoErrorMessage(failure, poseName)}</p>
-            </div>
-          </FormAlert>
-        ))}
+      {alertBlock}
       <div className={`photo-field${errors.file ? ' photo-field--invalid' : ''}`}>
         <label className="photo-field__label" htmlFor={ids.file}>
           {labels.photo}
@@ -327,12 +389,24 @@ function AddPhotoForm({ poseId, poseName }: { readonly poseId: string; readonly 
         max={photoCreditMaxLength}
       />
       <div className={`confirm${errors.rights ? ' confirm--invalid' : ''}`}>
+        {/* Story 11 (Q329): what AcroFunJam does with the photo, read before ticking the box. */}
+        {proposing && (
+          <p id={ids.usage} className="photo-usage">
+            {proposePhotoLabels.usage(poseName).before}
+            <a href={contactMailto}>{contactAddress}</a>
+            {proposePhotoLabels.usage(poseName).after}
+          </p>
+        )}
         <label className="confirm-box">
           <input
             id={ids.rights}
             type="checkbox"
             checked={rights}
-            aria-describedby={[`${ids.rights}-help`, errors.rights ? `${ids.rights}-error` : null]
+            aria-describedby={[
+              proposing ? ids.usage : null,
+              `${ids.rights}-help`,
+              errors.rights ? `${ids.rights}-error` : null,
+            ]
               .filter(Boolean)
               .join(' ')}
             aria-invalid={errors.rights ? true : undefined}
@@ -377,7 +451,7 @@ function AddPhotoForm({ poseId, poseName }: { readonly poseId: string; readonly 
               {labels.abandon}
             </button>
             <button type="button" className="button button--secondary" onClick={() => blocker.reset?.()}>
-              {labels.continueAdding}
+              {proposing ? proposePhotoLabels.continueProposing : labels.continueAdding}
             </button>
           </div>
         </div>
@@ -389,7 +463,7 @@ function AddPhotoForm({ poseId, poseName }: { readonly poseId: string; readonly 
             className="button button--primary"
             aria-disabled={sending !== null || undefined}
           >
-            {sending !== null ? labels.sending : labels.submit}
+            {sending !== null ? labels.sending : proposing ? proposePhotoLabels.submit : labels.submit}
           </button>
           {sending !== null ? (
             <button type="button" className="button button--secondary" onClick={() => abort.current?.abort()}>
@@ -412,7 +486,7 @@ function AddPhotoForm({ poseId, poseName }: { readonly poseId: string; readonly 
 }
 
 /** The link back at the top of the page: to the pose once it is known, to the catalog when it is not found. */
-function BackLink({
+export function BackLink({
   poseId,
   name,
   notFound,
@@ -486,7 +560,7 @@ export function AddPhotoPage() {
       {page ? (
         <>
           <p className="photo-page__intro">{labels.allFieldsRequired}</p>
-          <AddPhotoForm poseId={poseId} poseName={page.name} />
+          <PhotoForm poseId={poseId} poseName={page.name} />
         </>
       ) : error || retrying ? (
         <LoadingFailure

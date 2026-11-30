@@ -2,7 +2,7 @@ using AcroFunJam.Domain.Common;
 using AcroFunJam.Domain.SharedKernel;
 using Microsoft.AspNetCore.Http.Features;
 
-namespace AcroFunJam.Api.Endpoints.Catalog;
+namespace AcroFunJam.Api.Endpoints.Common;
 
 /// <summary>
 /// The form of a photo sent in <c>multipart/form-data</c> (story 10, ADR 0039): its file, its alternative text, its credit and

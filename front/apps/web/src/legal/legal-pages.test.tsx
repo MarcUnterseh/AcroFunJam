@@ -29,7 +29,7 @@ describe('legal notice', () => {
 
     const title = await screen.findByRole('heading', { level: 1, name: 'Mentions légales' });
     const date = screen.getByText(/^Dernière mise à jour :/);
-    expect(date.querySelector('time')).toHaveAttribute('datetime', '2026-11-27');
+    expect(date.querySelector('time')).toHaveAttribute('datetime', '2026-11-30');
     expect(title.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await waitFor(() => expect(document.title).toBe('Mentions légales – AcroFunJam'));
   });
@@ -87,7 +87,7 @@ describe('privacy policy', () => {
 
     expect(screen.getByText(/^Dernière mise à jour :/).querySelector('time')).toHaveAttribute(
       'datetime',
-      '2026-11-27',
+      '2026-11-30',
     );
     expect(screen.getByRole('region', { name: 'En bref' })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe('Politique de confidentialité – AcroFunJam'));
@@ -107,6 +107,8 @@ describe('privacy policy', () => {
     ['Ton compte', "jusqu'à la suppression du compte"],
     ['Tes propositions', "tant qu'AcroFunJam existe"],
     ['La confirmation des droits sur une photo', 'aussi longtemps que la photo'],
+    // Story 11 (P24): the confirmation of a contributor, kept with the photo he proposed.
+    ['La confirmation des droits sur une photo', 'photo proposée'],
     ['Les photos', "jusqu'à leur retrait"],
     ['La confirmation des droits sur une vidéo', 'aussi longtemps que la vidéo'],
     ['Les vidéos', "jusqu'à leur retrait"],
@@ -139,6 +141,16 @@ describe('privacy policy', () => {
     );
     expect(data.getByText(/Quand une personne ajoute une vidéo/)).toHaveTextContent(
       /ont donné leur accord, et qu.aucune personne mineure n.y est reconnaissable\./,
+    );
+  });
+
+  it('should say what becomes of a proposed photo: without metadata, shown to its contributor and the validators while pending, deleted when rejected or withdrawn (P24)', async () => {
+    await open();
+
+    const data = section('tes-donnees');
+    expect(data.getByRole('heading', { level: 3, name: 'Les photos proposées' })).toBeInTheDocument();
+    expect(data.getByText(/Une photo proposée/)).toHaveTextContent(
+      /métadonnées.*seulement à son contributeur et aux validateurs.*attend une validation.*supprimée.*refus.*retire/,
     );
   });
 

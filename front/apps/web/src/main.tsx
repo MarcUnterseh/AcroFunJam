@@ -13,6 +13,7 @@ import {
   createTransitionProposalGateway,
   createValidationGateway,
   createFlowGenerationGateway,
+  createPhotoProposalGateway,
 } from '@acrofunjam/api-client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
@@ -36,6 +37,7 @@ import { TransitionTaggingProvider } from './catalog/TransitionTaggingContext';
 import { browserVideoInspector } from './catalog/browser-video-adapters';
 import { TransitionVideosProvider } from './catalog/TransitionVideosContext';
 import { ContributionProvider } from './contribution/ContributionContext';
+import { PhotoProposalProvider } from './contribution/PhotoProposalContext';
 import { createSessionDecisionInputStore } from './contribution/session-decision-input-store';
 import { createSessionProposalInputStore } from './contribution/session-proposal-input-store';
 import { createSessionRevisionInputStore } from './contribution/session-revision-input-store';
@@ -56,6 +58,12 @@ const apiClient = createApiClient({ baseUrl: apiBaseUrl });
 /** Story 10 (ADR 0039): the photos of the poses, sent with their progress (XMLHttpRequest). */
 const posePhotos = {
   gateway: createPosePhotosGateway(apiClient, apiBaseUrl),
+  inspector: browserPhotoInspector,
+  reducer: canvasPhotoReducer,
+};
+/** Story 11 (ADR 0042): the photo proposals, sent with their progress (XMLHttpRequest), checked as for an addition. */
+const photoProposals = {
+  gateway: createPhotoProposalGateway(apiClient, apiBaseUrl),
   inspector: browserPhotoInspector,
   reducer: canvasPhotoReducer,
 };
@@ -92,35 +100,37 @@ createRoot(root).render(
                       gateway={createContributionGateway(apiClient)}
                       store={proposalInputStore}
                     >
-                      <ValidationProvider
-                        gateway={createValidationGateway(apiClient)}
-                        store={decisionInputStore}
-                      >
-                        <PoseRevisionProvider
-                          gateway={createPoseRevisionGateway(apiClient)}
-                          store={revisionInputStore}
+                      <PhotoProposalProvider ports={photoProposals}>
+                        <ValidationProvider
+                          gateway={createValidationGateway(apiClient)}
+                          store={decisionInputStore}
                         >
-                          <TransitionProposalProvider
-                            gateway={createTransitionProposalGateway(apiClient)}
-                            store={transitionInputStore}
+                          <PoseRevisionProvider
+                            gateway={createPoseRevisionGateway(apiClient)}
+                            store={revisionInputStore}
                           >
-                            <IdentityProvider
-                              gateway={createAuthGateway(apiClient)}
-                              memory={createLocalSessionMemory(localStorage, window)}
-                              forgetOnSignOut={[
-                                proposalInputStore,
-                                decisionInputStore,
-                                { clear: revisionInputStore.clearAll },
-                                { clear: transitionInputStore.clearAll },
-                              ]}
+                            <TransitionProposalProvider
+                              gateway={createTransitionProposalGateway(apiClient)}
+                              store={transitionInputStore}
                             >
-                              <FlowGenerationProvider gateway={createFlowGenerationGateway(apiClient)}>
-                                <RouterProvider router={router} />
-                              </FlowGenerationProvider>
-                            </IdentityProvider>
-                          </TransitionProposalProvider>
-                        </PoseRevisionProvider>
-                      </ValidationProvider>
+                              <IdentityProvider
+                                gateway={createAuthGateway(apiClient)}
+                                memory={createLocalSessionMemory(localStorage, window)}
+                                forgetOnSignOut={[
+                                  proposalInputStore,
+                                  decisionInputStore,
+                                  { clear: revisionInputStore.clearAll },
+                                  { clear: transitionInputStore.clearAll },
+                                ]}
+                              >
+                                <FlowGenerationProvider gateway={createFlowGenerationGateway(apiClient)}>
+                                  <RouterProvider router={router} />
+                                </FlowGenerationProvider>
+                              </IdentityProvider>
+                            </TransitionProposalProvider>
+                          </PoseRevisionProvider>
+                        </ValidationProvider>
+                      </PhotoProposalProvider>
                     </ContributionProvider>
                   </TransitionVideosProvider>
                 </PosePhotosProvider>

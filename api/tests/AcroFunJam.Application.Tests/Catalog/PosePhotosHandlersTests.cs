@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Application.Catalog;
 using AcroFunJam.Application.Catalog.ChooseMainPhoto;
 using AcroFunJam.Application.Catalog.CorrectPhoto;
@@ -44,7 +45,7 @@ public sealed class PosePhotosHandlersTests
         for (var i = 0; i < ids.Length; i++)
         {
             photos.Add(ids[i], PhotoFile.Accept(PhotoFormat.Jpeg, PhotoFileSize.Create(1).Value!, new PhotoDimensions(1600, 1200)).Value!,
-                AltText.Create(altTexts[i]).Value!, PhotoCredit.Create("Léa Martin").Value!, new RightsConfirmation(Bruno, Now), Now);
+                AltText.Create(altTexts[i]).Value!, PhotoCredit.Create("Léa Martin").Value!, new RightsConfirmation(Bruno.AsConfirmingAccount(), Now), Now);
             _storage.Files[ids[i]] = new PhotoRenditions([new RenderedPhoto(PhotoRendition.Page, 1200, 900, new byte[] { 42 })]);
         }
 

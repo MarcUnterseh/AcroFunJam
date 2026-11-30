@@ -1,4 +1,5 @@
 using AcroFunJam.Application.Contribution;
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Domain.Common;
 using AcroFunJam.Domain.Contribution;
 using AcroFunJam.Domain.SharedKernel;
@@ -157,6 +158,24 @@ internal sealed class FakeCatalogPublisher(Error? refusal = null) : ReservationA
         TransitionPublicationsInReservation.Add(TransitionReservation?.IsHeld == true);
         if (refusal is not null) return Task.FromResult<Result<bool>>(refusal);
         PublishedTransitions.Add((source, poses, transition));
+        return Task.FromResult(Result<bool>.Success(true));
+    }
+
+    public List<(PosePhotoProposalId Source, PublishedPoseId Pose, RetainedPhoto Photo, PhotoDimensions Dimensions, RightsConfirmation Rights,
+        PhotoRenditions Renditions)> PublishedPhotos { get; } = [];
+
+    /// <summary>Whether each publication of a photo happened inside the reservation (story 11).</summary>
+    public List<bool> PhotoPublicationsInReservation { get; } = [];
+
+    public FakePhotoProposalReservation? PhotoReservation { get; init; }
+
+    public Task<Result<bool>> PublishPhoto(
+        PosePhotoProposalId source, PublishedPoseId pose, RetainedPhoto photo, PhotoDimensions dimensions, RightsConfirmation rights,
+        PhotoRenditions renditions, CancellationToken ct)
+    {
+        PhotoPublicationsInReservation.Add(PhotoReservation?.IsHeld == true);
+        if (refusal is not null) return Task.FromResult<Result<bool>>(refusal);
+        PublishedPhotos.Add((source, pose, photo, dimensions, rights, renditions));
         return Task.FromResult(Result<bool>.Success(true));
     }
 

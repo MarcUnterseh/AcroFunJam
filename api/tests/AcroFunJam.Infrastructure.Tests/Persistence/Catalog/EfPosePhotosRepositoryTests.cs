@@ -37,7 +37,7 @@ public sealed class EfPosePhotosRepositoryTests(PostgreSqlFixture database) : IC
 
     private static void AddTo(PosePhotos photos, PhotoId id, string? altText, int width = 1600, int height = 1200) =>
         photos.Add(id, PhotoFile.Accept(PhotoFormat.Jpeg, PhotoFileSize.Create(1).Value!, new PhotoDimensions(width, height)).Value!,
-            AltText.Create(altText).Value, PhotoCredit.Create("Léa Martin").Value!, new RightsConfirmation(Bruno, Now), Now).IsSuccess.ShouldBeTrue();
+            AltText.Create(altText).Value, PhotoCredit.Create("Léa Martin").Value!, new RightsConfirmation(Bruno.AsConfirmingAccount(), Now), Now).IsSuccess.ShouldBeTrue();
 
     /// <summary>Reads the stored photos of Bird in a new context (none when absent), changes them and saves them, as a use case does.</summary>
     private async Task<AcroFunJam.Domain.Common.Result<bool>> Change(Action<PosePhotos> change)
@@ -74,8 +74,8 @@ public sealed class EfPosePhotosRepositoryTests(PostgreSqlFixture database) : IC
         stored.MainPhotoId.ShouldBe(first);
         stored.InPresentationOrder().Select(p => (p.Id, p.AltText!.Value, p.Credit.Value, p.Dimensions, p.Rights, p.AddedAt))
             .ShouldBe([
-                (first, "Bird vue de profil", "Léa Martin", new PhotoDimensions(1600, 1200), new RightsConfirmation(Bruno, Now), Now),
-                (second, "Bird vue de face", "Léa Martin", new PhotoDimensions(900, 1200), new RightsConfirmation(Bruno, Now), Now),
+                (first, "Bird vue de profil", "Léa Martin", new PhotoDimensions(1600, 1200), new RightsConfirmation(Bruno.AsConfirmingAccount(), Now), Now),
+                (second, "Bird vue de face", "Léa Martin", new PhotoDimensions(900, 1200), new RightsConfirmation(Bruno.AsConfirmingAccount(), Now), Now),
             ]);
     }
 
@@ -158,5 +158,57 @@ public sealed class EfPosePhotosRepositoryTests(PostgreSqlFixture database) : IC
 
         (await UnitOfWorks.For(context, aggregates).SaveChanges(Ct)).IsSuccess.ShouldBeTrue();
         (await Stored()).ShouldNotBeNull().InPresentationOrder().Select(p => p.AltText!.Value).ShouldBe(["Bird 2", "Bird 3"]);
+    }
+
+    // --- Story 11 (ADR 0042) ----------------------------------------------------------------------
+
+    [Fact]
+    public async Task GetFor_Should_RestoreTheSourceProposal_When_ThePhotoWasPublishedFromAProposal()
+    {
+        var id = NewId();
+        var source = new SourceProposalId(Guid.NewGuid());
+
+        (await Change(p => p.Add(id, new PhotoDimensions(1200, 1600), null, PhotoCredit.Create("Léa Martin").Value!,
+            new RightsConfirmation(new ConfirmingAccountId(Guid.NewGuid()), Now), Now, source))).IsSuccess.ShouldBeTrue();
+
+        var restored = (await Stored()).ShouldNotBeNull().InPresentationOrder().Single();
+        restored.Source.ShouldBe(source);
+        restored.Dimensions.ShouldBe(new PhotoDimensions(1200, 1600));
+    }
+
+    [Fact]
+    public async Task CountsOf_Should_CountThePhotosOfEachPose_When_SomeHavePhotos()
+    {
+        await Change(p =>
+        {
+            AddTo(p, NewId(), "Bird 1");
+            AddTo(p, NewId(), "Bird 2");
+        });
+        await using var context = database.CreateDbContext();
+
+        var counts = await new EfPosePhotosRepository(context, new TrackedAggregates()).CountsOf([_bird.Id, new PoseId(Guid.NewGuid())], Ct);
+
+        counts.ShouldBe(new Dictionary<PoseId, int> { [_bird.Id] = 2 });
+    }
+
+    [Fact]
+    public async Task PhotosFrom_Should_OmitRemovedPhotos()
+    {
+        var kept = NewId();
+        var removed = NewId();
+        var keptSource = new SourceProposalId(Guid.NewGuid());
+        var removedSource = new SourceProposalId(Guid.NewGuid());
+        var rights = new RightsConfirmation(new ConfirmingAccountId(Guid.NewGuid()), Now);
+        await Change(p =>
+        {
+            p.Add(kept, new PhotoDimensions(1600, 1200), null, PhotoCredit.Create("Léa Martin").Value!, rights, Now, keptSource);
+            p.Add(removed, new PhotoDimensions(1600, 1200), null, PhotoCredit.Create("Léa Martin").Value!, rights, Now, removedSource);
+        });
+        await Change(p => p.Remove(removed, Now));
+        await using var context = database.CreateDbContext();
+
+        var photos = await new EfPosePhotosRepository(context, new TrackedAggregates()).PhotosFrom([keptSource, removedSource], Ct);
+
+        photos.ShouldBe(new Dictionary<SourceProposalId, PhotoId> { [keptSource] = kept });
     }
 }

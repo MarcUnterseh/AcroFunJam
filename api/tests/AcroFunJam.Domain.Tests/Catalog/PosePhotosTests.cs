@@ -30,7 +30,7 @@ public sealed class PosePhotosTests
         return photos;
     }
 
-    private static RightsConfirmation Rights() => RightsConfirmation.ForPhoto(true, Bruno, Now).Value!;
+    private static RightsConfirmation Rights() => RightsConfirmation.ForPhoto(true, Bruno.AsConfirmingAccount(), Now).Value!;
 
     private static PhotoId[] Order(PosePhotos photos) => [.. photos.InPresentationOrder().Select(p => p.Id)];
 
@@ -213,5 +213,51 @@ public sealed class PosePhotosTests
     public void Correct_Should_FailWithPhotoNotFound_When_ThePhotoIsNotOneOfThePose()
     {
         WithPhotos(1).Correct(Id(9), Alt("Bird"), Credit("Léa Martin"), Now).Error.ShouldBe(CatalogErrors.PhotoNotFound);
+    }
+
+    // --- Story 11: a photo published from a proposal (ADR 0042) -----------------------------------
+
+    private static readonly SourceProposalId FromAlicesProposal = new(Guid.Parse("a1000000-0000-0000-0000-000000000011"));
+
+    [Fact]
+    public void Add_Should_AddThePhotoWithItsDimensions_When_GivenAlreadyProcessed()
+    {
+        var photos = WithPhotos(2);
+
+        var added = photos.Add(Id(3), new PhotoDimensions(1200, 1600), Alt("Bird vue de face"), Credit("Léa Martin"), Rights(), Now, FromAlicesProposal).Value!;
+
+        added.Dimensions.ShouldBe(new PhotoDimensions(1200, 1600));
+        Order(photos).ShouldBe([Id(1), Id(2), Id(3)]);
+        photos.MainPhotoId.ShouldBe(Id(1));
+        photos.DomainEvents.ShouldBe([new PhotoAdded(Bird, Id(3), Now)]);
+    }
+
+    [Fact]
+    public void Add_Should_KeepTheSourceProposal_When_PublishedFromAProposal()
+    {
+        var photos = PosePhotos.For(Bird);
+
+        var added = photos.Add(Id(1), new PhotoDimensions(1600, 1200), null, Credit("Léa Martin"), Rights(), Now, FromAlicesProposal).Value!;
+
+        added.Source.ShouldBe(FromAlicesProposal);
+        photos.MainPhotoId.ShouldBe(Id(1));
+    }
+
+    [Fact]
+    public void Add_Should_HaveNoSource_When_AddedDirectly()
+    {
+        var photos = PosePhotos.For(Bird);
+
+        photos.Add(Id(1), Landscape, null, Credit("Léa Martin"), Rights(), Now).Value!.Source.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Add_Should_FailWithPhotoLimitReached_When_GivenAlreadyProcessedAndThePoseHasFivePhotos()
+    {
+        var photos = WithPhotos(5);
+
+        photos.Add(Id(6), new PhotoDimensions(1600, 1200), null, Credit("Léa Martin"), Rights(), Now, FromAlicesProposal).Error
+            .ShouldBe(CatalogErrors.PhotoLimitReached);
+        photos.DomainEvents.ShouldBeEmpty();
     }
 }

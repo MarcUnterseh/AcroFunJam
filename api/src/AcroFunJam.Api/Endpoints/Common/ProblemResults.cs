@@ -102,6 +102,11 @@ public static class ProblemResults
         ["photo.rights-confirmation-required"] = StatusCodes.Status400BadRequest,
         ["catalog.photo-not-found"] = StatusCodes.Status404NotFound,
         ["catalog.photo-limit-reached"] = StatusCodes.Status409Conflict,
+        // Story 11 (ADR 0042): the photo proposals.
+        ["contribution.pose-photo-limit-reached"] = StatusCodes.Status409Conflict,
+        ["contribution.pending-photo-proposals-limit-reached"] = StatusCodes.Status409Conflict,
+        ["contribution.photo-sending-ceiling-reached"] = StatusCodes.Status429TooManyRequests,
+        ["contribution.proposed-photo-missing"] = StatusCodes.Status409Conflict,
         // Story 12 (ADR 0041): the videos of the transitions.
         ["video.file-required"] = StatusCodes.Status400BadRequest,
         ["video.format-not-accepted"] = StatusCodes.Status400BadRequest,

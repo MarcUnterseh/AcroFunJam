@@ -44,7 +44,7 @@ public sealed class TransitionVideosHandlersTests
         var videos = _videos.Stored.GetValueOrDefault(PopToBird) ?? TransitionVideos.For(PopToBird);
         videos.Add(id, VideoFile.Accept(VideoFormat.Mp4, VideoFileSize.Create(1).Value!, new VideoDimensions(3840, 2160),
                 VideoDuration.FromMilliseconds((long)(seconds * 1000))).Value!,
-            VideoCaption.Create(caption).Value!, VideoCredit.Create("Léa Martin").Value!, null, RightsConfirmation.ForVideo(true, Bruno, Now).Value!, Now);
+            VideoCaption.Create(caption).Value!, VideoCredit.Create("Léa Martin").Value!, null, RightsConfirmation.ForVideo(true, Bruno.AsConfirmingAccount(), Now).Value!, Now);
         videos.ClearDomainEvents();
         _videos.Stored[PopToBird] = videos;
         _storage.Originals[id] = "original";

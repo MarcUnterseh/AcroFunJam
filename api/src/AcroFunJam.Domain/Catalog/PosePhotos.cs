@@ -40,10 +40,22 @@ public sealed class PosePhotos : AggregateRoot<PoseId>
     public Result<Photo> Add(PhotoId id, PhotoFile file, AltText? altText, PhotoCredit credit, RightsConfirmation rights, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(file);
+        return Add(id, file.Dimensions, altText, credit, rights, now, source: null);
+    }
+
+    /// <summary>
+    /// Adds a photo already processed (story 11, ADR 0042): published from a proposal, whose file was accepted and turned upright
+    /// when proposed. It takes its place after the other photos; it is the main photo only if the pose had none (Q324).
+    /// </summary>
+    public Result<Photo> Add(
+        PhotoId id, PhotoDimensions dimensions, AltText? altText, PhotoCredit credit, RightsConfirmation rights, DateTimeOffset now,
+        SourceProposalId? source)
+    {
+        ArgumentNullException.ThrowIfNull(dimensions);
         if (IsFull) return CatalogErrors.PhotoLimitReached;
 
         var rank = _photos.Count == 0 ? 1 : _photos.Max(p => p.AdditionRank) + 1;
-        var photo = Photo.New(id, file, altText, credit, rights, rank, now);
+        var photo = Photo.New(id, dimensions, altText, credit, rights, rank, now, source);
         _photos.Add(photo);
         MainPhotoId ??= id;
         Raise(new PhotoAdded(Id, id, now));

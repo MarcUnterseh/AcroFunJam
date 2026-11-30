@@ -72,6 +72,7 @@ public static class ContributionEndpoints
 
         contribution.MapPoseRevisionEndpoints();
         contribution.MapTransitionEndpoints();
+        contribution.MapPosePhotoProposalEndpoints();
 
         return app;
     }
@@ -120,6 +121,7 @@ public static class ContributionEndpoints
         MyPoseProposal pose => ToResponse(pose, names),
         MyPoseRevision revision => PoseRevisionEndpoints.ToResponse(revision, names),
         MyTransitionProposal transition => TransitionEndpoints.ToResponse(transition, names),
+        MyPosePhotoProposalDto photo => PosePhotoProposalEndpoints.ToResponse(photo),
         _ => throw new UnreachableException($"Unknown kind of proposal: {proposal.GetType().Name}."),
     };
 
@@ -252,6 +254,7 @@ public static class ContributionEndpoints
         PendingPoseProposalDto pose => ToResponse(pose, names),
         PendingPoseRevisionDto revision => PoseRevisionEndpoints.ToResponse(revision, names),
         PendingTransitionProposalDto transition => TransitionEndpoints.ToResponse(transition, names),
+        PendingPosePhotoProposalDto photo => PosePhotoProposalEndpoints.ToResponse(photo),
         _ => throw new UnreachableException($"Unknown kind of pending proposal: {proposal.GetType().Name}."),
     };
 
@@ -310,14 +313,15 @@ public sealed record PoseProposalResponse(
 public sealed record ValidationQueueResponse(IReadOnlyList<PendingProposalResponse> Proposals);
 
 /// <summary>
-/// A proposal pending validation, of a kind told by <c>kind</c> (ADR 0027): <c>pose-proposal</c>, <c>pose-revision</c> or
-/// <c>transition-proposal</c> (story 7, ADR 0030). A
+/// A proposal pending validation, of a kind told by <c>kind</c> (ADR 0027): <c>pose-proposal</c>, <c>pose-revision</c>,
+/// <c>transition-proposal</c> (story 7, ADR 0030) or <c>pose-photo-proposal</c> (story 11, ADR 0042). A
 /// client treats an unknown kind as « site à mettre à jour ».
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(PendingPoseProposalResponse), "pose-proposal")]
 [JsonDerivedType(typeof(PendingPoseRevisionResponse), "pose-revision")]
 [JsonDerivedType(typeof(PendingTransitionProposalResponse), "transition-proposal")]
+[JsonDerivedType(typeof(PendingPosePhotoProposalResponse), "pose-photo-proposal")]
 public abstract record PendingProposalResponse;
 
 /// <summary>A proposal pending validation: the proposed pose, its contributor and when it was submitted.</summary>
@@ -431,14 +435,15 @@ public static class MyProposalStatusCodes
 public sealed record MyProposalsResponse(IReadOnlyList<MyProposalResponse> Proposals);
 
 /// <summary>
-/// One of their proposals, of a kind told by <c>kind</c> (ADR 0027): <c>pose-proposal</c>, <c>pose-revision</c> or
-/// <c>transition-proposal</c> (story 7, ADR 0030). A client treats
+/// One of their proposals, of a kind told by <c>kind</c> (ADR 0027): <c>pose-proposal</c>, <c>pose-revision</c>,
+/// <c>transition-proposal</c> (story 7, ADR 0030) or <c>pose-photo-proposal</c> (story 11, ADR 0042). A client treats
 /// an unknown kind as « site à mettre à jour ».
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(MyPoseProposalResponse), "pose-proposal")]
 [JsonDerivedType(typeof(MyPoseRevisionResponse), "pose-revision")]
 [JsonDerivedType(typeof(MyTransitionProposalResponse), "transition-proposal")]
+[JsonDerivedType(typeof(MyPosePhotoProposalResponse), "pose-photo-proposal")]
 public abstract record MyProposalResponse;
 
 /// <summary>

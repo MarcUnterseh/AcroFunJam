@@ -1,22 +1,9 @@
-import {
-  checkAltText,
-  checkPhotoCredit,
-  checkPhotoInput,
-  maxPhotoBytes,
-  planPhotoUpload,
-  type PhotoInputErrors,
-  type PhotoUploadPlan,
-  type PosePhoto,
-} from '../../domain/catalog/pose-photos';
+import type { PosePhoto } from '../../domain/catalog/pose-photos';
 import { fail, type Result } from '../../domain/common/result';
-import type {
-  PhotoFacts,
-  PhotoInspector,
-  PhotoReducer,
-  PosePhotosFailure,
-  PosePhotosGateway,
-  SendingOptions,
-} from './PosePhotosGateway';
+import { checkAltText, checkPhotoCredit } from '../../domain/shared-kernel/photo';
+import type { PhotoInspector, PhotoReducer, SendingOptions } from '../photos/PhotoFilePort';
+import { preparePhotoFile, type PhotoFileError, type PhotoFormInput } from '../photos/photo-sending';
+import type { PosePhotosFailure, PosePhotosGateway } from './PosePhotosGateway';
 
 // Story 10 « Photos des poses » (ADR 0039): adding a photo from its page, managing the photos of a pose.
 
@@ -25,8 +12,7 @@ export type PosePhotosError =
   | { readonly kind: 'session-expired' }
   | { readonly kind: 'role-withdrawn' }
   | Exclude<PosePhotosFailure, { readonly kind: 'unauthenticated' | 'forbidden' | 'too-large' }>
-  | { readonly kind: 'file-refused'; readonly reason: 'format' | 'too-large' | 'too-small' }
-  | { readonly kind: 'invalid-input'; readonly errors: PhotoInputErrors };
+  | PhotoFileError;
 
 export type AddPosePhotoError = PosePhotosError;
 
@@ -37,21 +23,7 @@ const toError = (failure: PosePhotosFailure): PosePhotosError => {
   return failure;
 };
 
-/** What the browser found in the chosen file, and what the site will do with it: checked as soon as it is chosen. */
-export const examinePhoto = async <F>(
-  inspector: PhotoInspector<F>,
-  file: F,
-): Promise<{ readonly facts: PhotoFacts; readonly plan: PhotoUploadPlan }> => {
-  const facts = await inspector.inspect(file);
-  return { facts, plan: planPhotoUpload(facts) };
-};
-
-export type AddPosePhotoInput<F> = {
-  readonly file: F | null;
-  readonly altText: string;
-  readonly credit: string;
-  readonly rightsConfirmed: boolean;
-};
+export type AddPosePhotoInput<F> = PhotoFormInput<F>;
 
 /**
  * Adds a photo to a pose: every error of the form at once; the file checked, reduced when it is too heavy and the browser
@@ -67,22 +39,16 @@ export const addPosePhoto = async <F>(
   input: AddPosePhotoInput<F>,
   options: SendingOptions,
 ): Promise<Result<PosePhoto, AddPosePhotoError>> => {
-  const errors = checkPhotoInput({ ...input, hasFile: input.file !== null });
-  if (Object.keys(errors).length > 0 || input.file === null) return fail({ kind: 'invalid-input', errors });
-
-  const { plan } = await examinePhoto(ports.inspector, input.file);
-  if (plan.kind === 'refuse') return fail({ kind: 'file-refused', reason: plan.reason });
-  let file = input.file;
-  if (plan.kind === 'reduce') {
-    const reduced = await ports.reducer.reduce(input.file, plan.target);
-    if (reduced === null || (await ports.inspector.inspect(reduced)).size > maxPhotoBytes)
-      return fail({ kind: 'file-refused', reason: 'too-large' });
-    file = reduced;
-  }
-
+  const file = await preparePhotoFile(ports, input);
+  if (!file.ok) return file;
   const answer = await ports.gateway.addPhoto(
     poseId,
-    { file, altText: input.altText, credit: input.credit, rightsConfirmed: input.rightsConfirmed },
+    {
+      file: file.value,
+      altText: input.altText,
+      credit: input.credit,
+      rightsConfirmed: input.rightsConfirmed,
+    },
     options,
   );
   return answer.ok ? answer : fail(toError(answer.error));

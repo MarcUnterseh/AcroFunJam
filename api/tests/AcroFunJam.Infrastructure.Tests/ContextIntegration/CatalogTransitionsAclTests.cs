@@ -32,7 +32,7 @@ public sealed class CatalogTransitionsAclTests
         RetainedTransition.Create("Ninja Star", "advanced", "advanced", "Rotation complète.").Value!;
 
     private static CatalogPublisher Publisher(FakePublishTransition publishTransition) =>
-        new(new CatalogPublisherTests.FakePublishPose(), new CatalogPublisherTests.FakeRevisePose(), publishTransition);
+        new(new CatalogPublisherTests.FakePublishPose(), new CatalogPublisherTests.FakeRevisePose(), publishTransition, new CatalogPublisherTests.FakePublishPosePhoto());
 
     [Fact]
     public async Task PublishTransition_Should_PublishTheRetainedTransitionWithItsSource_When_TheCatalogAccepts()

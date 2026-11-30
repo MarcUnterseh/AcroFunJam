@@ -121,7 +121,7 @@ public sealed class EfTransitionVideosRepository(AcroFunJamDbContext context, Tr
             new VideoDimensions(record.Width, record.Height),
             VideoDuration.FromMilliseconds(record.DurationMs),
             PreparationOf(record),
-            new RightsConfirmation(new CatalogManagerId(record.RightsConfirmedBy), record.RightsConfirmedAt),
+            new RightsConfirmation(new ConfirmingAccountId(record.RightsConfirmedBy), record.RightsConfirmedAt),
             record.AdditionRank,
             record.AddedAt);
 

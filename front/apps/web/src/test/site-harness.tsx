@@ -81,6 +81,16 @@ import {
   type FlowGenerationFailure,
   type FlowGenerationGateway,
   type GeneratedFlow,
+  type MyPosePhotoProposal,
+  type PendingPhotoProposals,
+  type PendingPosePhotoProposal,
+  type PhotoAcceptance,
+  type PhotoAcceptanceOutcome,
+  type PhotoProposalFailure,
+  type PhotoProposalGateway,
+  type PhotoProposalOutcome,
+  type PhotoProposalReadFailure,
+  type WithdrawalFailure,
 } from '@acrofunjam/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
@@ -98,6 +108,7 @@ import { ContributionProvider } from '../contribution/ContributionContext';
 import { PoseRevisionProvider } from '../contribution/PoseRevisionContext';
 import { TransitionProposalProvider } from '../contribution/TransitionProposalContext';
 import { ValidationProvider } from '../contribution/ValidationContext';
+import { PhotoProposalProvider, type PhotoProposalPorts } from '../contribution/PhotoProposalContext';
 import { IdentityProvider } from '../identity/IdentityContext';
 import { routes } from '../routes';
 
@@ -287,6 +298,45 @@ export const aMyRevision = (overrides: Partial<MyPoseRevision> = {}): MyPoseRevi
   ...overrides,
 });
 
+/**
+ * A photo proposal pending validation (story 11): Alice proposes on 2 December 2026 a photo of Bird, « Bird vue de face »,
+ * credited « Lea Martin », Bird having 3 photos, unless stated otherwise.
+ */
+export const aPendingPhoto = (
+  overrides: Partial<PendingPosePhotoProposal> = {},
+): PendingPosePhotoProposal => ({
+  kind: 'pose-photo-proposal',
+  id: 'photo-proposal-bird',
+  pose: { id: 'pose-bird', name: 'Bird' },
+  photoCount: 3,
+  photo: { altText: 'Bird vue de face', credit: 'Lea Martin', width: 1200, height: 1600 },
+  preview: {
+    thumbnail: '/contribution/pose-photo-proposals/photo-proposal-bird/photo/thumbnail',
+    page: '/contribution/pose-photo-proposals/photo-proposal-bird/photo/page',
+    enlarged: '/contribution/pose-photo-proposals/photo-proposal-bird/photo/enlarged',
+  },
+  contributor: { email: 'alice@example.org', isYou: false },
+  submittedAt: new Date('2026-12-02T09:00:00Z'),
+  ...overrides,
+});
+
+/** A photo proposal of the requester (story 11): « Throne vu de profil », for Throne, pending unless stated otherwise. */
+export const aMyPhoto = (overrides: Partial<MyPosePhotoProposal> = {}): MyPosePhotoProposal => ({
+  kind: 'pose-photo-proposal',
+  id: 'photo-proposal-throne',
+  pose: { id: 'pose-throne', name: 'Throne' },
+  photo: { altText: 'Throne vu de profil', credit: 'Léa Martin', width: 1600, height: 1200 },
+  submittedAt: new Date('2026-12-02T09:00:00Z'),
+  status: { kind: 'pending' },
+  preview: {
+    thumbnail: '/contribution/pose-photo-proposals/photo-proposal-throne/photo/thumbnail',
+    page: '/contribution/pose-photo-proposals/photo-proposal-throne/photo/page',
+    enlarged: '/contribution/pose-photo-proposals/photo-proposal-throne/photo/enlarged',
+  },
+  removedFromPose: false,
+  ...overrides,
+});
+
 type Held<T> = T | 'held';
 type DecisionAnswer<T> = Result<T, DecisionFailure>;
 
@@ -337,6 +387,11 @@ export class FakeValidationGateway implements ValidationGateway {
   readonly transitionAcceptance = new Answers<DecisionAnswer<TransitionAcceptanceOutcome>>([
     ok({ name: 'Ninja Star', fromPose: star, toPose: star, adjusted: false }),
   ]);
+  /** Story 11: the acceptances of photos, answered as published unless stated otherwise. */
+  readonly photoAcceptance = new Answers<DecisionAnswer<PhotoAcceptanceOutcome>>([
+    ok({ pose: { id: 'pose-bird', name: 'Bird' }, adjusted: false }),
+  ]);
+  readonly acceptedPhotos: Array<{ id: string; kind: string; acceptance: PhotoAcceptance }> = [];
   countRequests = 0;
   readonly accepted: Array<{ id: string; kind: string; acceptance: Acceptance }> = [];
   readonly acceptedTransitions: Array<{ id: string; kind: string; acceptance: TransitionAcceptance }> = [];
@@ -363,6 +418,10 @@ export class FakeValidationGateway implements ValidationGateway {
   acceptTransitionProposal = ({ id, kind }: ProposalReference, acceptance: TransitionAcceptance) => {
     this.acceptedTransitions.push({ id, kind, acceptance });
     return this.transitionAcceptance.next();
+  };
+  acceptPhotoProposal = ({ id, kind }: ProposalReference, acceptance: PhotoAcceptance) => {
+    this.acceptedPhotos.push({ id, kind, acceptance });
+    return this.photoAcceptance.next();
   };
   rejectProposal = ({ id, kind }: ProposalReference, reason: RejectionReason) => {
     this.rejected.push({ id, kind, reason });
@@ -513,6 +572,44 @@ export class FakePosePhotos implements PosePhotosPorts {
       this.corrected.push({ poseId, photoId, ...texts });
       const result = await this.answer.next();
       return result.ok ? ok(aPosePhoto({ id: photoId, ...texts })) : result;
+    },
+  };
+}
+
+/**
+ * Story 11: the photo proposals (ADR 0042), the requests sent, answered in turn. A file is inspected as a JPEG of 2 MiB,
+ * 1600 × 1200, unless the test says otherwise; the contributor has 3 photos pending out of 10.
+ */
+export class FakePhotoProposals implements PhotoProposalPorts {
+  readonly proposed: Array<{
+    poseId: string;
+    file: File;
+    altText: string;
+    credit: string;
+    rightsConfirmed: boolean;
+  }> = [];
+  readonly withdrawn: string[] = [];
+  readonly proposeAnswer = new Answers<Result<PhotoProposalOutcome, PhotoProposalFailure>>([
+    ok({ status: 'pending' }),
+  ]);
+  readonly pending = new Answers<Result<PendingPhotoProposals, PhotoProposalReadFailure>>([
+    ok({ count: 3, max: 10 }),
+  ]);
+  readonly withdrawal = new Answers<Result<void, WithdrawalFailure>>([ok(undefined)]);
+  facts: PhotoFacts = { format: 'jpeg', size: 2 * 1024 * 1024, dimensions: { width: 1600, height: 1200 } };
+
+  readonly inspector: PhotoInspector<File> = { inspect: async () => this.facts };
+  readonly reducer: PhotoReducer<File> = { reduce: async (file) => file };
+  readonly gateway: PhotoProposalGateway<File> = {
+    proposePhoto: async (poseId, input, options) => {
+      this.proposed.push({ poseId, ...input });
+      options.onProgress?.(0.5);
+      return this.proposeAnswer.next();
+    },
+    countMyPendingPhotoProposals: () => this.pending.next(),
+    withdrawPhotoProposal: (id) => {
+      this.withdrawn.push(id);
+      return this.withdrawal.next();
     },
   };
 }
@@ -767,6 +864,7 @@ export const renderSite = (
     poseTagging = new FakePoseTaggingGateway(),
     photos = new FakePosePhotos(),
     videos = new FakeTransitionVideos(),
+    photoProposals = new FakePhotoProposals(),
     transitions = new FakeTransitionProposalGateway(),
     transitionStore = new MemoryTransitionInputStore(),
     flowGeneration = new FakeFlowGenerationGateway(),
@@ -787,6 +885,7 @@ export const renderSite = (
     poseTagging?: FakePoseTaggingGateway;
     photos?: FakePosePhotos;
     videos?: FakeTransitionVideos;
+    photoProposals?: FakePhotoProposals;
     transitions?: FakeTransitionProposalGateway;
     transitionStore?: MemoryTransitionInputStore;
     flowGeneration?: FakeFlowGenerationGateway;
@@ -805,21 +904,23 @@ export const renderSite = (
                 <PosePhotosProvider ports={photos}>
                   <TransitionVideosProvider ports={videos}>
                     <ContributionProvider gateway={contribution} store={store}>
-                      <ValidationProvider gateway={validation} store={decisionStore}>
-                        <PoseRevisionProvider gateway={revision} store={revisionStore}>
-                          <TransitionProposalProvider gateway={transitions} store={transitionStore}>
-                            <IdentityProvider
-                              gateway={gateway}
-                              memory={memory}
-                              forgetOnSignOut={[store, decisionStore, revisionStore, transitionStore]}
-                            >
-                              <FlowGenerationProvider gateway={flowGeneration}>
-                                <RouterProvider router={router} />
-                              </FlowGenerationProvider>
-                            </IdentityProvider>
-                          </TransitionProposalProvider>
-                        </PoseRevisionProvider>
-                      </ValidationProvider>
+                      <PhotoProposalProvider ports={photoProposals}>
+                        <ValidationProvider gateway={validation} store={decisionStore}>
+                          <PoseRevisionProvider gateway={revision} store={revisionStore}>
+                            <TransitionProposalProvider gateway={transitions} store={transitionStore}>
+                              <IdentityProvider
+                                gateway={gateway}
+                                memory={memory}
+                                forgetOnSignOut={[store, decisionStore, revisionStore, transitionStore]}
+                              >
+                                <FlowGenerationProvider gateway={flowGeneration}>
+                                  <RouterProvider router={router} />
+                                </FlowGenerationProvider>
+                              </IdentityProvider>
+                            </TransitionProposalProvider>
+                          </PoseRevisionProvider>
+                        </ValidationProvider>
+                      </PhotoProposalProvider>
                     </ContributionProvider>
                   </TransitionVideosProvider>
                 </PosePhotosProvider>
@@ -845,6 +946,7 @@ export const renderSite = (
     tagging,
     photos,
     videos,
+    photoProposals,
     transitions,
     transitionStore,
     flowGeneration,

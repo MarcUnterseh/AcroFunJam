@@ -13,4 +13,8 @@ public static class ContributionConcurrencyConflicts
 
     public static readonly ConcurrencyConflictError TransitionProposalDecided =
         new(typeof(TransitionProposalRecord), ContributionErrors.ProposalAlreadyDecided);
+
+    /// <summary>A photo proposal decided or withdrawn meanwhile (story 11, ADR 0042).</summary>
+    public static readonly ConcurrencyConflictError PosePhotoProposalDecided =
+        new(typeof(PosePhotoProposalRecord), ContributionErrors.ProposalAlreadyDecided);
 }

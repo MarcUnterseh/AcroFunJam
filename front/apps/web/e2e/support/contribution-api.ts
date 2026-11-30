@@ -82,6 +82,33 @@ export type SubmittedTransition = TransitionValues & {
   decision: TransitionDecision | null;
 };
 
+/** What became of a photo proposal (story 11); null while pending. */
+export type PhotoProposalDecision =
+  | {
+      kind: 'accepted';
+      altText: string | null;
+      credit: string;
+      message: string | null;
+      decidedAt: string;
+      /** The photo published in the simulated catalog, to tell whether it is still there. */
+      photoId: string;
+    }
+  | { kind: 'rejected'; reason: string; decidedAt: string }
+  | { kind: 'published-directly'; photoId: string };
+
+/** A photo proposal as the simulated API keeps it, pending or decided (story 11). */
+export type SubmittedPhotoProposal = {
+  id: string;
+  poseId: string;
+  altText: string | null;
+  credit: string;
+  width: number;
+  height: number;
+  contributorEmail: string;
+  submittedAt: string;
+  decision: PhotoProposalDecision | null;
+};
+
 export const poseFields = [
   'name',
   'baseDifficulty',
@@ -117,6 +144,10 @@ export class ContributionApi {
   readonly revisions: SubmittedRevision[] = [];
   /** Every transition proposal received (story 7), in the order of submission. */
   readonly transitions: SubmittedTransition[] = [];
+  /** Every photo proposal received (story 11), in the order of submission; a withdrawn one is removed. */
+  readonly photoProposals: SubmittedPhotoProposal[] = [];
+  /** Photo proposals withdrawn since (story 11): the dates of the next submissions still count them. */
+  withdrawnPhotoProposals = 0;
   private unreachable = false;
   /** Proposals received, as sent by the site. */
   readonly received: ProposePoseRequest[] = [];
@@ -170,8 +201,13 @@ export class ContributionApi {
   }
 
   /** One day apart, from 1 November 2026, proposals and revisions alike: the queue presents the oldest first. */
-  private nextSubmissionDate(): string {
-    const count = this.submitted.length + this.revisions.length + this.transitions.length;
+  nextSubmissionDate(): string {
+    const count =
+      this.submitted.length +
+      this.revisions.length +
+      this.transitions.length +
+      this.photoProposals.length +
+      this.withdrawnPhotoProposals;
     return new Date(Date.UTC(2026, 10, 1 + count, 9)).toISOString();
   }
 
@@ -226,6 +262,11 @@ export class ContributionApi {
 
   get pendingTransitions(): readonly SubmittedTransition[] {
     return this.transitions.filter((transition) => transition.decision === null);
+  }
+
+  /** Story 11: the photo proposals pending validation, the oldest first. */
+  get pendingPhotoProposals(): readonly SubmittedPhotoProposal[] {
+    return this.photoProposals.filter((proposal) => proposal.decision === null);
   }
 
   get pendingRevisions(): readonly SubmittedRevision[] {

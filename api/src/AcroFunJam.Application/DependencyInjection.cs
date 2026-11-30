@@ -1,3 +1,13 @@
+using AcroFunJam.Application.Catalog.PublishPosePhoto;
+using AcroFunJam.Application.Catalog.GetPhotoCounts;
+using AcroFunJam.Application.Catalog.GetPhotosFromProposals;
+using AcroFunJam.Application.Photos;
+using AcroFunJam.Application.Contribution.ProposePosePhoto;
+using AcroFunJam.Application.Contribution.AcceptPosePhotoProposal;
+using AcroFunJam.Application.Contribution.RejectPosePhotoProposal;
+using AcroFunJam.Application.Contribution.WithdrawPosePhotoProposal;
+using AcroFunJam.Application.Contribution.CountMyPendingPhotoProposals;
+using AcroFunJam.Application.Contribution.GetProposedPhotoRendition;
 using AcroFunJam.Application.Catalog;
 using AcroFunJam.Application.Catalog.AddTag;
 using AcroFunJam.Application.Catalog.ChangeTag;
@@ -119,6 +129,16 @@ public static class DependencyInjection
             GetPendingPoseProposalsCarryingTagHandler>();
         services.AddScoped<IQueryHandler<GetPendingPoseRevisionsCarryingTag, IReadOnlyList<PoseRevisionProposal>>,
             GetPendingPoseRevisionsCarryingTagHandler>();
+        // Story 11 (ADR 0042): the photo proposals.
+        services.AddScoped<ICommandHandler<PublishPosePhoto, PhotoId>, PublishPosePhotoHandler>();
+        services.AddScoped<IQueryHandler<GetPhotoCounts, IReadOnlyDictionary<PoseId, int>>, GetPhotoCountsHandler>();
+        services.AddScoped<IQueryHandler<GetPhotosFromProposals, IReadOnlyDictionary<SourceProposalId, PhotoSources>>, GetPhotosFromProposalsHandler>();
+        services.AddScoped<ICommandHandler<ProposePosePhoto, PosePhotoProposalDto>, ProposePosePhotoHandler>();
+        services.AddScoped<ICommandHandler<AcceptPosePhotoProposal, DecidedPosePhotoProposalDto>, AcceptPosePhotoProposalHandler>();
+        services.AddScoped<ICommandHandler<RejectPosePhotoProposal, DecidedPosePhotoProposalDto>, RejectPosePhotoProposalHandler>();
+        services.AddScoped<ICommandHandler<WithdrawPosePhotoProposal, PosePhotoProposalId>, WithdrawPosePhotoProposalHandler>();
+        services.AddScoped<IQueryHandler<CountMyPendingPhotoProposals, PendingPhotoProposalsCount>, CountMyPendingPhotoProposalsHandler>();
+        services.AddScoped<IQueryHandler<GetProposedPhotoRendition, Stream>, GetProposedPhotoRenditionHandler>();
         return services;
     }
 }

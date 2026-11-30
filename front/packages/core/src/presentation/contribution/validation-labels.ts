@@ -23,7 +23,7 @@ export const validationLabels = {
   shortTitle: 'À valider',
   signInContext: 'Connecte-toi pour accéder aux propositions à valider.',
   introduction:
-    "Vérifie chaque proposition de pose, de modification ou de transition : accepte-la, ajuste-la avant de l'accepter ou refuse-la.",
+    "Vérifie chaque proposition de pose, de modification, de transition ou de photo : accepte-la, ajuste-la avant de l'accepter ou refuse-la.",
   loading: 'Chargement des propositions…',
   loadingFailed: 'Impossible de charger les propositions. Vérifie ta connexion Internet, puis réessaie.',
   loadingOutdated: 'Impossible de charger les propositions : le site doit être mis à jour. Recharge la page.',
@@ -214,7 +214,9 @@ export type DecisionFailureKind =
   | 'unnamed-transition-already-in-catalog'
   | 'unnamed-transition-already-pending'
   | 'transition-pose-not-found'
-  | 'tags-not-in-list';
+  | 'tags-not-in-list'
+  | 'pose-photo-limit-reached'
+  | 'proposed-photo-missing';
 
 const nameRefusals = {
   'name-already-in-catalog': 'Une pose de ce nom existe déjà dans le catalogue.',
@@ -248,6 +250,12 @@ const decisionFailures: Readonly<Record<DecisionFailureKind, string>> = {
   'transition-pose-not-found':
     "Une des poses de cette transition n'est plus dans le catalogue : la transition ne peut pas être publiée. Refuse la proposition.",
   // Story 8: a retained tag left the list of tags meanwhile.
+  // Story 11: the pose of a photo reached 5 photos meanwhile (the card of a photo names the pose).
+  'pose-photo-limit-reached':
+    'La pose a atteint 5 photos entre-temps. Retire une photo de la pose, puis accepte de nouveau, ou refuse la proposition.',
+  // Story 11: the files of a pending photo are lost; it can only be rejected.
+  'proposed-photo-missing':
+    'Le fichier de cette photo est introuvable : elle ne peut pas être publiée. Refuse la proposition.',
   'tags-not-in-list':
     'Une étiquette retenue ne fait plus partie de la liste des étiquettes. Vérifie les étiquettes, puis publie de nouveau.',
 };

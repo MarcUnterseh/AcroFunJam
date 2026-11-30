@@ -8,6 +8,8 @@ import type { RevisionMessage } from '../../domain/contribution/revision-message
 import type { TransitionAdjustment } from '../../domain/contribution/transition-adjustment';
 import type { TransitionContent, TransitionPose } from '../../domain/contribution/transition-proposal';
 import type { ChoosableTag } from '../../domain/shared-kernel/tags';
+import type { PhotoSources } from '../../domain/shared-kernel/photo';
+import type { PhotoAdjustment, PhotoPose, ProposedPhoto } from '../../domain/contribution/photo-proposal';
 import type { TransitionPlaceTaken } from './TransitionProposalGateway';
 
 /** Who made a proposal: their address (null if the account no longer exists), and whether it is the requester. */
@@ -50,11 +52,26 @@ export type PendingTransitionProposal = {
   readonly submittedAt: Date;
 };
 
+/**
+ * A photo proposal pending validation (story 11, ADR 0042): its pose under its current name and how many photos it
+ * has (published only, P9), the proposed photo, and its sizes, shown to the validators only (P11).
+ */
+export type PendingPosePhotoProposal = {
+  readonly kind: 'pose-photo-proposal';
+  readonly id: string;
+  readonly pose: PhotoPose;
+  readonly photoCount: number;
+  readonly photo: ProposedPhoto;
+  readonly preview: PhotoSources;
+  readonly contributor: ProposalContributor;
+  readonly submittedAt: Date;
+};
+
 /** A proposal about a pose: a pose proposal or a revision, accepted with the adjustments of a pose. */
 export type PendingPoseOrRevision = PendingPoseProposal | PendingPoseRevision;
 
-/** An item of the validation queue: poses, revisions and transitions, mixed, the oldest first. */
-export type PendingProposal = PendingPoseOrRevision | PendingTransitionProposal;
+/** An item of the validation queue: poses, revisions, transitions and photos, mixed, the oldest first. */
+export type PendingProposal = PendingPoseOrRevision | PendingTransitionProposal | PendingPosePhotoProposal;
 
 /** Which proposal a decision is about: the API decides each kind at its own address. */
 export type ProposalReference = Pick<PendingProposal, 'kind' | 'id'>;
@@ -81,6 +98,15 @@ export type TransitionAcceptanceOutcome = {
   readonly toPose: TransitionPose;
   readonly adjusted: boolean;
 };
+
+/** What the validator sends to accept a photo (story 11): the adjusted texts only, and the optional note. */
+export type PhotoAcceptance = {
+  readonly adjustments: readonly PhotoAdjustment[];
+  readonly note: AdjustmentNote | null;
+};
+
+/** The photo published by an acceptance, as stated by the API: its pose, and whether it was adjusted. */
+export type PhotoAcceptanceOutcome = { readonly pose: PhotoPose; readonly adjusted: boolean };
 
 /** Why the API refused to show the queue or to decide, whatever the proposal. */
 export type AccessFailure =
@@ -110,7 +136,11 @@ export type DecisionFailure =
   /** A pose of the transition left the catalog meanwhile (story 7): it can only be rejected. */
   | { readonly kind: 'transition-pose-not-found' }
   /** Retained tags left the list of tags meanwhile (story 8, ADR 0034). */
-  | { readonly kind: 'tags-not-in-list' };
+  | { readonly kind: 'tags-not-in-list' }
+  /** The pose of a photo reached 5 photos meanwhile (story 11, P15): a photo must be removed first. */
+  | { readonly kind: 'pose-photo-limit-reached' }
+  /** The files of a pending photo are lost (story 11): it cannot be published, only rejected. */
+  | { readonly kind: 'proposed-photo-missing' };
 
 /** Port: the validation of proposals by the Contribution API (implemented by @acrofunjam/api-client). */
 export interface ValidationGateway {
@@ -125,6 +155,11 @@ export interface ValidationGateway {
     proposal: ProposalReference,
     acceptance: TransitionAcceptance,
   ): Promise<Result<TransitionAcceptanceOutcome, DecisionFailure>>;
+  /** Story 11: a photo is accepted at its own address, with the adjustments of a photo. */
+  acceptPhotoProposal(
+    proposal: ProposalReference,
+    acceptance: PhotoAcceptance,
+  ): Promise<Result<PhotoAcceptanceOutcome, DecisionFailure>>;
   rejectProposal(
     proposal: ProposalReference,
     reason: RejectionReason,

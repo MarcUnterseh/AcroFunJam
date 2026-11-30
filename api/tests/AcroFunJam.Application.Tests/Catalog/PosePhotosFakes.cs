@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Application.Catalog;
 using AcroFunJam.Domain.Catalog;
 using AcroFunJam.Domain.Common;
@@ -21,6 +22,17 @@ internal sealed class FakePosePhotosRepository : IPosePhotosRepository
         Task.FromResult<IReadOnlyDictionary<PoseId, PhotoId>>(Stored.Values
             .Where(p => poses.Contains(p.Id) && p.MainPhotoId is not null)
             .ToDictionary(p => p.Id, p => p.MainPhotoId!.Value));
+
+    public Task<IReadOnlyDictionary<PoseId, int>> CountsOf(IReadOnlyCollection<PoseId> poses, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyDictionary<PoseId, int>>(Stored.Values
+            .Where(p => poses.Contains(p.Id))
+            .ToDictionary(p => p.Id, p => p.InPresentationOrder().Count));
+
+    public Task<IReadOnlyDictionary<SourceProposalId, PhotoId>> PhotosFrom(IReadOnlyCollection<SourceProposalId> sources, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyDictionary<SourceProposalId, PhotoId>>(Stored.Values
+            .SelectMany(p => p.InPresentationOrder())
+            .Where(p => p.Source is { } source && sources.Contains(source))
+            .ToDictionary(p => p.Source!.Value, p => p.Id));
 
     public void Save(PosePhotos photos)
     {

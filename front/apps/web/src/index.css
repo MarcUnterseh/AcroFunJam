@@ -3241,7 +3241,11 @@ html {
 .no-flow > h2,
 .no-flow__message > h2 {
   margin: 0;
+  font-family: var(--afj-font-family-display);
   font-size: var(--afj-font-size-lg);
+  font-weight: var(--afj-font-weight-medium);
+  line-height: var(--afj-line-height-tight);
+  overflow-wrap: anywhere;
 }
 
 .no-flow p {
@@ -3261,6 +3265,21 @@ html {
 
 .no-flow .criteria-recap {
   justify-self: stretch;
+}
+
+/* panneau-sans-flow.md: the action full width on a phone, the width of its label beyond; padding xl beyond 40em. */
+.no-flow .form-actions .button {
+  width: 100%;
+}
+
+@media (width >= 40em) {
+  .no-flow {
+    padding: var(--afj-spacing-xl);
+  }
+
+  .no-flow .form-actions .button {
+    width: auto;
+  }
 }
 
 .no-flow__tips {
@@ -3535,8 +3554,13 @@ html {
   margin-bottom: var(--afj-spacing-sm);
 }
 
+/* A limit on arrival: 24 px between the title and the panel. */
+.photo-page h1 + .no-flow {
+  margin-top: calc(var(--afj-spacing-lg) - var(--afj-spacing-sm));
+}
+
 .photo-page__intro {
-  margin: 0 0 var(--afj-spacing-lg);
+  margin: 0 0 var(--afj-spacing-md);
   color: var(--afj-color-text-muted);
 }
 
@@ -3726,6 +3750,12 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: var(--afj-spacing-sm);
+}
+
+/* « Fermer » keeps its width: the title wraps instead. */
+.photo-viewer__header .button {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .photo-viewer__title {
@@ -4599,5 +4629,217 @@ html {
   .video__play-pill,
   .video__duration {
     border: var(--afj-size-border-width) solid CanvasText;
+  }
+}
+
+/* --- Story 11 « Proposer des photos d'une pose » (docs/design/ecrans/11-proposer-une-photo.md) --------------- */
+
+/* The charter of the photos, folded before the field « Photo » (rendered as the fold of the meanings). */
+.photo-charter__list {
+  display: grid;
+  gap: var(--afj-spacing-sm);
+  margin: var(--afj-spacing-xs) 0 0;
+  padding: var(--afj-spacing-md) var(--afj-spacing-md) var(--afj-spacing-md) calc(var(--afj-spacing-md) + var(--afj-spacing-lg));
+  background: var(--afj-color-surface-hover);
+  border-radius: var(--afj-radius-sm);
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text);
+}
+
+.photo-charter__list strong {
+  font-weight: var(--afj-font-weight-semibold);
+}
+
+.photo-page__intro p {
+  margin: 0;
+}
+
+.photo-page__intro p + p {
+  margin-top: var(--afj-spacing-xs);
+}
+
+.photo-charter {
+  margin-bottom: var(--afj-spacing-lg);
+}
+
+/* What AcroFunJam does with the photo, read before the box of the rights: an engagement, not a help. */
+.photo-usage {
+  margin: 0 0 var(--afj-spacing-sm);
+  padding: var(--afj-spacing-sm) var(--afj-spacing-md);
+  background: var(--afj-color-surface-hover);
+  border-radius: var(--afj-radius-sm);
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text);
+  overflow-wrap: anywhere;
+}
+
+.photo-usage a,
+.my-proposal__contact a {
+  color: var(--afj-color-primary);
+  text-decoration: underline;
+}
+
+.text-link {
+  color: var(--afj-color-primary);
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--afj-size-touch-target);
+  font-weight: var(--afj-font-weight-semibold);
+}
+
+/* The preview of a proposed photo: whole on the mat, capped in height. */
+.proposal-photo {
+  display: grid;
+  gap: var(--afj-spacing-xs);
+  margin: 0 0 var(--afj-spacing-md);
+  min-width: 0;
+}
+
+.proposal-photo__frame {
+  display: grid;
+  place-items: center;
+  background: var(--afj-color-photo-mat);
+  border-radius: var(--afj-radius-md);
+  overflow: hidden;
+}
+
+.proposal-photo__img {
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+
+.proposal-photo__img--review {
+  max-block-size: var(--afj-size-photo-review-max-height);
+}
+
+.proposal-photo__img--follow-up {
+  max-block-size: var(--afj-size-photo-follow-up-max-height);
+}
+
+.proposal-photo__unavailable {
+  display: grid;
+  place-items: center;
+  gap: var(--afj-spacing-xs);
+  min-block-size: calc(var(--afj-size-control) * 2);
+  padding: var(--afj-spacing-md);
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text-muted);
+}
+
+.proposal-photo__credit {
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.alt-text {
+  margin: 0 0 var(--afj-spacing-md);
+}
+
+.alt-text dt {
+  font-size: var(--afj-font-size-sm);
+  font-weight: var(--afj-font-weight-semibold);
+}
+
+.alt-text dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Last in its card (« Mes propositions »): the padding of the card is enough. */
+.proposal-card .alt-text:last-child {
+  margin-bottom: 0;
+}
+
+.alt-text__none,
+.proposal-card__room {
+  color: var(--afj-color-text-muted);
+}
+
+.proposal-card__room {
+  margin: 0 0 var(--afj-spacing-md);
+  font-size: var(--afj-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.proposal-card__maximum {
+  margin: 0;
+}
+
+.my-proposal__photo {
+  margin-top: var(--afj-spacing-md);
+  padding-top: var(--afj-spacing-md);
+  border-top: var(--afj-size-border-width) solid var(--afj-color-divider);
+}
+
+.my-proposal__published {
+  display: grid;
+  justify-items: start;
+}
+
+.my-proposal__contact {
+  margin: 0;
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.my-proposal__withdraw {
+  padding-top: var(--afj-spacing-md);
+  border-top: var(--afj-size-border-width) dashed var(--afj-color-divider);
+}
+
+/* The confirmation of the withdrawal, inside the card: on the background, without its own outline. */
+.my-proposal__withdraw .form-confirm {
+  background: var(--afj-color-background);
+  border-color: transparent;
+}
+
+/* The consequence under the question: a help, close to it. */
+.form-confirm p.form-confirm__text {
+  margin-top: calc(var(--afj-spacing-xs) - var(--afj-spacing-md));
+  font-size: var(--afj-font-size-sm);
+  font-weight: var(--afj-font-weight-regular);
+  color: var(--afj-color-text-muted);
+}
+
+/* « Signaler cette photo », in the foot of the enlargement of a pose: never in red. */
+.photo-viewer__report {
+  display: grid;
+}
+
+.photo-viewer__report .text-link {
+  font-size: var(--afj-font-size-sm);
+}
+
+.photo-viewer__report-address {
+  margin: 0;
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text-muted);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+@media (width >= 40em) {
+  /* A limit or the confirmation: the block is the only card, the page is not drawn as a panel. */
+  .photo-page--plain {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .proposal-photo__frame {
+    border: var(--afj-size-border-width) solid CanvasText;
+  }
+
+  .my-proposal__withdraw .form-confirm {
+    border-color: CanvasText;
+  }
+
+  .text-link {
+    color: LinkText;
   }
 }

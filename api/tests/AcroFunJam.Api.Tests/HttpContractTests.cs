@@ -100,6 +100,11 @@ public sealed class HttpContractTests(HttpContractTests.DevelopmentApi api) : IC
     [InlineData("/contribution/transition-proposals", "post", new[] { "201", "400", "401", "403", "404", "409" })]
     [InlineData("/contribution/transition-proposals/{id}/acceptance", "post", new[] { "200", "400", "401", "403", "404", "409", "422" })]
     [InlineData("/contribution/transition-proposals/{id}/rejection", "post", new[] { "200", "400", "401", "403", "404", "409" })]
+    [InlineData("/contribution/pose-photo-proposals", "post", new[] { "201", "400", "401", "403", "404", "409", "413", "429", "503" })]
+    [InlineData("/contribution/pose-photo-proposals/pending-count", "get", new[] { "200", "401", "403" })]
+    [InlineData("/contribution/pose-photo-proposals/{id}", "delete", new[] { "204", "401", "403", "404", "409" })]
+    [InlineData("/contribution/pose-photo-proposals/{id}/acceptance", "post", new[] { "200", "400", "401", "403", "404", "409", "422" })]
+    [InlineData("/contribution/pose-photo-proposals/{id}/rejection", "post", new[] { "200", "400", "401", "403", "404", "409" })]
     public async Task OpenApiDocument_Should_DescribeTheContributionOperations_When_TheyRequireASignedInPerson(
         string path, string method, string[] statuses)
     {

@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Domain.Contribution;
 using AcroFunJam.Domain.SharedKernel;
 
@@ -45,6 +46,23 @@ public sealed record PendingTransitionProposalDto(
     PoseName FromPoseName,
     PoseName ToPoseName,
     ProposedTransition Transition,
+    string? ContributorEmail,
+    bool IsYou,
+    DateTimeOffset SubmittedAt)
+    : PendingProposalDto(ContributorEmail, IsYou, SubmittedAt);
+
+/// <summary>
+/// A photo proposal of the validation queue (story 11, P12): its pose under its current name and how many photos it has now, the texts
+/// and the upright dimensions of the photo, and the addresses of its sizes (Q318: served only to whoever may see them).
+/// </summary>
+public sealed record PendingPosePhotoProposalDto(
+    PosePhotoProposalId Id,
+    PublishedPoseId Pose,
+    PoseName PoseName,
+    int PosePhotoCount,
+    ProposedPhoto Photo,
+    PhotoDimensions Dimensions,
+    PhotoSources Preview,
     string? ContributorEmail,
     bool IsYou,
     DateTimeOffset SubmittedAt)

@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Application.Catalog;
 using AcroFunJam.Application.Catalog.AddPosePhoto;
 using AcroFunJam.Application.Tests.Common;
@@ -50,7 +51,7 @@ public sealed class AddPosePhotoHandlerTests
         _storage.Files.Keys.ShouldBe([added.Id]);
         var photos = _photos.Stored[_bird.Id];
         photos.MainPhotoId.ShouldBe(added.Id);
-        photos.InPresentationOrder().Single().Rights.ShouldBe(new RightsConfirmation(Bruno, On21November));
+        photos.InPresentationOrder().Single().Rights.ShouldBe(new RightsConfirmation(Bruno.AsConfirmingAccount(), On21November));
         _lock.Locked.ShouldBe([_bird.Id]);
         _unitOfWork.Saves.ShouldBe(1);
     }
@@ -169,7 +170,7 @@ public sealed class AddPosePhotoHandlerTests
             var other = _photos.Stored[_bird.Id];
             other.Add(new PhotoId(Guid.NewGuid()),
                 PhotoFile.Accept(PhotoFormat.Jpeg, PhotoFileSize.Create(1).Value!, new PhotoDimensions(800, 800)).Value!,
-                AltText.Create("Bird").Value!, PhotoCredit.Create("Paul").Value!, new RightsConfirmation(Bruno, On21November), On21November);
+                AltText.Create("Bird").Value!, PhotoCredit.Create("Paul").Value!, new RightsConfirmation(Bruno.AsConfirmingAccount(), On21November), On21November);
         };
 
         var result = await Handler().Handle(Adding(), Ct);

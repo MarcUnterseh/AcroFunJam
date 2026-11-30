@@ -36,7 +36,7 @@ const durations: ReadonlyArray<{ category: string; detail?: string; duration: st
   { category: 'Tes propositions et les décisions des validateurs', duration: "Tant qu'AcroFunJam existe" },
   {
     category: 'La confirmation des droits sur une photo',
-    detail: 'compte et date',
+    detail: 'compte et date, aussi pour une photo proposée',
     duration: 'Aussi longtemps que la photo',
   },
   { category: 'Les photos', detail: 'crédit et texte alternatif', duration: "Jusqu'à leur retrait" },
@@ -106,9 +106,9 @@ export function PrivacyPolicyPage() {
         </p>
         <h3>Tes propositions</h3>
         <p>
-          Les poses, les modifications et les transitions que tu proposes sont gardées avec la décision prise,
-          pour savoir d&apos;où vient chaque élément du catalogue. Si tu supprimes ton compte, elles restent,
-          mais ne sont plus rattachées à ton adresse.
+          Les poses, les modifications, les transitions et les photos que tu proposes sont gardées avec la
+          décision prise, pour savoir d&apos;où vient chaque élément du catalogue. Si tu supprimes ton compte,
+          elles restent, mais ne sont plus rattachées à ton adresse.
         </p>{' '}
         <h3>Les photos</h3>
         <p>
@@ -120,6 +120,17 @@ export function PrivacyPolicyPage() {
           Quand une personne ajoute une photo, elle confirme que l&apos;auteur et chaque personne
           photographiée ont donné leur accord. AcroFunJam garde cette confirmation (le compte qui l&apos;a
           donnée et sa date), sans jamais l&apos;afficher.
+        </p>
+        <h3>Les photos proposées</h3>
+        <p>
+          Une photo proposée est gardée sans ses métadonnées. Elle est présentée seulement à son contributeur
+          et aux validateurs tant qu&apos;elle attend une validation, jamais aux autres visiteurs. Elle est
+          supprimée dès qu&apos;un validateur la refuse ou que son contributeur retire sa proposition.
+          Acceptée, elle devient une photo de la pose.
+        </p>
+        <p>
+          La confirmation des droits donnée en la proposant (le compte du contributeur et sa date) est gardée
+          aussi longtemps que la photo.
         </p>
         <h3>Les vidéos</h3>
         <p>

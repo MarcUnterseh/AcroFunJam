@@ -41,7 +41,7 @@ describe('page « Propositions à valider »', () => {
 
     const list = await within(screen.getByRole('main')).findByRole('list');
     expect(
-      screen.getByText(/^Vérifie chaque proposition de pose, de modification ou de transition/),
+      screen.getByText(/^Vérifie chaque proposition de pose, de modification, de transition ou de photo/),
     ).toBeInTheDocument();
     expect(
       screen.getByText('2 propositions en attente, de la plus ancienne à la plus récente'),

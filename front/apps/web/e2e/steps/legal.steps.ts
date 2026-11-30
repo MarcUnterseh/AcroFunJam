@@ -241,3 +241,34 @@ Then('la page mène à la politique de confidentialité avant le champ « Adress
   );
   expect(precedes).toBe(true);
 });
+
+// Story 11 « Proposer des photos d'une pose » (P24, Q328).
+Then(
+  "la politique de confidentialité indique qu'une photo proposée est gardée sans métadonnées, présentée seulement à son contributeur et aux validateurs tant qu'elle attend une validation, et supprimée dès son refus ou son retrait par le contributeur",
+  async ({ page }) => {
+    const section = new LegalPages(page).section('tes-donnees');
+    await expect(
+      section.getByRole('heading', { level: 3, name: 'Les photos proposées', exact: true }),
+    ).toBeVisible();
+    for (const words of [
+      'métadonnées',
+      'contributeur',
+      'validateurs',
+      'attend une validation',
+      'refus',
+      'retire',
+      'supprimée',
+    ])
+      await expect(section).toContainText(words);
+  },
+);
+
+Then(
+  'la politique de confidentialité indique que la confirmation des droits du contributeur est gardée aussi longtemps que la photo',
+  async ({ page }) => {
+    const row = new LegalPages(page).durationRow('La confirmation des droits sur une photo');
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(/proposée/);
+    await expect(row).toContainText(/aussi longtemps que la photo/i);
+  },
+);

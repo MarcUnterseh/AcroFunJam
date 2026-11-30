@@ -212,6 +212,21 @@ public sealed class PoseProposalSteps(People people, Deployment deployment, Scen
         "une pose de ce nom existe déjà dans le catalogue" => (HttpStatusCode.Conflict, "contribution.pose-name-already-in-catalog"),
         "une pose de ce nom est déjà en attente de validation" => (HttpStatusCode.Conflict, "contribution.pose-name-already-pending"),
         _ when UnknownLevel(reason) is not null => (HttpStatusCode.BadRequest, "pose.unknown-difficulty-level"),
+        // Story 11: a proposed photo follows the content rules of a photo (story 10) and the limits of its contributor.
+        "le fichier de la photo est obligatoire" => (HttpStatusCode.BadRequest, "photo.file-required"),
+        "le fichier n'est pas une photo JPEG, PNG, WebP ou HEIC" => (HttpStatusCode.BadRequest, "photo.format-not-accepted"),
+        "la photo dépasse 10 Mo" => (HttpStatusCode.RequestEntityTooLarge, "photo.too-large"),
+        "la photo doit mesurer au moins 800 pixels sur son plus petit côté" => (HttpStatusCode.BadRequest, "photo.too-small"),
+        "le texte alternatif est trop long" => (HttpStatusCode.BadRequest, "photo.alt-text-too-long"),
+        "le crédit de la photo est obligatoire" => (HttpStatusCode.BadRequest, "photo.credit-required"),
+        "le crédit doit nommer l'auteur de la photo" => (HttpStatusCode.BadRequest, "photo.credit-not-an-author"),
+        "il faut confirmer les droits sur la photo et l'accord des personnes photographiées" =>
+            (HttpStatusCode.BadRequest, "photo.rights-confirmation-required"),
+        "la pose a déjà 5 photos" => (HttpStatusCode.Conflict, "contribution.pose-photo-limit-reached"),
+        _ when reason.EndsWith(" a déjà 10 photos en attente de validation", StringComparison.Ordinal) =>
+            (HttpStatusCode.Conflict, "contribution.pending-photo-proposals-limit-reached"),
+        _ when reason.EndsWith(" a envoyé trop de photos en peu de temps", StringComparison.Ordinal) =>
+            (HttpStatusCode.TooManyRequests, "contribution.photo-sending-ceiling-reached"),
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Motif d'irrecevabilité inconnu."),
     };
 

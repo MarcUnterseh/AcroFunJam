@@ -24,7 +24,7 @@ public sealed class TransitionVideosTests
 
     private static VideoDescription? Description(string? text) => VideoDescription.Create(text).Value;
 
-    private static RightsConfirmation Rights() => RightsConfirmation.ForVideo(true, Bruno, Now).Value!;
+    private static RightsConfirmation Rights() => RightsConfirmation.ForVideo(true, Bruno.AsConfirmingAccount(), Now).Value!;
 
     private static PreparedVideo Prepared(double seconds = 12) =>
         new(new VideoDimensions(1280, 720), VideoDuration.FromMilliseconds((long)(seconds * 1000)));
@@ -234,15 +234,15 @@ public sealed class TransitionVideosTests
     [Fact]
     public void ForVideo_Should_KeepWhoConfirmedAndWhen_When_TheBoxIsTicked()
     {
-        var confirmation = RightsConfirmation.ForVideo(true, Bruno, Now).Value!;
+        var confirmation = RightsConfirmation.ForVideo(true, Bruno.AsConfirmingAccount(), Now).Value!;
 
-        confirmation.ConfirmedBy.ShouldBe(Bruno);
+        confirmation.ConfirmedBy.ShouldBe(Bruno.AsConfirmingAccount());
         confirmation.ConfirmedAt.ShouldBe(Now);
     }
 
     [Fact]
     public void ForVideo_Should_FailWithTheRightsConfirmationOfAVideo_When_TheBoxIsNotTicked()
     {
-        RightsConfirmation.ForVideo(false, Bruno, Now).Error.ShouldBe(VideoContentErrors.RightsConfirmationRequired);
+        RightsConfirmation.ForVideo(false, Bruno.AsConfirmingAccount(), Now).Error.ShouldBe(VideoContentErrors.RightsConfirmationRequired);
     }
 }

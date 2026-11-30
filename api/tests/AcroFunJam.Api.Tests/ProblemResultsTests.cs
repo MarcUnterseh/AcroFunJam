@@ -51,6 +51,13 @@ public sealed class ProblemResultsTests
         { CatalogErrors.TransitionNotFound, StatusCodes.Status404NotFound },
         { CatalogErrors.VideoNotFound, StatusCodes.Status404NotFound },
         { CatalogErrors.VideoLimitReached, StatusCodes.Status409Conflict },
+        // Story 11 (ADR 0042).
+        { ContributionErrors.PosePhotoLimitReached, StatusCodes.Status409Conflict },
+        { ContributionErrors.PendingPhotoProposalsLimitReached, StatusCodes.Status409Conflict },
+        { ContributionErrors.PhotoSendingCeilingReached, StatusCodes.Status429TooManyRequests },
+        { ContributionErrors.ProposedPhotoMissing, StatusCodes.Status409Conflict },
+        { PhotoContentErrors.TooLarge, StatusCodes.Status413PayloadTooLarge },
+        { ContributionErrors.ProposalNotFound, StatusCodes.Status404NotFound },
     };
 
     [Fact]

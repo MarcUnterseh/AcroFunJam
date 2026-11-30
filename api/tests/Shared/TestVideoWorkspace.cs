@@ -9,22 +9,36 @@ namespace AcroFunJam.TestSupport;
 /// </summary>
 internal static class TestVideoWorkspace
 {
-    /// <summary>Where the directories of the hosts of the tests are, in the temporary directory.</summary>
-    public static readonly string Root = Path.Combine(Path.GetTempPath(), "acrofunjam-test-hosts");
+    /// <summary>Where the directories of the hosts of the tests are, in the temporary directory, all processes together.</summary>
+    private static readonly string Hosts = Path.Combine(Path.GetTempPath(), "acrofunjam-test-hosts");
+
+    /// <summary>
+    /// The directory of this test process (its project and its process id): the test projects run in parallel, each only ever cleans
+    /// its own directories and the directories of earlier runs.
+    /// </summary>
+    public static readonly string Root = Path.Combine(
+        Hosts, $"{System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name ?? "tests"}-{Environment.ProcessId}-{Guid.NewGuid():N}");
 
     static TestVideoWorkspace()
     {
-        if (!Directory.Exists(Root)) return;
-        foreach (var old in new DirectoryInfo(Root).EnumerateDirectories().Where(d => d.CreationTimeUtc < DateTime.UtcNow.AddDays(-1)))
+        if (!Directory.Exists(Hosts)) return;
+        try
         {
-            try
+            foreach (var old in new DirectoryInfo(Hosts).EnumerateDirectories().Where(d => d.CreationTimeUtc < DateTime.UtcNow.AddDays(-1)))
             {
-                old.Delete(recursive: true);
+                try
+                {
+                    old.Delete(recursive: true);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    // In use, or deleted meanwhile by another test process: deleted by a later run.
+                }
             }
-            catch (IOException)
-            {
-                // In use: deleted by a later run.
-            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Another test process cleans at the same time.
         }
     }
 

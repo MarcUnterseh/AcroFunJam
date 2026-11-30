@@ -25,6 +25,10 @@ export const revisionPath = (poseId: string): string =>
 export const addPhotoPagePattern = '/poses/:id/ajouter-une-photo';
 export const addPhotoPath = (poseId: string): string => `${posePath(poseId)}/ajouter-une-photo`;
 
+/** Page « Proposer une photo » of a published pose (story 11), for a signed-in person who may propose. */
+export const proposePhotoPagePattern = '/poses/:id/proposer-une-photo';
+export const proposePhotoPath = (poseId: string): string => `${posePath(poseId)}/proposer-une-photo`;
+
 /**
  * Page « Ajouter une vidéo » of a published transition (story 12), for the validators and administrators only, opened from
  * a section of the page of a pose (« ?section=vers » for the transitions to it).

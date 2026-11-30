@@ -193,6 +193,15 @@ describe('decisionLabelsOf', () => {
 
 describe('decisionFailureLabel', () => {
   it.each([
+    // Story 11: the card of a photo names its pose (photoProposalCardLabels.limitReachedMeanwhile).
+    [
+      'pose-photo-limit-reached',
+      'La pose a atteint 5 photos entre-temps. Retire une photo de la pose, puis accepte de nouveau, ou refuse la proposition.',
+    ],
+    [
+      'proposed-photo-missing',
+      'Le fichier de cette photo est introuvable : elle ne peut pas être publiée. Refuse la proposition.',
+    ],
     [
       'unreachable',
       "Ta décision n'a pas pu être envoyée : impossible de joindre AcroFunJam. Vérifie ta connexion Internet, puis réessaie.",
@@ -353,7 +362,7 @@ describe('validationLabels', () => {
       title: 'Propositions à valider',
       shortTitle: 'À valider',
       introduction:
-        "Vérifie chaque proposition de pose, de modification ou de transition : accepte-la, ajuste-la avant de l'accepter ou refuse-la.",
+        "Vérifie chaque proposition de pose, de modification, de transition ou de photo : accepte-la, ajuste-la avant de l'accepter ou refuse-la.",
     });
   });
 

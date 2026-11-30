@@ -225,6 +225,9 @@ const toTransitionResponse = (
 export class MyProposalsApi {
   /** How many times the site asked for the proposals of the requester. */
   requests = 0;
+  /** Story 11: the photo proposals of the requester (set by the simulated photo proposals). */
+  photoProposalItems: (requester: string) => Array<{ submittedAt: string; item: MyProposalResponse }> =
+    () => [];
 
   constructor(
     private readonly context: BrowserContext,
@@ -259,6 +262,7 @@ export class MyProposalsApi {
           submittedAt: transition.submittedAt,
           item: toTransitionResponse(this.catalogApi, transition),
         })),
+      ...this.photoProposalItems(requester),
     ];
     const body: MyProposalsResponse = {
       proposals: items.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).map(({ item }) => item),

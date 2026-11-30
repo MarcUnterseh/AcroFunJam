@@ -62,7 +62,7 @@ public sealed class AddTransitionVideoHandlerTests
         _processor.Probed.ShouldBe(["upload.mp4"]);
         _storage.Originals.ShouldBe(new Dictionary<VideoId, string> { [added.Id] = "upload.mp4" });
         _queue.Jobs.ShouldBe([new VideoPreparationJob(added.Id, _popToBird.Id, 0)]);
-        _videos.Single(_popToBird.Id).Rights.ShouldBe(new RightsConfirmation(Bruno, On1December));
+        _videos.Single(_popToBird.Id).Rights.ShouldBe(new RightsConfirmation(Bruno.AsConfirmingAccount(), On1December));
         _lock.Locked.ShouldBe([_popToBird.Id]);
         _unitOfWork.Saves.ShouldBe(1);
     }
@@ -150,7 +150,7 @@ public sealed class AddTransitionVideoHandlerTests
             {
                 videos.Add(new VideoId(Guid.NewGuid()), VideoFile.Accept(VideoFormat.Mp4, VideoFileSize.Create(1).Value!,
                     new VideoDimensions(1920, 1080), VideoDuration.FromMilliseconds(12_000)).Value!, VideoCaption.Create($"Vue {n}").Value!,
-                    VideoCredit.Create("Léa Martin").Value!, null, RightsConfirmation.ForVideo(true, Bruno, On1December).Value!, On1December);
+                    VideoCredit.Create("Léa Martin").Value!, null, RightsConfirmation.ForVideo(true, Bruno.AsConfirmingAccount(), On1December).Value!, On1December);
             }
 
             _videos.Stored[_popToBird.Id] = videos;

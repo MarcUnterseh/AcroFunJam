@@ -278,13 +278,17 @@ describe('videoTransitionName', () => {
   it('should call an unnamed transition « la transition de … vers … », so that « à » and « de » read well', () => {
     const name = videoTransitionName({ name: null, from: 'Throne', to: 'Bird' });
 
-    expect(transitionVideoLabels.addVideoName(name)).toBe('Ajouter une vidéo à la transition de Throne vers Bird');
+    expect(transitionVideoLabels.addVideoName(name)).toBe(
+      'Ajouter une vidéo à la transition de Throne vers Bird',
+    );
     expect(transitionVideoLabels.removed(name)).toBe('Vidéo retirée de la transition de Throne vers Bird.');
   });
 
   it('should start the sentence of the maximum with a capital when the transition has no name', () => {
     const name = videoTransitionName({ name: null, from: 'Bird', to: 'Star' });
 
-    expect(transitionVideoLabels.maximumReached(name)).toMatch(/^La transition de Bird vers Star a déjà 3 vidéos/);
+    expect(transitionVideoLabels.maximumReached(name)).toMatch(
+      /^La transition de Bird vers Star a déjà 3 vidéos/,
+    );
   });
 });

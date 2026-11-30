@@ -88,7 +88,7 @@ export const Field = forwardRef<
 
 type TextAreaFieldProps = {
   readonly label: string;
-  readonly help?: string | undefined;
+  readonly help?: Help;
   readonly error?: string | undefined;
   readonly counter?: ReactNode;
 } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'aria-invalid' | 'aria-describedby'>;
@@ -103,8 +103,10 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
 ) {
   const generated = useId();
   const fieldId = id ?? generated;
+  const helps = helpsOf(help);
+  const helpIdsOfField = helpIds(fieldId, help);
   const describedBy =
-    [help && `${fieldId}-aide`, error && `${fieldId}-erreur`].filter(Boolean).join(' ') || undefined;
+    [...helpIdsOfField, error && `${fieldId}-erreur`].filter(Boolean).join(' ') || undefined;
   return (
     <div className="field">
       <label htmlFor={fieldId}>{label}</label>
@@ -116,11 +118,11 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
         aria-describedby={describedBy}
         {...textarea}
       />
-      {help && (
-        <p id={`${fieldId}-aide`} className="field__help">
-          {help}
+      {helps.map((text, index) => (
+        <p key={helpIdsOfField[index]} id={helpIdsOfField[index]} className="field__help">
+          {text}
         </p>
-      )}
+      ))}
       {counter}
       {error && (
         <p id={`${fieldId}-erreur`} className="field__error">

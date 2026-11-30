@@ -18,7 +18,7 @@ describe('myProposalsLabels', () => {
       signInContext: 'Connecte-toi pour accéder à tes propositions.',
       // Story 7 revises story 5: every kind of proposal is announced.
       introduction:
-        "Les poses, les modifications et les transitions que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
+        "Les poses, les modifications, les transitions et les photos que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
     });
   });
 
@@ -33,7 +33,7 @@ describe('myProposalsLabels', () => {
       reload: 'Recharger la page',
       emptyTitle: "Tu n'as encore rien proposé.",
       emptyText:
-        "Les poses, les modifications et les transitions que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
+        "Les poses, les modifications, les transitions et les photos que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
       proposePose: 'Proposer une pose',
     });
   });

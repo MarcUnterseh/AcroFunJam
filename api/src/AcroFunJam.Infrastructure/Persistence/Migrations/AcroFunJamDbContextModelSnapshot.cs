@@ -61,6 +61,10 @@ namespace AcroFunJam.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("rights_confirmed_by");
 
+                    b.Property<Guid?>("SourceProposalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_proposal_id");
+
                     b.Property<int>("Width")
                         .HasColumnType("integer")
                         .HasColumnName("width");
@@ -69,6 +73,11 @@ namespace AcroFunJam.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PoseId")
                         .HasDatabaseName("ix_photos_pose_id");
+
+                    b.HasIndex("SourceProposalId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_photos_source_proposal_id")
+                        .HasFilter("source_proposal_id IS NOT NULL");
 
                     b.ToTable("photos", "catalog", t =>
                         {
@@ -440,6 +449,146 @@ namespace AcroFunJam.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_videos_dimensions", "width > 0 AND height > 0");
 
                             t.HasCheckConstraint("ck_videos_preparation", "preparation IN ('in-preparation', 'ready', 'failed')");
+                        });
+                });
+
+            modelBuilder.Entity("AcroFunJam.Infrastructure.Persistence.Contribution.PhotoSendingRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("ContributorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contributor_id");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SentAt")
+                        .HasDatabaseName("ix_photo_sendings_sent_at");
+
+                    b.HasIndex("ContributorId", "SentAt")
+                        .HasDatabaseName("ix_photo_sendings_contributor_id_sent_at");
+
+                    b.ToTable("photo_sendings", "contribution");
+                });
+
+            modelBuilder.Entity("AcroFunJam.Infrastructure.Persistence.Contribution.PosePhotoProposalRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AdjustmentNote")
+                        .HasColumnType("text")
+                        .HasColumnName("adjustment_note");
+
+                    b.Property<string>("AltText")
+                        .HasColumnType("text")
+                        .HasColumnName("alt_text");
+
+                    b.Property<Guid>("ContributorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contributor_id");
+
+                    b.Property<string>("Credit")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("credit");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<Guid>("PoseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pose_id");
+
+                    b.Property<bool>("PublishedDirectly")
+                        .HasColumnType("boolean")
+                        .HasColumnName("published_directly");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("text")
+                        .HasColumnName("rejection_reason");
+
+                    b.Property<string>("RetainedAltText")
+                        .HasColumnType("text")
+                        .HasColumnName("retained_alt_text");
+
+                    b.Property<string>("RetainedCredit")
+                        .HasColumnType("text")
+                        .HasColumnName("retained_credit");
+
+                    b.Property<DateTimeOffset>("RightsConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rights_confirmed_at");
+
+                    b.Property<string>("Status")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubmittedAt")
+                        .HasDatabaseName("ix_pose_photo_proposals_pending_submitted_at")
+                        .HasFilter("status = 'pending'");
+
+                    b.HasIndex("ContributorId", "Status")
+                        .HasDatabaseName("ix_pose_photo_proposals_contributor_id_status");
+
+                    b.ToTable("pose_photo_proposals", "contribution", t =>
+                        {
+                            t.HasCheckConstraint("ck_pose_photo_proposals_adjustment_note", "adjustment_note IS NULL OR status = 'accepted'");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_adjustment_note_length", "char_length(adjustment_note) <= 500");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_alt_text", "alt_text <> '' AND char_length(alt_text) <= 200");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_credit", "credit <> '' AND char_length(credit) <= 100");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_decision", "(status = 'pending') = (decided_by IS NULL) AND (status = 'pending') = (decided_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_dimensions", "width > 0 AND height > 0");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_published_directly", "NOT published_directly OR (status = 'accepted' AND decided_by = contributor_id AND decided_at = submitted_at AND adjustment_note IS NULL AND (retained_alt_text, retained_credit) IS NOT DISTINCT FROM (alt_text, credit))");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_rejection_reason", "(status = 'rejected') = (rejection_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_rejection_reason_length", "char_length(rejection_reason) <= 500");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_retained_alt_text", "retained_alt_text <> '' AND char_length(retained_alt_text) <= 200");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_retained_credit", "retained_credit <> '' AND char_length(retained_credit) <= 100");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_retained_photo", "(status = 'accepted') = (retained_credit IS NOT NULL) AND (status = 'accepted' OR retained_alt_text IS NULL)");
+
+                            t.HasCheckConstraint("ck_pose_photo_proposals_status", "status IN ('pending', 'accepted', 'rejected')");
                         });
                 });
 

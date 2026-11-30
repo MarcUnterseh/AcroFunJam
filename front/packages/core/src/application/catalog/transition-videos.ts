@@ -10,7 +10,7 @@ import {
   type VideoUploadPlan,
 } from '../../domain/catalog/transition-videos';
 import { fail, type Result } from '../../domain/common/result';
-import type { SendingOptions } from './PosePhotosGateway';
+import type { SendingOptions } from '../photos/PhotoFilePort';
 import type {
   TransitionVideosFailure,
   TransitionVideosGateway,

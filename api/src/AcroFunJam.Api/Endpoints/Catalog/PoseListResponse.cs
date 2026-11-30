@@ -35,9 +35,6 @@ public sealed record PublishedPoseResponse(
 /// </summary>
 public sealed record PhotoResponse(Guid Id, string? AltText, string Credit, int Width, int Height, PhotoSourcesResponse Sources);
 
-/// <summary>The addresses of the generated sizes of a photo, under the origin of the API (ADR 0039).</summary>
-public sealed record PhotoSourcesResponse(string Thumbnail, string Page, string Enlarged);
-
 /// <summary>
 /// A published transition on the page of a pose (story 7, ADR 0030): the other pose under its current name (the end pose in
 /// <c>transitionsFrom</c>, the start pose in <c>transitionsTo</c>; the same pose for a washing machine).

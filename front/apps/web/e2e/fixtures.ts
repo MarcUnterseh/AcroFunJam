@@ -18,6 +18,7 @@ import { ContributionApi } from './support/contribution-api';
 import { IdentityApi } from './support/identity-api';
 import { MyProposalsApi } from './support/my-proposals-api';
 import { PhotoApi } from './support/photo-api';
+import { PhotoProposalApi } from './support/photo-proposal-api';
 import { PoseRevisionApi } from './support/pose-revision-api';
 import { TagApi } from './support/tag-api';
 import { TransitionApi } from './support/transition-api';
@@ -35,6 +36,7 @@ type Fixtures = {
   tagApi: TagApi;
   flowGenerationApi: FlowGenerationApi;
   photoApi: PhotoApi;
+  photoProposalApi: PhotoProposalApi;
   videoApi: VideoApi;
   addPhotoForm: AddPhotoForm;
   addVideoForm: AddVideoForm;
@@ -133,6 +135,19 @@ export const test = base.extend<Fixtures>({
   photoApi: [
     async ({ context, identityApi, catalogApi }, use) => {
       const api = new PhotoApi(context, identityApi, catalogApi);
+      await api.start();
+      await use(api);
+    },
+    { auto: true },
+  ],
+  photoProposalApi: [
+    async (
+      { context, identityApi, catalogApi, contributionApi, photoApi, validationApi, myProposalsApi },
+      use,
+    ) => {
+      const api = new PhotoProposalApi(context, identityApi, catalogApi, contributionApi, photoApi);
+      validationApi.photoProposalItems = (requester) => api.queueItems(requester);
+      myProposalsApi.photoProposalItems = (requester) => api.myItems(requester);
       await api.start();
       await use(api);
     },

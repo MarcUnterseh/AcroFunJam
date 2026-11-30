@@ -2,6 +2,8 @@ import type { AdjustmentNote } from './adjustment-note';
 import type { PoseAdjustment } from './pose-adjustment';
 import type { PoseName } from '../shared-kernel/pose-name';
 import type { PoseContent } from './pose-proposal';
+import type { PhotoSources } from '../shared-kernel/photo';
+import type { PhotoAdjustment, PhotoPose, ProposedPhoto } from './photo-proposal';
 import type { PoseValueChange } from './pose-revision';
 import type { RejectionReason } from './rejection-reason';
 import type { TransitionAdjustment } from './transition-adjustment';
@@ -67,5 +69,25 @@ export type MyTransitionProposal = {
   readonly status: MyProposalStatus<TransitionAdjustment>;
 };
 
-/** An item of « Mes propositions »: pose proposals, revisions and transitions, mixed, the most recent first. */
-export type MyProposal = MyPoseProposal | MyPoseRevision | MyTransitionProposal;
+/**
+ * A photo proposal of the requester (story 11, P19): the pose under its current name, and the photo, retained once
+ * accepted, proposed otherwise; its adjustments are those of a photo (alternative text, credit).
+ */
+export type MyPosePhotoProposal = {
+  readonly kind: 'pose-photo-proposal';
+  readonly id: string;
+  readonly pose: PhotoPose;
+  readonly photo: ProposedPhoto;
+  readonly submittedAt: Date;
+  readonly status: MyProposalStatus<PhotoAdjustment>;
+  /**
+   * The sizes of the photo to recognise it: the proposed photo while pending, the published one once accepted; null
+   * when rejected (deleted) or no longer presented on the page of the pose.
+   */
+  readonly preview: PhotoSources | null;
+  /** Accepted, then removed from the pose since by a validator. */
+  readonly removedFromPose: boolean;
+};
+
+/** An item of « Mes propositions »: poses, revisions, transitions and photos, mixed, the most recent first. */
+export type MyProposal = MyPoseProposal | MyPoseRevision | MyTransitionProposal | MyPosePhotoProposal;

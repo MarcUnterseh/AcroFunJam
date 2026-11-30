@@ -44,6 +44,29 @@ public sealed class EfPosePhotosRepository(AcroFunJamDbContext context, TrackedA
         return mains.ToDictionary(m => new PoseId(m.PoseId), m => new PhotoId(m.MainPhotoId!.Value));
     }
 
+    public async Task<IReadOnlyDictionary<PoseId, int>> CountsOf(IReadOnlyCollection<PoseId> poses, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(poses);
+        var ids = poses.Select(p => p.Value).ToList();
+        var counts = await context.Set<PhotoRecord>().AsNoTracking()
+            .Where(p => ids.Contains(p.PoseId))
+            .GroupBy(p => p.PoseId)
+            .Select(g => new { PoseId = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+        return counts.ToDictionary(c => new PoseId(c.PoseId), c => c.Count);
+    }
+
+    public async Task<IReadOnlyDictionary<SourceProposalId, PhotoId>> PhotosFrom(IReadOnlyCollection<SourceProposalId> sources, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        var ids = sources.Select(s => (Guid?)s.Value).ToList();
+        var photos = await context.Set<PhotoRecord>().AsNoTracking()
+            .Where(p => ids.Contains(p.SourceProposalId))
+            .Select(p => new { p.Id, p.SourceProposalId })
+            .ToListAsync(ct);
+        return photos.ToDictionary(p => new SourceProposalId(p.SourceProposalId!.Value), p => new PhotoId(p.Id));
+    }
+
     public void Save(PosePhotos photos)
     {
         ArgumentNullException.ThrowIfNull(photos);
@@ -87,6 +110,7 @@ public sealed class EfPosePhotosRepository(AcroFunJamDbContext context, TrackedA
         AddedAt = photo.AddedAt,
         RightsConfirmedBy = photo.Rights.ConfirmedBy.Value,
         RightsConfirmedAt = photo.Rights.ConfirmedAt,
+        SourceProposalId = photo.Source?.Value,
     };
 
     // Stored data always met the rules when written: breaking them now is a bug.
@@ -96,9 +120,10 @@ public sealed class EfPosePhotosRepository(AcroFunJamDbContext context, TrackedA
             StoredAltText(record),
             PhotoCredit.Create(record.Credit).Value ?? throw Invalid(record, "credit"),
             new PhotoDimensions(record.Width, record.Height),
-            new RightsConfirmation(new CatalogManagerId(record.RightsConfirmedBy), record.RightsConfirmedAt),
+            new RightsConfirmation(new ConfirmingAccountId(record.RightsConfirmedBy), record.RightsConfirmedAt),
             record.AdditionRank,
-            record.AddedAt);
+            record.AddedAt,
+            record.SourceProposalId is { } source ? new SourceProposalId(source) : null);
 
     private static AltText? StoredAltText(PhotoRecord record)
     {

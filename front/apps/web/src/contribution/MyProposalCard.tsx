@@ -5,6 +5,7 @@ import {
   submittedLine,
   type MyPoseRevision,
   type MyProposal,
+  type MyPosePhotoProposal,
 } from '@acrofunjam/core';
 import { useId } from 'react';
 import { PoseDetails } from '../catalog/PoseList';
@@ -19,7 +20,7 @@ const icons = { clock: 'clock', success: 'success', information: 'info' } as con
  * Status of a proposal (docs/design/composants/statut-proposition.md): a lasting state, not an alert; the icon is
  * coloured by the tone, the words stay in the colours of the text.
  */
-function MyProposalStatus({ proposal }: { readonly proposal: MyProposal }) {
+function MyProposalStatus({ proposal }: { readonly proposal: Exclude<MyProposal, MyPosePhotoProposal> }) {
   const status = myProposalStatusLabel(proposal.status, proposal.kind);
   return (
     <div className={`my-proposal-status my-proposal-status--${status.tone}`}>
@@ -66,7 +67,7 @@ function RevisionChanges({ revision }: { readonly revision: MyPoseRevision }) {
 }
 
 /** The title of a proposal of the requester: the pose, « Modification de <nom> », or the transition (story 7). */
-function MyProposalTitle({ proposal }: { readonly proposal: MyProposal }) {
+function MyProposalTitle({ proposal }: { readonly proposal: Exclude<MyProposal, MyPosePhotoProposal> }) {
   switch (proposal.kind) {
     case 'pose-revision':
       return (
@@ -98,7 +99,11 @@ function MyProposalTitle({ proposal }: { readonly proposal: MyProposal }) {
  * presents what changes in the pose rather than the pose. A transition (carte-transition.md, story 7) is titled by
  * its name and its poses, and presents the transition, retained once accepted, proposed otherwise.
  */
-export function MyProposalCard({ proposal }: { readonly proposal: MyProposal }) {
+export function MyProposalCard({
+  proposal,
+}: {
+  readonly proposal: Exclude<MyProposal, MyPosePhotoProposal>;
+}) {
   const titleId = useId();
   const submittedId = useId();
   const submitted = submittedLine(proposal.submittedAt);

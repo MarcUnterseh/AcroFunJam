@@ -13,6 +13,9 @@ public sealed class PgPosePhotosLock(AcroFunJamDbContext context) : IPosePhotosL
 {
     private const string LockKeyPrefix = "pose-photos:";
 
+    /// <summary>The key of the lock of the photos of a pose, also taken by Contribution for a photo proposal (ADR 0042).</summary>
+    internal static string LockKeyOf(Guid pose) => LockKeyPrefix + pose;
+
     public Task<Result<T>> Run<T>(PoseId pose, Func<CancellationToken, Task<Result<T>>> work, CancellationToken ct) =>
-        AdvisoryLocks.RunLocked(context, [LockKeyPrefix + pose.Value], work, ct);
+        AdvisoryLocks.RunLocked(context, [LockKeyOf(pose.Value)], work, ct);
 }

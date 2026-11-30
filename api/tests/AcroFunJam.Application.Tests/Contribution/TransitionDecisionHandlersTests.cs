@@ -193,7 +193,7 @@ public sealed class TransitionDecisionHandlersTests
         var pose = APendingProposal.Named("High Bird").By(Alice).SubmittedAt(Now.AddDays(-1)).Build();
         var handler = new GetPendingPoseProposalsHandler(
             new FakePendingPoseProposalsReader(pose), new FakePendingPoseRevisionsReader(), new FakeContributorEmails((Alice, "alice@example.org")),
-            new FakePendingTransitionProposalsReader(transition), _catalogPoses);
+            new FakePendingTransitionProposalsReader(transition), _catalogPoses, new FakePosePhotoProposalRepository(), new FakeCatalogPhotos(), new FakeProposedPhotoAddresses());
 
         var queue = (await handler.Handle(new GetPendingPoseProposals(Bruno.Id), Ct)).Value!;
 
@@ -212,7 +212,7 @@ public sealed class TransitionDecisionHandlersTests
             new TransitionProposalId(Guid.NewGuid()), new ContributorId(Guid.NewGuid()), StarToStar,
             ProposedTransition.Create(null, "beginner", "beginner", null).Value!, Now);
         var handler = new GetMyProposalsHandler(
-            new FakeMyPoseProposalsReader(), new FakeMyPoseRevisionsReader(), new FakeMyTransitionProposalsReader(transition, someoneElse), _catalogPoses);
+            new FakeMyPoseProposalsReader(), new FakeMyPoseRevisionsReader(), new FakeMyTransitionProposalsReader(transition, someoneElse), _catalogPoses, new FakePosePhotoProposalRepository(), new FakeCatalogPhotos(), new FakeProposedPhotoAddresses());
 
         var mine = (await handler.Handle(new GetMyProposals(Alice), Ct)).Value!;
 
@@ -226,7 +226,7 @@ public sealed class TransitionDecisionHandlersTests
     public async Task Count_Should_CountTheTransitions_When_SomeArePending()
     {
         var handler = new CountPendingPoseProposalsHandler(
-            new FakePendingPoseProposalsReader(), new FakePendingPoseRevisionsReader(), new FakePendingTransitionProposalsReader(APending(), APending(name: null)));
+            new FakePendingPoseProposalsReader(), new FakePendingPoseRevisionsReader(), new FakePendingTransitionProposalsReader(APending(), APending(name: null)), new FakePosePhotoProposalRepository());
 
         (await handler.Handle(new CountPendingPoseProposals(), Ct)).Value.ShouldBe(2);
     }

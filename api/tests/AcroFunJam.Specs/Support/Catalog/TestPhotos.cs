@@ -1,8 +1,11 @@
+using AcroFunJam.Application.Photos;
 using System.Text;
 using System.Text.RegularExpressions;
 using AcroFunJam.Application.Catalog;
+using AcroFunJam.Application.Contribution;
 using AcroFunJam.Domain.Catalog;
 using AcroFunJam.Domain.Common;
+using AcroFunJam.Domain.Contribution;
 using AcroFunJam.Domain.SharedKernel;
 
 namespace AcroFunJam.Specs.Support.Catalog;
@@ -125,5 +128,40 @@ public sealed class NoPosePhotos : IPosePhotosRepository
     public Task<IReadOnlyDictionary<PoseId, PhotoId>> MainPhotosOf(IReadOnlyCollection<PoseId> poses, CancellationToken ct) =>
         Task.FromResult<IReadOnlyDictionary<PoseId, PhotoId>>(new Dictionary<PoseId, PhotoId>());
 
+    public Task<IReadOnlyDictionary<PoseId, int>> CountsOf(IReadOnlyCollection<PoseId> poses, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyDictionary<PoseId, int>>(new Dictionary<PoseId, int>());
+
+    public Task<IReadOnlyDictionary<SourceProposalId, PhotoId>> PhotosFrom(IReadOnlyCollection<SourceProposalId> sources, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyDictionary<SourceProposalId, PhotoId>>(new Dictionary<SourceProposalId, PhotoId>());
+
     public void Save(PosePhotos photos) => throw new InvalidOperationException("Adding a photo needs the database (@Integration).");
+}
+
+/// <summary>In-memory storage of the sizes of the photos proposed, for a scenario (story 11, ADR 0042: RustFS is exercised by the integration tests).</summary>
+public sealed class ScenarioProposedPhotoStorage : IProposedPhotoStorage
+{
+    private readonly Dictionary<PosePhotoProposalId, PhotoRenditions> _files = [];
+
+    public Task Store(PosePhotoProposalId proposal, PhotoRenditions renditions, CancellationToken ct)
+    {
+        lock (_files) _files[proposal] = renditions;
+        return Task.CompletedTask;
+    }
+
+    public Task<PhotoRenditions?> Read(PosePhotoProposalId proposal, CancellationToken ct)
+    {
+        lock (_files) return Task.FromResult(_files.GetValueOrDefault(proposal));
+    }
+
+    public Task<Stream?> Open(PosePhotoProposalId proposal, PhotoRendition rendition, CancellationToken ct)
+    {
+        lock (_files)
+            return Task.FromResult<Stream?>(_files.TryGetValue(proposal, out var renditions) ? new MemoryStream(renditions.Of(rendition).Content.ToArray()) : null);
+    }
+
+    public Task Delete(PosePhotoProposalId proposal, CancellationToken ct)
+    {
+        lock (_files) _files.Remove(proposal);
+        return Task.CompletedTask;
+    }
 }

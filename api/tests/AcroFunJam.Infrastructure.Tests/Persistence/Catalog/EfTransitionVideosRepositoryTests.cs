@@ -51,7 +51,7 @@ public sealed class EfTransitionVideosRepositoryTests(PostgreSqlFixture database
         videos.Add(id, VideoFile.Accept(VideoFormat.QuickTime, VideoFileSize.Create(1).Value!, new VideoDimensions(1080, 1920),
                 VideoDuration.FromMilliseconds(12_345)).Value!,
             VideoCaption.Create(caption).Value!, VideoCredit.Create("Léa Martin").Value!, VideoDescription.Create(description).Value,
-            new RightsConfirmation(Bruno, Now), Now).IsSuccess.ShouldBeTrue();
+            new RightsConfirmation(Bruno.AsConfirmingAccount(), Now), Now).IsSuccess.ShouldBeTrue();
 
     /// <summary>Reads the stored videos of Pop to Bird in a new context, changes them and saves them, as a use case does.</summary>
     private async Task<AcroFunJam.Domain.Common.Result<bool>> Change(Action<TransitionVideos, PgVideoPreparationQueue> change)
@@ -104,7 +104,7 @@ public sealed class EfTransitionVideosRepositoryTests(PostgreSqlFixture database
         first.Dimensions.ShouldBe(new VideoDimensions(720, 1280));
         first.Duration.ShouldBe(VideoDuration.FromMilliseconds(12_345));
         first.Preparation.ShouldBe(VideoPreparation.InPreparation);
-        first.Rights.ShouldBe(new RightsConfirmation(Bruno, Now));
+        first.Rights.ShouldBe(new RightsConfirmation(Bruno.AsConfirmingAccount(), Now));
         first.AdditionRank.ShouldBe(1);
         first.AddedAt.ShouldBe(Now);
         stored[1].Description.ShouldBeNull();

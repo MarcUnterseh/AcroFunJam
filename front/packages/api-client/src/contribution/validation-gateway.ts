@@ -5,6 +5,7 @@ import {
   type AccessFailure,
   type DecisionFailure,
   type PendingProposal,
+  type PhotoAcceptance,
   type PoseAdjustment,
   type PoseContent,
   type PoseName,
@@ -20,10 +21,12 @@ import type { ApiClient } from '../client';
 import type { components } from '../generated/schema';
 import { isDifficultyCode } from '../shared-kernel/difficulty-codes';
 import { toChoosableTags, isTagList, toTagList } from '../shared-kernel/tag-reading';
+import { toPhotoSources, toPhotoTexts, toWholeNumber } from '../shared-kernel/photo-reading';
 import { toTransitionContent, toTransitionPose, transitionPlaceRefusals } from './transition-reading';
 
 type AcceptPoseProposalRequest = components['schemas']['AcceptPoseProposalRequest'];
 type AcceptTransitionProposalRequest = components['schemas']['AcceptTransitionProposalRequest'];
+type AcceptPosePhotoProposalRequest = components['schemas']['AcceptPosePhotoProposalRequest'];
 
 const isString = (value: unknown): value is string => typeof value === 'string';
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
@@ -111,10 +114,25 @@ const toPendingProposal = (item: unknown): PendingProposal | null => {
       if (!fromPose || !toPose || !transition) return null;
       return { kind: 'transition-proposal', ...common, fromPose, toPose, transition };
     }
+    case 'pose-photo-proposal': {
+      // Story 11: its pose under its current name, how many photos it has, the proposed photo and its sizes.
+      const pose = toPoseReference(item['pose']);
+      const photoCount = toWholeNumber(item['photoCount']);
+      const photo = toPhotoTexts(item);
+      const preview = toPhotoSources(item['preview']);
+      if (!pose || photoCount === null || !photo || !preview) return null;
+      return { kind: 'pose-photo-proposal', ...common, pose, photoCount, photo, preview };
+    }
     default:
       return null;
   }
 };
+
+/** A pose of the catalog by its identifier and its current name, or null when it cannot be read. */
+const toPoseReference = (value: unknown): { id: string; name: string } | null =>
+  isRecord(value) && isString(value['id']) && isString(value['name'])
+    ? { id: value['id'], name: value['name'] }
+    : null;
 
 const accessFailure = (status: number): AccessFailure => {
   // 401: visitor, expired session or deleted account (ADR 0018). 403: the role was withdrawn (Q16).
@@ -170,6 +188,10 @@ const decisionRefusals: Readonly<Record<string, DecisionFailure>> = {
   'contribution.to-pose-not-found': { kind: 'transition-pose-not-found' },
   // Story 8: retained tags left the list of tags meanwhile.
   'contribution.tag-not-in-list': { kind: 'tags-not-in-list' },
+  // Story 11: the pose of a photo reached 5 photos meanwhile (P15).
+  'contribution.pose-photo-limit-reached': { kind: 'pose-photo-limit-reached' },
+  // Story 11: the files of a pending photo are lost; it can only be rejected.
+  'contribution.proposed-photo-missing': { kind: 'proposed-photo-missing' },
 };
 
 // 401 and 403 whatever the code (session, deleted account, role withdrawn). The content rules (400 pose.*, the
@@ -212,6 +234,19 @@ const toTransitionRequest = ({ adjustments, note }: TransitionAcceptance): Accep
     note === null ? {} : { message: note },
   );
 
+/**
+ * The adjusted texts of a photo, as the contract names them (story 11): a removed alternative text is sent as an empty
+ * text (absent or null would keep the proposed one, ADR 0042).
+ */
+const toPhotoRequest = ({ adjustments, note }: PhotoAcceptance): AcceptPosePhotoProposalRequest =>
+  adjustments.reduce<AcceptPosePhotoProposalRequest>(
+    (request, adjustment) =>
+      adjustment.field === 'altText'
+        ? { ...request, altText: adjustment.retained ?? '' }
+        : { ...request, credit: adjustment.retained },
+    note === null ? {} : { message: note },
+  );
+
 /** A request that cannot reach the API (network down, server gone) is reported as such, whatever the call. */
 const unlessUnreachable = async <T, E>(
   call: () => Promise<Result<T, E>>,
@@ -235,6 +270,8 @@ const rejectionPath = ({ kind }: ProposalReference) => {
       return '/contribution/pose-revision-proposals/{id}/rejection';
     case 'transition-proposal':
       return '/contribution/transition-proposals/{id}/rejection';
+    case 'pose-photo-proposal':
+      return '/contribution/pose-photo-proposals/{id}/rejection';
     default:
       return '/contribution/pose-proposals/{id}/rejection';
   }
@@ -292,6 +329,21 @@ export const createValidationGateway = (client: ApiClient): ValidationGateway =>
       )
         return fail({ kind: 'outdated' });
       return ok({ name, fromPose, toPose, adjusted: data.adjusted });
+    }),
+
+  acceptPhotoProposal: (proposal, acceptance) =>
+    unlessUnreachable(async () => {
+      const { data, error, response } = await client.POST(
+        '/contribution/pose-photo-proposals/{id}/acceptance',
+        {
+          params: { path: { id: proposal.id } },
+          body: toPhotoRequest(acceptance),
+        },
+      );
+      if (!response.ok || !data) return fail(decisionFailure(response.status, error));
+      const pose = toPoseReference(data.pose);
+      if (!pose || typeof data.adjusted !== 'boolean') return fail({ kind: 'outdated' });
+      return ok({ pose, adjusted: data.adjusted });
     }),
 
   listTags: () =>

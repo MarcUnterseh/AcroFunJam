@@ -13,7 +13,7 @@ export const contactAddress = 'contact@acrofunjam.fr';
 export const contactMailto = `mailto:${contactAddress}`;
 
 /** Date of the last update of the legal pages: shown under their titles. */
-export const legalPagesUpdatedOn = { iso: '2026-11-27', label: '27 novembre 2026' } as const;
+export const legalPagesUpdatedOn = { iso: '2026-11-30', label: '30 novembre 2026' } as const;
 
 /**
  * The host of the site (LCEN, art. 6): IONOS SARL, which bills the server (invoice of 2026-11-26, Q270); its phone is

@@ -15,7 +15,11 @@ Given('AcroFunJam est de nouveau joignable', async ({ identityApi, catalogApi, c
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // The quoted sentences, whole: a message may only go on with complete sentences (an advice after a refusal).
-Then('le site indique « {} »', async ({ page }, text: string) => {
-  // The same sentence may also be announced in the status region of the site: the one shown comes first.
-  await expect(page.getByText(new RegExp(`^${escaped(text)}(?:\\s+[^\\s].*[.!?])?$`)).first()).toBeVisible();
+// « … » et « … »: two sentences, each shown (story 11, « Mes propositions » without any proposal).
+Then('le site indique « {} »', async ({ page }, texts: string) => {
+  for (const text of texts.split(' » et « '))
+    // The same sentence may also be announced in the status region of the site: the one shown comes first.
+    await expect(
+      page.getByText(new RegExp(`^${escaped(text)}(?:\\s+[^\\s].*[.!?])?$`)).first(),
+    ).toBeVisible();
 });

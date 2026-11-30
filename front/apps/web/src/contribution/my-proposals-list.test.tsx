@@ -64,7 +64,7 @@ describe('page « Mes propositions »', () => {
     await within(screen.getByRole('main')).findByRole('list');
     expect(
       screen.getByText(
-        "Les poses, les modifications et les transitions que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
+        "Les poses, les modifications, les transitions et les photos que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('2 propositions, de la plus récente à la plus ancienne')).toBeInTheDocument();
@@ -204,7 +204,7 @@ describe('page « Mes propositions »', () => {
     expect(await screen.findByText("Tu n'as encore rien proposé.")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Les poses, les modifications et les transitions que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
+        "Les poses, les modifications, les transitions et les photos que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
       ),
     ).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Proposer une pose' });

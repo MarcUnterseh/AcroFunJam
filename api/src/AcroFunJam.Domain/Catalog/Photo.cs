@@ -17,10 +17,14 @@ public sealed class Photo : Entity<PhotoId>
     public int AdditionRank { get; }
     public DateTimeOffset AddedAt { get; }
 
+    /// <summary>The proposal the photo was published from (story 11, ADR 0042); none for a photo added directly.</summary>
+    public SourceProposalId? Source { get; }
+
     private Photo(
         PhotoId id, AltText? altText, PhotoCredit credit, PhotoDimensions dimensions, RightsConfirmation rights, int additionRank,
-        DateTimeOffset addedAt) : base(id)
+        DateTimeOffset addedAt, SourceProposalId? source) : base(id)
     {
+        Source = source;
         AltText = altText;
         Credit = credit;
         Dimensions = dimensions;
@@ -29,13 +33,15 @@ public sealed class Photo : Entity<PhotoId>
         AddedAt = addedAt;
     }
 
-    internal static Photo New(PhotoId id, PhotoFile file, AltText? altText, PhotoCredit credit, RightsConfirmation rights, int rank, DateTimeOffset now) =>
-        new(id, altText, credit, file.Dimensions, rights, rank, now);
+    internal static Photo New(
+        PhotoId id, PhotoDimensions dimensions, AltText? altText, PhotoCredit credit, RightsConfirmation rights, int rank, DateTimeOffset now,
+        SourceProposalId? source) =>
+        new(id, altText, credit, dimensions, rights, rank, now, source);
 
     /// <summary>Restores a photo loaded from storage.</summary>
     public static Photo Rehydrate(
         PhotoId id, AltText? altText, PhotoCredit credit, PhotoDimensions dimensions, RightsConfirmation rights, int additionRank,
-        DateTimeOffset addedAt) => new(id, altText, credit, dimensions, rights, additionRank, addedAt);
+        DateTimeOffset addedAt, SourceProposalId? source = null) => new(id, altText, credit, dimensions, rights, additionRank, addedAt, source);
 
     /// <returns>Whether anything changed.</returns>
     internal bool Correct(AltText? altText, PhotoCredit credit)

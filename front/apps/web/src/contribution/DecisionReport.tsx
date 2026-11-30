@@ -1,5 +1,7 @@
 import {
   decisionReport,
+  photoDecisionReport,
+  type RecordedPhotoDecision,
   transitionDecisionReport,
   validationLabels,
   type RecordedDecision,
@@ -18,14 +20,17 @@ import { catalogPath } from '../paths';
 export function DecisionReport({
   recorded,
 }: {
-  readonly recorded: RecordedDecision | RecordedTransitionDecision;
+  readonly recorded: RecordedDecision | RecordedTransitionDecision | RecordedPhotoDecision;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
   // A transition is reported by its name and its poses (story 7).
+  // A photo is reported by its pose, with its place on it (story 11, UX-71).
   const { title: heading, text } =
     recorded.proposal === 'transition-proposal'
       ? transitionDecisionReport(recorded)
-      : decisionReport(recorded);
+      : recorded.proposal === 'pose-photo-proposal'
+        ? photoDecisionReport(recorded)
+        : decisionReport(recorded);
   const accepted = recorded.decision === 'accepted';
 
   useEffect(() => title.current?.focus(), []);
@@ -38,7 +43,7 @@ export function DecisionReport({
           {heading}
         </h2>
         {text && <p className="decision-report__text">{text}</p>}
-        {accepted && (
+        {accepted && recorded.proposal !== 'pose-photo-proposal' && (
           <Link to={catalogPath} className="decision-report__link">
             {validationLabels.seeCatalog}
           </Link>

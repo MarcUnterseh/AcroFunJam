@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Domain.Catalog;
 
 namespace AcroFunJam.Application.Catalog.GetPhotoRendition;

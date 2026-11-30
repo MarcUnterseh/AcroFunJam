@@ -141,7 +141,7 @@ public sealed class VideoFileEndpointTests(VideoFileEndpointTests.ApiWithAVideo 
                 [
                     Video.Rehydrate(Ready, VideoCaption.Create("Vue de face").Value!, VideoCredit.Create("Léa Martin").Value!, null,
                         new VideoDimensions(1280, 720), VideoDuration.FromMilliseconds(12_000), VideoPreparation.Ready,
-                        new RightsConfirmation(new CatalogManagerId(Guid.NewGuid()), DateTimeOffset.UnixEpoch), 1, DateTimeOffset.UnixEpoch),
+                        new RightsConfirmation(new ConfirmingAccountId(Guid.NewGuid()), DateTimeOffset.UnixEpoch), 1, DateTimeOffset.UnixEpoch),
                 ])
                 : null);
 

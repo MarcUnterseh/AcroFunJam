@@ -1,10 +1,11 @@
 using AcroFunJam.Domain.Common;
 using AcroFunJam.Domain.SharedKernel;
 
-namespace AcroFunJam.Application.Catalog;
+namespace AcroFunJam.Application.Photos;
 
 /// <summary>
-/// Port (ADR 0039): the processing of the images. It only finds the format and the dimensions (<see cref="Probe"/>): the domain
+/// Port (ADR 0039, generic since story 11, ADR 0042): the processing of the images, shared by the photos added to the catalog and the
+/// photos proposed. It only finds the format and the dimensions (<see cref="Probe"/>): the domain
 /// decides. <see cref="Render"/> turns the photo upright, removes every metadata and generates the sizes; the original file is
 /// never kept.
 /// </summary>
@@ -41,3 +42,6 @@ public sealed record PhotoRenditions(IReadOnlyList<RenderedPhoto> All)
 {
     public RenderedPhoto Of(PhotoRendition rendition) => All.Single(r => r.Rendition == rendition);
 }
+
+/// <summary>The addresses of the generated sizes of a photo.</summary>
+public sealed record PhotoSources(string Thumbnail, string Page, string Enlarged);

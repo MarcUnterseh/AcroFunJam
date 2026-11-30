@@ -7,6 +7,7 @@ import {
   type MyProposalStatus,
   type AdjustmentNote,
   type PoseAdjustment,
+  type PhotoAdjustment,
   type RejectionReason,
   type PoseName,
   type PoseValueChange,
@@ -19,6 +20,7 @@ import type { ApiClient } from '../client';
 import { tagIdsOf, toChoosableTags, isTagList, toTagList } from '../shared-kernel/tag-reading';
 import type { components } from '../generated/schema';
 import { isDifficultyCode } from '../shared-kernel/difficulty-codes';
+import { toPhotoSources, toPhotoTexts } from '../shared-kernel/photo-reading';
 import { toTransitionAdjustments, toTransitionContent, toTransitionPose } from './transition-reading';
 
 type ProposePoseRequest = components['schemas']['ProposePoseRequest'];
@@ -159,6 +161,20 @@ const toChanges = (changes: unknown): PoseValueChange[] | undefined => {
   return read.length > 0 ? read : undefined;
 };
 
+/** The adjusted texts of a photo (story 11), in the order of the form; undefined when unreadable or none. */
+const toPhotoAdjustments = (value: unknown): PhotoAdjustment[] | undefined => {
+  if (value === null || typeof value !== 'object') return undefined;
+  const { altText: alt, credit: cred } = value as { altText?: unknown; credit?: unknown };
+  const isOptionalText = (v: unknown): v is string | null => v === null || isString(v);
+  const altText = change(alt ?? null, isOptionalText);
+  const credit = change(cred ?? null, isString);
+  if (altText === undefined || credit === undefined) return undefined;
+  const read: PhotoAdjustment[] = [];
+  if (altText) read.push({ field: 'altText', ...altText });
+  if (credit) read.push({ field: 'credit', ...credit });
+  return read.length > 0 ? read : undefined;
+};
+
 type ItemOfMyProposals = { readonly kind?: unknown } & Record<string, unknown>;
 
 /**
@@ -214,6 +230,36 @@ const toMyProposal = (item: ItemOfMyProposals): MyProposal | undefined => {
         transition: content,
         submittedAt: new Date(transition.submittedAt),
         status: toStatus(transition, toTransitionAdjustments),
+      };
+    }
+    case 'pose-photo-proposal': {
+      // Story 11: the pose under its current name, the photo retained once accepted, and how to recognise it.
+      const pose = item['pose'];
+      const photo = toPhotoTexts(item);
+      const preview = item['preview'] === null ? null : toPhotoSources(item['preview']);
+      if (
+        typeof item['id'] !== 'string' ||
+        typeof pose !== 'object' ||
+        pose === null ||
+        !isString((pose as Record<string, unknown>)['id']) ||
+        !isString((pose as Record<string, unknown>)['name']) ||
+        !photo ||
+        preview === undefined ||
+        (item['preview'] !== null && preview === null) ||
+        !isBoolean(item['removedFromPose']) ||
+        !isDate(item['submittedAt'])
+      )
+        return undefined;
+      const { id, name } = pose as { id: string; name: string };
+      return {
+        kind: 'pose-photo-proposal',
+        id: item['id'],
+        pose: { id, name },
+        photo,
+        submittedAt: new Date(item['submittedAt']),
+        status: toStatus(item as unknown as DecidedItem, toPhotoAdjustments),
+        preview,
+        removedFromPose: item['removedFromPose'],
       };
     }
     default:

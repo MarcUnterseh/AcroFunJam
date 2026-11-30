@@ -27,8 +27,7 @@ public sealed class PosePhotoSteps(People people, RoleSetter roles, Deployment d
     /// <summary>« , avec le texte alternatif « … » et le crédit « … » », « , sans crédit »…, or nothing.</summary>
     private const string Details = "(.*)";
 
-    private const string DefaultAltText = "Photo de test";
-    private const string DefaultCredit = "Léa Martin";
+    private const string DefaultCredit = PhotoDetails.DefaultCredit;
 
     // --- Set-up ---------------------------------------------------------------------------------
 
@@ -39,15 +38,16 @@ public sealed class PosePhotoSteps(People people, RoleSetter roles, Deployment d
         responses.Last!.StatusCode.ShouldBe(HttpStatusCode.Created, await responses.Last.Content.ReadAsStringAsync());
     }
 
-    [Given(@"^la pose ""([^""]+)"" a déjà 5 photos$")]
-    public Task GivenThePoseHasAlreadyFivePhotos(string pose) => GivenThePoseHasAlreadyFivePhotosAmong(pose, null);
+    [Given(@"^la pose ""([^""]+)"" a déjà (\d+) photos$")]
+    public Task GivenThePoseHasAlreadySoManyPhotos(string pose, int count) => GivenThePoseHasAlreadySoManyPhotosAmong(pose, count, null);
 
-    [Given(@"^la pose ""([^""]+)"" a déjà 5 photos, dont « ([^»]+) »$")]
-    public async Task GivenThePoseHasAlreadyFivePhotosAmong(string pose, string? among)
+    /// <summary>Story 11: « la pose "Bird" a déjà 3 photos », « … 4 photos, dont « Bird vue de dessous » ».</summary>
+    [Given(@"^la pose ""([^""]+)"" a déjà (\d+) photos, dont « ([^»]+) »$")]
+    public async Task GivenThePoseHasAlreadySoManyPhotosAmong(string pose, int count, string? among)
     {
         var client = await Manager();
-        var altTexts = new[] { among ?? "Photo 1", "Photo 2", "Photo 3", "Photo 4", "Photo 5" };
-        foreach (var altText in altTexts) await Added(client, pose, "une photo JPEG de 1 Mo de 1600×1200", altText, DefaultCredit);
+        for (var n = 1; n <= count; n++)
+            await Added(client, pose, "une photo JPEG de 1 Mo de 1600×1200", n == 1 && among is not null ? among : $"Photo {n}", DefaultCredit);
     }
 
     [Given(@"^la pose ""([^""]+)"" a pour photos, dans cet ordre :$")]
@@ -254,7 +254,7 @@ public sealed class PosePhotoSteps(People people, RoleSetter roles, Deployment d
 
     private static Task<HttpResponseMessage> Add(HttpClient client, Guid pose, string file, string details)
     {
-        var (altText, credit, rights) = Parse(details);
+        var (altText, credit, rights) = PhotoDetails.Parse(details);
         return Send(client, pose, TestPhotoFiles.From(file), altText, credit, rights);
     }
 
@@ -267,31 +267,6 @@ public sealed class PosePhotoSteps(People people, RoleSetter roles, Deployment d
         form.Add(new StringContent(rights ? "true" : "false"), "rightsConfirmed");
         return await client.PostAsync(new Uri($"/catalog/poses/{pose}/photos", UriKind.Relative), form);
     }
-
-    /// <summary>The texts and the confirmation of an addition, from the end of the step (defaults otherwise).</summary>
-    private static (string? AltText, string? Credit, bool Rights) Parse(string details)
-    {
-        string? altText = DefaultAltText;
-        string? credit = DefaultCredit;
-        var rights = true;
-        var altTextGiven = System.Text.RegularExpressions.Regex.Match(details, "le texte alternatif «(.*?)»(?: et|$)");
-        if (altTextGiven.Success) altText = Unquoted(altTextGiven.Groups[1].Value);
-        var creditGiven = System.Text.RegularExpressions.Regex.Match(details, "le crédit «(.*?)»$");
-        if (creditGiven.Success) credit = Unquoted(creditGiven.Groups[1].Value);
-        if (System.Text.RegularExpressions.Regex.Match(details, @"un texte alternatif de (\d+) caractères") is { Success: true } longAlt)
-            altText = new string('a', int.Parse(longAlt.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
-        if (System.Text.RegularExpressions.Regex.Match(details, @"un crédit de (\d+) caractères") is { Success: true } longCredit)
-            credit = new string('l', int.Parse(longCredit.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture));
-        if (details.Contains("sans texte alternatif", StringComparison.Ordinal)) altText = null;
-        if (details.Contains("un texte alternatif fait seulement d'espaces", StringComparison.Ordinal)) altText = "     ";
-        if (details.Contains("sans crédit", StringComparison.Ordinal)) credit = null;
-        if (details.Contains("sans cocher la case des droits", StringComparison.Ordinal)) rights = false;
-        return (altText, credit, rights);
-    }
-
-    /// <summary>« Léa Martin » is written with a space on each side of the text inside the quotes.</summary>
-    private static string Unquoted(string quoted) =>
-        quoted.StartsWith(' ') && quoted.EndsWith(' ') && !quoted.StartsWith("  ", StringComparison.Ordinal) ? quoted[1..^1] : quoted;
 
     private static string[] Quoted(string list) =>
         [.. System.Text.RegularExpressions.Regex.Matches(list, "« ([^»]+) »").Select(m => m.Groups[1].Value)];

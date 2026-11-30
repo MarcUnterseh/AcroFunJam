@@ -72,6 +72,9 @@ export class ValidationApi {
   readonly decisions: SentDecision[] = [];
   /** How many times the site asked for the count of pending proposals. */
   countRequests = 0;
+  /** Story 11: the pending photo proposals of the queue (set by the simulated photo proposals). */
+  photoProposalItems: (requester: string) => Array<{ submittedAt: string; item: PendingProposalResponse }> =
+    () => [];
 
   constructor(
     private readonly context: BrowserContext,
@@ -159,7 +162,7 @@ export class ValidationApi {
       item: this.pendingTransition(transition, contributor(transition.contributorEmail)),
     }));
     const body: ValidationQueueResponse = {
-      proposals: [...proposals, ...revisions, ...transitions]
+      proposals: [...proposals, ...revisions, ...transitions, ...this.photoProposalItems(requester)]
         .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
         .map(({ item }) => item),
     };
@@ -225,7 +228,8 @@ export class ValidationApi {
       count:
         this.queue.length +
         this.contributionApi.pendingRevisions.length +
-        this.contributionApi.pendingTransitions.length,
+        this.contributionApi.pendingTransitions.length +
+        this.contributionApi.pendingPhotoProposals.length,
     };
     return route.fulfill({ json: body });
   }

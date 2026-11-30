@@ -87,9 +87,17 @@ Given(
 );
 
 Given(
-  /^(\S+) a ajouté à la pose "([^"]+)" (une photo \S+ de [\d,]+ Mo de \d+×\d+), avec le texte alternatif « ([^»]+) » et le crédit « ([^»]+) »$/,
-  async ({ photoApi }, _who: string, pose: string, file: string, altText: string, credit: string) => {
-    photoApi.add(pose, { altText, credit, ...dimensionsNamed(file) });
+  // Story 11: « Paul a ajouté depuis à la pose … » (while the page is open), with or without a credit stated.
+  /^(\S+) a ajouté (?:depuis )?à la pose "([^"]+)" (une photo \S+ de [\d,]+ Mo de \d+×\d+), avec le texte alternatif « ([^»]+) »(?: et le crédit « ([^»]+) »)?$/,
+  async (
+    { photoApi },
+    _who: string,
+    pose: string,
+    file: string,
+    altText: string,
+    credit: string | undefined,
+  ) => {
+    photoApi.add(pose, { altText, credit: credit ?? 'Hugo Bernard', ...dimensionsNamed(file) });
   },
 );
 

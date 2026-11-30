@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Application.Catalog;
 using AcroFunJam.Domain.SharedKernel;
 using AcroFunJam.Infrastructure.Photos;

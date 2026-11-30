@@ -1,3 +1,4 @@
+using AcroFunJam.Api.Endpoints.Common;
 using System.Text;
 using AcroFunJam.Api.Endpoints.Catalog;
 using AcroFunJam.Domain.SharedKernel;

@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using System.Security.Claims;
 using AcroFunJam.Api.Authorization;
 using AcroFunJam.Api.Endpoints.Common;
@@ -152,10 +153,4 @@ internal sealed class ApiPhotoAddresses : IPhotoAddresses
 {
     public PhotoSources Of(PhotoId photo) => new(
         $"/catalog/photos/{photo.Value}/thumbnail", $"/catalog/photos/{photo.Value}/page", $"/catalog/photos/{photo.Value}/enlarged");
-}
-
-/// <summary>The limit of the body of a request, for one endpoint (ADR 0039).</summary>
-internal sealed class RequestSizeLimitMetadata(long limit) : IRequestSizeLimitMetadata
-{
-    public long? MaxRequestBodySize => limit;
 }

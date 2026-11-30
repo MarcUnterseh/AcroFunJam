@@ -1,5 +1,4 @@
-import type { PhotoDimensions } from '../../domain/catalog/pose-photos';
-import { maxPhotosPerPose } from '../../domain/catalog/pose-photos';
+import { maxPhotosPerPose, type PhotoDimensions } from '../../domain/shared-kernel/photo';
 
 // Story 10 « Photos des poses » (UX-15 to UX-29, decouverte.md): the texts of the photos, shared by the site and the
 // application (ADR 0021). Never « image », « média », « illustration », « auteur », « supprimer ».
@@ -22,6 +21,9 @@ export const posePhotoLabels = {
   previous: 'Photo précédente',
   next: 'Photo suivante',
   unavailable: 'Photo indisponible.',
+  // Story 11 (P25, Q330): reporting a photo from its enlargement, by e-mail, without an account.
+  report: 'Signaler cette photo',
+  reportAddress: (address: string) => `Par e-mail à ${address}`,
   // Managing a photo (validators and administrators).
   chooseAsMain: 'Choisir comme photo principale',
   chooseAsMainName: (altText: string) => `Choisir comme photo principale : ${altText}`,
@@ -208,3 +210,40 @@ export const photoManagementErrorMessage = (error: PhotoErrorShape, pose: string
       return photoErrorMessage(error, pose);
   }
 };
+
+/**
+ * The message prepared by « Signaler cette photo » (story 11, P25, UX-66): titled by the rank of the photo, its body
+ * designates the photo on the site (the page of its pose and its rank, to find it as the visitor saw it) and in a
+ * stable way (the address of its file, its alternative text, its credit; the rank changes when a photo is removed or
+ * becomes the main one), then invites to describe the problem.
+ */
+export const photoReport = ({
+  rank,
+  count,
+  pose,
+  url,
+  pageUrl,
+  altText,
+  credit,
+}: {
+  readonly rank: number;
+  /** How many photos the pose has. */
+  readonly count: number;
+  readonly pose: string;
+  /** The address of the file of the enlarged photo. */
+  readonly url: string;
+  /** The address of the page of the pose. */
+  readonly pageUrl: string;
+  readonly altText: string | null;
+  readonly credit: string;
+}): { readonly subject: string; readonly body: string } => ({
+  subject: `Signalement de la photo ${rank} de ${pose}`,
+  body: [
+    `Photo : photo ${rank} sur ${count} de la page ${pageUrl}`,
+    `Fichier : ${url}`,
+    `Texte alternatif : ${altText ?? 'aucun'}`,
+    `Crédit : ${credit}`,
+    '',
+    'Ce qui pose problème : ',
+  ].join('\n'),
+});

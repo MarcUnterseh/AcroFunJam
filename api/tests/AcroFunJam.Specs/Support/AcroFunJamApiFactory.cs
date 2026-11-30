@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Application.Catalog;
 using AcroFunJam.Application.Catalog.ListPublishedPoses;
 using AcroFunJam.Specs.Support.Catalog;
@@ -47,6 +48,8 @@ public sealed class AcroFunJamApiFactory(CatalogTestData catalog, ScenarioClock 
             services.AddSingleton<IPhotoProcessor, ScenarioPhotoProcessor>();
             services.RemoveAll<IPhotoStorage>();
             services.AddSingleton<IPhotoStorage, ScenarioPhotoStorage>();
+            services.RemoveAll<AcroFunJam.Application.Contribution.IProposedPhotoStorage>();
+            services.AddSingleton<AcroFunJam.Application.Contribution.IProposedPhotoStorage, ScenarioProposedPhotoStorage>();
 
             // The same for the videos (ADR 0041): the integration tests exercise ffmpeg, ffprobe and RustFS.
             services.RemoveAll<IVideoProcessor>();

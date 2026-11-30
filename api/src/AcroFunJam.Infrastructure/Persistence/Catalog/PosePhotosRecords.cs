@@ -34,4 +34,7 @@ public sealed class PhotoRecord
     public Guid RightsConfirmedBy { get; set; }
 
     public DateTimeOffset RightsConfirmedAt { get; set; }
+
+    /// <summary>The photo proposal it was published from (story 11, ADR 0042), without a foreign key towards the contribution schema.</summary>
+    public Guid? SourceProposalId { get; set; }
 }

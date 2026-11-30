@@ -1,5 +1,6 @@
 import {
   myProposalsLabels,
+  proposePhotoLabels,
   proposalLabels,
   revisionLabels,
   transitionProposalLabels,
@@ -14,6 +15,7 @@ import { PosePageRoute } from './catalog/PosePageRoute';
 import { TagsPage } from './catalog/TagsPage';
 import { FlowGeneratorPage } from './flow-generation/FlowGeneratorPage';
 import { MyProposalsPage } from './contribution/MyProposalsPage';
+import { ProposePhotoPage } from './contribution/ProposePhotoPage';
 import { ProposePosePage } from './contribution/ProposePosePage';
 import { ProposeRevisionPage } from './contribution/ProposeRevisionPage';
 import { ProposeTransitionPage } from './contribution/ProposeTransitionPage';
@@ -32,6 +34,7 @@ import {
   myProposalsPath,
   posePagePattern,
   privacyPolicyPath,
+  proposePhotoPagePattern,
   proposePosePath,
   registrationPagePath,
   revisionPagePattern,
@@ -50,10 +53,11 @@ const signInContexts: Readonly<Record<string, string>> = {
   [myProposalsPath]: myProposalsLabels.signInContext,
 };
 
-/** The forms of a pose (stories 6 and 7), by the pattern of their path. */
+/** The forms of a pose (stories 6, 7 and 11), by the pattern of their path. */
 const poseFormContexts: ReadonlyArray<readonly [string, string]> = [
   [revisionPagePattern, revisionLabels.signInContext],
   [transitionProposalPagePattern, transitionProposalLabels.signInContext],
+  [proposePhotoPagePattern, proposePhotoLabels.signInContext],
 ];
 
 const signInContextOf = (returnPath: string): string | undefined => {
@@ -74,6 +78,7 @@ export const routes = (extra?: ReactNode): RouteObject[] => [
       { path: posePagePattern, element: <PosePageRoute /> },
       { path: addPhotoPagePattern, element: <AddPhotoPage />, handle: ownSessionNotice },
       { path: addVideoPagePattern, element: <AddVideoPage />, handle: ownSessionNotice },
+      { path: proposePhotoPagePattern, element: <ProposePhotoPage />, handle: ownSessionNotice },
       { path: tagsPath, element: <TagsPage /> },
       { path: flowGeneratorPath, element: <FlowGeneratorPage /> },
       { path: legalNoticePath, element: <LegalNoticePage /> },

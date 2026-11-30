@@ -9,6 +9,7 @@ import {
   photoManagementErrorMessage,
   photoDescription,
   photoFileSummary,
+  photoReport,
   posePhotoLabels as labels,
   removalConsequenceText,
 } from './photo-labels';
@@ -152,4 +153,63 @@ describe('photoManagementErrorMessage', () => {
       expect(photoManagementErrorMessage(error, 'Bird')).toBe(text);
     },
   );
+});
+
+// Story 11 (P25, Q330, UX-66): reporting a photo by a message prepared to the contact address, without an account.
+describe('photoReport', () => {
+  it('should title the message after the rank of the photo and its pose', () => {
+    expect(
+      photoReport({
+        rank: 2,
+        pose: 'Bird',
+        url: 'https://acrofunjam.fr/catalog/photos/p2/enlarged',
+        pageUrl: 'https://acrofunjam.fr/poses/bird',
+        count: 3,
+        altText: null,
+        credit: 'Hugo Bernard',
+      }).subject,
+    ).toBe('Signalement de la photo 2 de Bird');
+  });
+
+  it('should designate the photo in a stable way, then invite to describe the problem', () => {
+    expect(
+      photoReport({
+        rank: 2,
+        pose: 'Bird',
+        url: 'https://acrofunjam.fr/catalog/photos/p2/enlarged',
+        pageUrl: 'https://acrofunjam.fr/poses/bird',
+        count: 3,
+        altText: 'Bird vue de face',
+        credit: 'Hugo Bernard',
+      }).body,
+    ).toBe(
+      [
+        'Photo : photo 2 sur 3 de la page https://acrofunjam.fr/poses/bird',
+        'Fichier : https://acrofunjam.fr/catalog/photos/p2/enlarged',
+        'Texte alternatif : Bird vue de face',
+        'Crédit : Hugo Bernard',
+        '',
+        'Ce qui pose problème : ',
+      ].join('\n'),
+    );
+  });
+
+  it('should say « aucun » for a photo without alternative text', () => {
+    expect(
+      photoReport({
+        rank: 1,
+        pose: 'Bird',
+        url: 'u',
+        pageUrl: 'p',
+        count: 1,
+        altText: null,
+        credit: 'Hugo Bernard',
+      }).body,
+    ).toContain('Texte alternatif : aucun');
+  });
+
+  it('should name the link and give the address next to it', () => {
+    expect(labels.report).toBe('Signaler cette photo');
+    expect(labels.reportAddress('contact@acrofunjam.fr')).toBe('Par e-mail à contact@acrofunjam.fr');
+  });
 });

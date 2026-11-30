@@ -14,6 +14,12 @@ public interface IPosePhotosRepository
     /// <summary>The main photo of each of these poses that has one.</summary>
     Task<IReadOnlyDictionary<PoseId, PhotoId>> MainPhotosOf(IReadOnlyCollection<PoseId> poses, CancellationToken ct);
 
+    /// <summary>How many photos each of these poses has (story 11); a pose without any is left out.</summary>
+    Task<IReadOnlyDictionary<PoseId, int>> CountsOf(IReadOnlyCollection<PoseId> poses, CancellationToken ct);
+
+    /// <summary>The photos still on a pose that were published from these proposals (story 11); a removed one is left out.</summary>
+    Task<IReadOnlyDictionary<SourceProposalId, PhotoId>> PhotosFrom(IReadOnlyCollection<SourceProposalId> sources, CancellationToken ct);
+
     /// <summary>Adds or updates the photos of a pose.</summary>
     void Save(PosePhotos photos);
 }

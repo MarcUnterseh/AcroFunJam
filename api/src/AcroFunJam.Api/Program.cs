@@ -20,14 +20,21 @@ builder.Services.AddOpenApi(options => options.AddBearerSecurity());
 builder.Services.AddProblemDetails();
 builder.Services.AddApplication();
 builder.Services.AddSingleton<AcroFunJam.Application.Catalog.IPhotoAddresses, AcroFunJam.Api.Endpoints.Catalog.ApiPhotoAddresses>();
+builder.Services.AddSingleton<AcroFunJam.Application.Contribution.IProposedPhotoAddresses, AcroFunJam.Api.Endpoints.Contribution.ApiProposedPhotoAddresses>();
 builder.Services.AddSingleton<AcroFunJam.Application.Catalog.IVideoAddresses, AcroFunJam.Api.Endpoints.Catalog.ApiVideoAddresses>();
 // 2 sendings of a video at the same time at most, 503 beyond: it bounds the temporary disk and the probes (ADR 0041).
+// 4 photo proposals processed at the same time at most, 503 beyond: it bounds the memory of the image processing (ADR 0042).
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status503ServiceUnavailable;
     options.AddConcurrencyLimiter(VideoEndpoints.UploadsLimit, limiter =>
     {
         limiter.PermitLimit = 2;
+        limiter.QueueLimit = 0;
+    });
+    options.AddConcurrencyLimiter(PosePhotoProposalEndpoints.ProposalsLimit, limiter =>
+    {
+        limiter.PermitLimit = 4;
         limiter.QueueLimit = 0;
     });
 });

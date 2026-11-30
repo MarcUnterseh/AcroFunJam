@@ -46,6 +46,10 @@ public sealed class PhotoRecordConfiguration : IEntityTypeConfiguration<PhotoRec
         builder.Property(p => p.AddedAt).HasColumnName("added_at");
         builder.Property(p => p.RightsConfirmedBy).HasColumnName("rights_confirmed_by");
         builder.Property(p => p.RightsConfirmedAt).HasColumnName("rights_confirmed_at");
+        builder.Property(p => p.SourceProposalId).HasColumnName("source_proposal_id");
+        // « Mes propositions » asks which photos published from proposals are still on their pose (story 11).
+        builder.HasIndex(p => p.SourceProposalId).HasDatabaseName("ix_photos_source_proposal_id").IsUnique()
+            .HasFilter("source_proposal_id IS NOT NULL");
 
         builder.HasOne<PosePhotosRecord>().WithMany().HasForeignKey(p => p.PoseId).HasConstraintName("fk_photos_pose_photos")
             .OnDelete(DeleteBehavior.Cascade);

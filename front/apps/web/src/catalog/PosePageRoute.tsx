@@ -12,6 +12,8 @@ import {
   poseTaggingLabels,
   poseTagChoices,
   proposeTransitionFromLabel,
+  invitesToProposePhoto,
+  proposePhotoLabels,
   transitionsSectionTitle,
   transitionTagLabels,
   unnamedTransitionLabel,
@@ -29,7 +31,14 @@ import { useAnnounce } from '../layout/Announcer';
 import { focusPageTitle } from '../layout/focus';
 import { Icon } from '../layout/Icon';
 import { TagLine, TagMeanings } from '../layout/tag-parts';
-import { catalogPath, posePath, revisionPath, transitionAnchor, transitionProposalPath } from '../paths';
+import {
+  catalogPath,
+  posePath,
+  proposePhotoPath,
+  revisionPath,
+  transitionAnchor,
+  transitionProposalPath,
+} from '../paths';
 import { DifficultyLegend } from './DifficultyLegend';
 import { DifficultyDetails, PoseDetails } from './PoseList';
 import { usePosePageGateway } from './PosePageContext';
@@ -298,6 +307,20 @@ function LoadedPage({
                 <Link to={revisionPath(page.id)} className="button button--secondary link-button">
                   {posePageLabels.proposeRevision}
                 </Link>
+                {/* Story 11 (P22, UX-60): not for a validator, who adds the photo, nor for a pose with 5 photos. */}
+                {invitesToProposePhoto({ mayPropose: true, managesPhotos, photoCount: photos.length }) && (
+                  <Link to={proposePhotoPath(page.id)} className="button button--secondary link-button">
+                    <Icon name="plus" />
+                    {proposePhotoLabels.invite}{' '}
+                    {/* The name of the pose completes the accessible name (proposePhotoLabels.inviteName). */}
+                    <span className="visually-hidden">
+                      {proposePhotoLabels
+                        .inviteName(page.name)
+                        .slice(proposePhotoLabels.invite.length)
+                        .trimStart()}
+                    </span>
+                  </Link>
+                )}
               </div>
             )}
             <DifficultyLegend

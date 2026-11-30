@@ -452,6 +452,102 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/contribution/pose-photo-proposals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['ProposePosePhoto'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/contribution/pose-photo-proposals/pending-count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['CountMyPendingPhotoProposals'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/contribution/pose-photo-proposals/{id}/photo/{size}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['GetProposedPhoto'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/contribution/pose-photo-proposals/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['WithdrawPosePhotoProposal'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/contribution/pose-photo-proposals/{id}/acceptance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AcceptPosePhotoProposal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/contribution/pose-photo-proposals/{id}/rejection': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['RejectPosePhotoProposal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/identity/register': {
     parameters: {
       query?: never;
@@ -937,6 +1033,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    AcceptedPosePhotoProposalResponse: {
+      /** Format: uuid */
+      id: string;
+      status: components['schemas']['ProposalStatusCode'];
+      adjusted: boolean;
+      pose: components['schemas']['PoseReferenceResponse'];
+      altText: null | string;
+      credit: string;
+    };
     AcceptedPoseProposalResponse: {
       /** Format: uuid */
       id: string;
@@ -960,6 +1065,11 @@ export interface components {
       flyerDifficulty: components['schemas']['DifficultyCode'];
       description: null | string;
       tags: components['schemas']['ProposalTagResponse'][];
+    };
+    AcceptPosePhotoProposalRequest: {
+      altText?: null | string;
+      credit?: null | string;
+      message?: null | string;
     };
     AcceptPoseProposalRequest: {
       name?: null | string;
@@ -1115,7 +1225,31 @@ export interface components {
     MyProposalResponse:
       | components['schemas']['MyProposalResponseMyPoseProposalResponse']
       | components['schemas']['MyProposalResponseMyPoseRevisionResponse']
-      | components['schemas']['MyProposalResponseMyTransitionProposalResponse'];
+      | components['schemas']['MyProposalResponseMyTransitionProposalResponse']
+      | components['schemas']['MyProposalResponseMyPosePhotoProposalResponse'];
+    MyProposalResponseMyPosePhotoProposalResponse: {
+      /** @enum {string} */
+      kind?: 'pose-photo-proposal';
+      /** Format: uuid */
+      id: string;
+      status: components['schemas']['MyProposalStatusCode'];
+      pose: components['schemas']['PoseReferenceResponse'];
+      altText: null | string;
+      credit: string;
+      /** Format: int32 */
+      width: number | string;
+      /** Format: int32 */
+      height: number | string;
+      /** Format: date-time */
+      submittedAt: string;
+      /** Format: date-time */
+      decidedAt: null | string;
+      adjustments: null | components['schemas']['PhotoAdjustmentsResponse'];
+      message: null | string;
+      reason: null | string;
+      preview: null | components['schemas']['PhotoSourcesResponse'];
+      removedFromPose: boolean;
+    };
     MyProposalResponseMyPoseProposalResponse: {
       /** @enum {string} */
       kind?: 'pose-proposal';
@@ -1209,10 +1343,36 @@ export interface components {
       /** Format: int32 */
       count: number | string;
     };
+    PendingPhotoProposalsCountResponse: {
+      /** Format: int32 */
+      count: number | string;
+      /** Format: int32 */
+      max: number | string;
+    };
     PendingProposalResponse:
       | components['schemas']['PendingProposalResponsePendingPoseProposalResponse']
       | components['schemas']['PendingProposalResponsePendingPoseRevisionResponse']
-      | components['schemas']['PendingProposalResponsePendingTransitionProposalResponse'];
+      | components['schemas']['PendingProposalResponsePendingTransitionProposalResponse']
+      | components['schemas']['PendingProposalResponsePendingPosePhotoProposalResponse'];
+    PendingProposalResponsePendingPosePhotoProposalResponse: {
+      /** @enum {string} */
+      kind?: 'pose-photo-proposal';
+      /** Format: uuid */
+      id: string;
+      pose: components['schemas']['PoseReferenceResponse'];
+      /** Format: int32 */
+      photoCount: number | string;
+      altText: null | string;
+      credit: string;
+      /** Format: int32 */
+      width: number | string;
+      /** Format: int32 */
+      height: number | string;
+      preview: components['schemas']['PhotoSourcesResponse'];
+      contributor: components['schemas']['ProposalContributorResponse'];
+      /** Format: date-time */
+      submittedAt: string;
+    };
     PendingProposalResponsePendingPoseProposalResponse: {
       /** @enum {string} */
       kind?: 'pose-proposal';
@@ -1262,6 +1422,10 @@ export interface components {
     PendingRevisionResponse: {
       isYours: boolean;
     };
+    PhotoAdjustmentsResponse: {
+      altText: null | components['schemas']['OptionalTextAdjustmentResponse'];
+      credit: null | components['schemas']['OptionalTextAdjustmentResponse'];
+    };
     PhotoResponse: {
       /** Format: uuid */
       id: string;
@@ -1296,6 +1460,18 @@ export interface components {
     };
     PoseListResponse: {
       poses: components['schemas']['PoseSummaryResponse'][];
+    };
+    PosePhotoProposalResponse: {
+      /** Format: uuid */
+      id: string;
+      status: components['schemas']['ProposalStatusCode'];
+      pose: components['schemas']['PoseReferenceResponse'];
+      altText: null | string;
+      credit: string;
+      /** Format: int32 */
+      width: number | string;
+      /** Format: int32 */
+      height: number | string;
     };
     PoseProposalResponse: {
       /** Format: uuid */
@@ -3310,6 +3486,368 @@ export interface operations {
     };
   };
   RejectTransitionProposal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RejectPoseProposalRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RejectedPoseProposalResponse'];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  ProposePosePhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['IFormFile'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PosePhotoProposalResponse'];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Payload Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  CountMyPendingPhotoProposals: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PendingPhotoProposalsCountResponse'];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  GetProposedPhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        size: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  WithdrawPosePhotoProposal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  AcceptPosePhotoProposal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': null | components['schemas']['AcceptPosePhotoProposalRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AcceptedPosePhotoProposalResponse'];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails'];
+        };
+      };
+    };
+  };
+  RejectPosePhotoProposal: {
     parameters: {
       query?: never;
       header?: never;

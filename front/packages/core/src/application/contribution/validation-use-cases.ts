@@ -14,6 +14,11 @@ import {
   type TransitionAdjustmentInput,
 } from '../../domain/contribution/transition-adjustment';
 import type { TransitionFieldError } from '../../domain/contribution/transition-proposal';
+import {
+  photoAdjustmentsOf,
+  type PhotoAdjustmentErrors,
+  type PhotoAdjustmentInput,
+} from '../../domain/contribution/photo-proposal';
 import type { ChoosableTag } from '../../domain/shared-kernel/tags';
 import type { TransitionPlaceTaken } from './TransitionProposalGateway';
 import type { DecisionInputStore, KeptDecision } from './DecisionInputStorePort';
@@ -23,6 +28,9 @@ import type {
   AccessFailure,
   DecisionFailure,
   PendingPoseOrRevision,
+  PendingPosePhotoProposal,
+  PhotoAcceptance,
+  PhotoAcceptanceOutcome,
   PendingProposal,
   PendingTransitionProposal,
   ProposalReference,
@@ -54,7 +62,9 @@ export type DecisionError =
   | { readonly kind: 'pose-changed' }
   | { readonly kind: TransitionPlaceTaken }
   | { readonly kind: 'transition-pose-not-found' }
-  | { readonly kind: 'tags-not-in-list' };
+  | { readonly kind: 'tags-not-in-list' }
+  | { readonly kind: 'pose-photo-limit-reached' }
+  | { readonly kind: 'proposed-photo-missing' };
 
 export type RejectProposalError =
   DecisionError | { readonly kind: 'invalid-reason'; readonly code: RejectionReasonError };
@@ -239,6 +249,49 @@ export const acceptTransitionProposal = async (
     answer,
     adjusted && { kind: 'transition-acceptance', ...adjusted },
   );
+};
+
+export type AcceptPhotoError =
+  | DecisionError
+  | { readonly kind: 'invalid-input'; readonly errors: PhotoAdjustmentErrors }
+  | { readonly kind: 'invalid-note'; readonly code: AdjustmentNoteError };
+
+/** The texts of a photo the validator retained and the message typed for the contributor (story 11). */
+export type AdjustedPhotoDecision = { readonly input: PhotoAdjustmentInput; readonly note: string };
+
+const asProposedPhoto: PhotoAcceptance = { adjustments: [], note: null };
+
+/** What to send for a photo: the adjusted texts and the note, or an acceptance as proposed when nothing differs. */
+const photoAcceptanceOf = (
+  proposal: PendingPosePhotoProposal,
+  adjusted: AdjustedPhotoDecision | null,
+): Result<PhotoAcceptance, AcceptPhotoError> => {
+  if (!adjusted) return ok(asProposedPhoto);
+  const adjustments = photoAdjustmentsOf(proposal.photo, adjusted.input);
+  if (!adjustments.ok) return fail({ kind: 'invalid-input', errors: adjustments.error });
+  const note = checkAdjustmentNote(adjusted.note);
+  if (!note.ok) return fail({ kind: 'invalid-note', code: note.error });
+  // A note only accompanies adjustments (P14): without any, the acceptance is as proposed.
+  return ok(
+    adjustments.value.length > 0 ? { adjustments: adjustments.value, note: note.value } : asProposedPhoto,
+  );
+};
+
+/**
+ * Accepts a photo (story 11), as proposed or with the alternative text and the credit retained by the validator, checked
+ * first (no request if invalid). The API publishes the photo, unless its pose reached 5 photos meanwhile (P15).
+ */
+export const acceptPhotoProposal = async (
+  gateway: ValidationGateway,
+  store: DecisionInputStore,
+  proposal: PendingPosePhotoProposal,
+  adjusted: AdjustedPhotoDecision | null,
+  owner: string,
+): Promise<Result<PhotoAcceptanceOutcome, AcceptPhotoError>> => {
+  const acceptance = photoAcceptanceOf(proposal, adjusted);
+  if (!acceptance.ok) return acceptance;
+  const answer = await gateway.acceptPhotoProposal(proposal, acceptance.value);
+  return recorded(store, owner, proposal.id, answer, adjusted && { kind: 'photo-acceptance', ...adjusted });
 };
 
 /** Keeps the input of a decision for its owner, next to the other proposals of the same owner. */

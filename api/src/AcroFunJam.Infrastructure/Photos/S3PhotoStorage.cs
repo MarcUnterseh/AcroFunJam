@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using System.Net;
 using Amazon.Runtime;
 using Amazon.S3;
@@ -24,6 +25,19 @@ public sealed class PhotoStorageOptions
 
     /// <summary>Creates the bucket at the first photo (development and tests); false when the bucket is provisioned with the storage.</summary>
     public bool CreateBucket { get; set; } = true;
+
+    /// <summary>The client of the bucket, shared by the photos of the catalog and the photos proposed (ADR 0039, ADR 0042).</summary>
+    internal AmazonS3Client CreateClient() => new(
+        new BasicAWSCredentials(AccessKey, SecretKey),
+        new AmazonS3Config
+        {
+            ServiceURL = ServiceUrl,
+            ForcePathStyle = true,
+            AuthenticationRegion = "us-east-1",
+            // Cloudflare R2 (ADR 0040) rejects the trailing checksums the SDK adds by default.
+            RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
+            ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
+        });
 }
 
 /// <summary>
@@ -32,17 +46,10 @@ public sealed class PhotoStorageOptions
 /// </summary>
 public sealed partial class S3PhotoStorage(PhotoStorageOptions options, ILogger<S3PhotoStorage> logger) : IPhotoStorage, IDisposable
 {
-    private readonly AmazonS3Client _client = new(
-        new BasicAWSCredentials(options.AccessKey, options.SecretKey),
-        new AmazonS3Config
-        {
-            ServiceURL = options.ServiceUrl,
-            ForcePathStyle = true,
-            AuthenticationRegion = "us-east-1",
-            // Cloudflare R2 (ADR 0040) rejects the trailing checksums the SDK adds by default.
-            RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
-            ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
-        });
+    // Created at the first use: a host that never touches the photos (tests, a misconfigured storage) still starts.
+    private readonly Lazy<AmazonS3Client> _lazyClient = new(options.CreateClient);
+
+    private AmazonS3Client Client => _lazyClient.Value;
 
     private static readonly PhotoRendition[] Renditions = Enum.GetValues<PhotoRendition>();
 
@@ -53,7 +60,7 @@ public sealed partial class S3PhotoStorage(PhotoStorageOptions options, ILogger<
     {
         try
         {
-            await _client.PutBucketAsync(new PutBucketRequest { BucketName = options.Bucket }, ct);
+            await Client.PutBucketAsync(new PutBucketRequest { BucketName = options.Bucket }, ct);
         }
         catch (AmazonS3Exception e) when (e.ErrorCode is "BucketAlreadyOwnedByYou" or "BucketAlreadyExists")
         {
@@ -72,7 +79,7 @@ public sealed partial class S3PhotoStorage(PhotoStorageOptions options, ILogger<
         foreach (var rendition in renditions.All)
         {
             using var content = new MemoryStream(rendition.Content.ToArray());
-            await _client.PutObjectAsync(new PutObjectRequest
+            await Client.PutObjectAsync(new PutObjectRequest
             {
                 BucketName = options.Bucket,
                 Key = Key(photo, rendition.Rendition),
@@ -88,7 +95,7 @@ public sealed partial class S3PhotoStorage(PhotoStorageOptions options, ILogger<
     {
         try
         {
-            using var response = await _client.GetObjectAsync(options.Bucket, Key(photo, rendition), ct);
+            using var response = await Client.GetObjectAsync(options.Bucket, Key(photo, rendition), ct);
             var content = new MemoryStream();
             await response.ResponseStream.CopyToAsync(content, ct);
             content.Position = 0;
@@ -104,7 +111,7 @@ public sealed partial class S3PhotoStorage(PhotoStorageOptions options, ILogger<
     {
         try
         {
-            await _client.DeleteObjectsAsync(new DeleteObjectsRequest
+            await Client.DeleteObjectsAsync(new DeleteObjectsRequest
             {
                 BucketName = options.Bucket,
                 Objects = [.. Renditions.Select(r => new KeyVersion { Key = Key(photo, r) })],
@@ -119,7 +126,10 @@ public sealed partial class S3PhotoStorage(PhotoStorageOptions options, ILogger<
         }
     }
 
-    public void Dispose() => _client.Dispose();
+    public void Dispose()
+    {
+        if (_lazyClient.IsValueCreated) _lazyClient.Value.Dispose();
+    }
 
     private static string Key(PhotoId photo, PhotoRendition rendition) =>
         $"poses/{photo.Value}/{rendition.ToString().ToLowerInvariant()}.webp";

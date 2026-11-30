@@ -13,9 +13,9 @@ export const myProposalsLabels = {
   /** Link of the confirmation of « Proposer une pose ». */
   seeMyProposals: 'Voir mes propositions',
   signInContext: 'Connecte-toi pour accéder à tes propositions.',
-  // Story 7 revises story 5: every kind of proposal is announced (decision 10).
+  // Story 7 revises story 5, story 11 revises story 7: every kind of proposal is announced.
   introduction:
-    "Les poses, les modifications et les transitions que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
+    "Les poses, les modifications, les transitions et les photos que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
   loading: 'Chargement de tes propositions…',
   loadingFailed: 'Impossible de charger tes propositions. Vérifie ta connexion Internet, puis réessaie.',
   loadingOutdated: 'Impossible de charger tes propositions : le site doit être mis à jour. Recharge la page.',
@@ -24,7 +24,7 @@ export const myProposalsLabels = {
   reload: 'Recharger la page',
   emptyTitle: "Tu n'as encore rien proposé.",
   emptyText:
-    "Les poses, les modifications et les transitions que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
+    "Les poses, les modifications, les transitions et les photos que tu proposes apparaissent ici, avec ce qu'elles deviennent.",
   // The session expired: the page tells it itself, in a lasting block (no banner of the site).
   sessionExpiredTitle: 'Ta session a expiré.',
   sessionExpiredText: 'Connecte-toi de nouveau pour retrouver tes propositions.',

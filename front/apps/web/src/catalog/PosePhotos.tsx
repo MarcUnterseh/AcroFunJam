@@ -10,6 +10,7 @@ import {
   morePhotosLink,
   photoCountLabel,
   photoCreditLabel,
+  photoReport,
   photoCreditMaxLength,
   photoDescription,
   photoManagementErrorMessage,
@@ -38,7 +39,8 @@ import { useSession } from '../identity/SessionContext';
 import { useAnnounce } from '../layout/Announcer';
 import { FormAlert } from '../layout/form-controls';
 import { Icon } from '../layout/Icon';
-import { addPhotoPath } from '../paths';
+import { contactAddress, contactMailto } from '../legal/legal-facts';
+import { addPhotoPath, posePath } from '../paths';
 import { usePosePhotosPorts } from './PosePhotosContext';
 import { publishedPosesKey } from './usePublishedPoses';
 
@@ -562,6 +564,43 @@ export function OtherPhotosSection({
  * The enlargement (dialogue-agrandissement.md): a modal dialog « Photo 2 sur 3 de Bird », the photo entire with its
  * credit, « Photo précédente » and « Photo suivante » disabled at the ends, « Fermer » and Échap.
  */
+/**
+ * Story 11 (P25, Q330, UX-66): « Signaler cette photo », a message prepared to the contact address, without an account;
+ * the address stays readable next to it, a prepared message failing silently without a mail client.
+ */
+function PhotoReportLink({
+  photo,
+  rank,
+  count,
+  page,
+}: {
+  readonly photo: PosePhoto;
+  readonly rank: number;
+  readonly count: number;
+  readonly page: PosePage;
+}) {
+  const url = new URL(photo.sources.enlarged, window.location.origin).href;
+  const pageUrl = new URL(posePath(page.id), window.location.origin).href;
+  const { subject, body } = photoReport({
+    rank,
+    count,
+    pose: page.name,
+    url,
+    pageUrl,
+    altText: photo.altText,
+    credit: photo.credit,
+  });
+  const href = `${contactMailto}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return (
+    <div className="photo-viewer__report">
+      <a className="text-link" href={href}>
+        {labels.report}
+      </a>
+      <p className="photo-viewer__report-address">{labels.reportAddress(contactAddress)}</p>
+    </div>
+  );
+}
+
 export function PhotoViewer({
   page,
   index,
@@ -643,6 +682,7 @@ export function PhotoViewer({
       </div>
       <div className="photo-viewer__footer">
         <p className="photo-viewer__credit">{photoCreditLabel(photo.credit)}</p>
+        <PhotoReportLink photo={photo} rank={index + 1} count={photos.length} page={page} />
         {photos.length > 1 && (
           <div className="photo-viewer__nav">
             <button

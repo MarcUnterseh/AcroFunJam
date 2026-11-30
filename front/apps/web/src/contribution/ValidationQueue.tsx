@@ -8,6 +8,7 @@ import {
   type PendingProposal,
   type RecordedDecision,
   type RecordedTransitionDecision,
+  type RecordedPhotoDecision,
 } from '@acrofunjam/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router';
@@ -19,6 +20,7 @@ import { catalogPath, signInPath, validationPath } from '../paths';
 import { DecisionReport } from './DecisionReport';
 import { RoleWithdrawn } from './RoleWithdrawn';
 import { ProposalCard } from './ProposalCard';
+import { PhotoProposalCard } from './PhotoProposalCard';
 import { TransitionProposalCard } from './TransitionProposalCard';
 import { usePendingCountUpdates } from './usePendingCount';
 import { useValidation } from './ValidationContext';
@@ -91,7 +93,7 @@ export function ValidationQueue({ owner }: { readonly owner: string }) {
   const [retrying, setRetrying] = useState(false);
   // The reports of the decisions, by proposal: kept until the page is loaded again.
   const [decided, setDecided] = useState<
-    Readonly<Record<string, RecordedDecision | RecordedTransitionDecision>>
+    Readonly<Record<string, RecordedDecision | RecordedTransitionDecision | RecordedPhotoDecision>>
   >({});
   const { decided: takeOffTheCount } = usePendingCountUpdates();
   const mounted = useRef(true);
@@ -148,7 +150,10 @@ export function ValidationQueue({ owner }: { readonly owner: string }) {
     setSignInAgain(true);
   }, [expired, sessionExpired]);
 
-  const recorded = (id: string, decision: RecordedDecision | RecordedTransitionDecision) => {
+  const recorded = (
+    id: string,
+    decision: RecordedDecision | RecordedTransitionDecision | RecordedPhotoDecision,
+  ) => {
     setDecided((current) => ({ ...current, [id]: decision }));
     takeOffTheCount();
   };
@@ -190,6 +195,13 @@ export function ValidationQueue({ owner }: { readonly owner: string }) {
           <li key={proposal.id}>
             {decided[proposal.id] ? (
               <DecisionReport recorded={decided[proposal.id]!} />
+            ) : proposal.kind === 'pose-photo-proposal' ? (
+              <PhotoProposalCard
+                proposal={proposal}
+                owner={owner}
+                kept={kept[proposal.id]}
+                onDecided={(decision) => recorded(proposal.id, decision)}
+              />
             ) : proposal.kind === 'transition-proposal' ? (
               <TransitionProposalCard
                 proposal={proposal}

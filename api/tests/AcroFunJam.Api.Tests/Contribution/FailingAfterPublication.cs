@@ -1,6 +1,8 @@
 using AcroFunJam.Application.Contribution;
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Domain.Common;
 using AcroFunJam.Domain.Contribution;
+using AcroFunJam.Domain.SharedKernel;
 using AcroFunJam.Infrastructure.ContextIntegration;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -31,6 +33,14 @@ internal sealed class FailingAfterPublication(CatalogPublisher publisher) : ICat
     public async Task<Result<bool>> PublishTransition(TransitionProposalId source, TransitionPoses poses, RetainedTransition transition, CancellationToken ct)
     {
         (await publisher.PublishTransition(source, poses, transition, ct)).IsSuccess.ShouldBeTrue();
+        return Injected;
+    }
+
+    public async Task<Result<bool>> PublishPhoto(
+        PosePhotoProposalId source, PublishedPoseId pose, RetainedPhoto photo, PhotoDimensions dimensions, RightsConfirmation rights,
+        PhotoRenditions renditions, CancellationToken ct)
+    {
+        (await publisher.PublishPhoto(source, pose, photo, dimensions, rights, renditions, ct)).IsSuccess.ShouldBeTrue();
         return Injected;
     }
 

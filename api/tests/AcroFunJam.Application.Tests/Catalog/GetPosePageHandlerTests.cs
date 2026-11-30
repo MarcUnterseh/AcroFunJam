@@ -77,7 +77,7 @@ public sealed class GetPosePageHandlerTests
         var toBird = Linked("Bird", "Pop to Bird");
         _transitions.From[Star.Id] = [toBird];
         var videos = TransitionVideos.For(toBird.Id);
-        var rights = RightsConfirmation.ForVideo(true, new CatalogManagerId(Guid.NewGuid()), Now).Value!;
+        var rights = RightsConfirmation.ForVideo(true, new ConfirmingAccountId(Guid.NewGuid()), Now).Value!;
         var file = VideoFile.Accept(VideoFormat.Mp4, VideoFileSize.Create(1).Value!, new VideoDimensions(1920, 1080), VideoDuration.FromMilliseconds(12_000)).Value!;
         var ready = new VideoId(Guid.NewGuid());
         videos.Add(ready, file, VideoCaption.Create("Vue de face").Value!, VideoCredit.Create("Léa Martin").Value!, null, rights, Now);

@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Application.Common;
 using AcroFunJam.Domain.Catalog;
 using AcroFunJam.Domain.Common;

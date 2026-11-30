@@ -1,3 +1,4 @@
+using AcroFunJam.Application.Photos;
 using AcroFunJam.Application.Catalog.GetPosePage;
 using AcroFunJam.Application.Catalog.GetPublishedGraph;
 using AcroFunJam.Application.Catalog.ListPublishedPoses;
@@ -78,6 +79,7 @@ public static class DependencyInjection
         services.AddSingleton(ContributionConcurrencyConflicts.PoseProposalDecided);
         services.AddSingleton(ContributionConcurrencyConflicts.PoseRevisionProposalDecided);
         services.AddSingleton(ContributionConcurrencyConflicts.TransitionProposalDecided);
+        services.AddSingleton(ContributionConcurrencyConflicts.PosePhotoProposalDecided);
         services.AddScoped<IPoseProposalRepository, EfPoseProposalRepository>();
         services.AddScoped<IPendingPoseProposalsReader, EfPendingPoseProposalsReader>();
         services.AddScoped<IMyPoseProposalsReader, EfMyPoseProposalsReader>();
@@ -87,6 +89,12 @@ public static class DependencyInjection
         services.AddScoped<ITransitionProposalRepository, EfTransitionProposalRepository>();
         services.AddScoped<IPendingTransitionProposalsReader, EfPendingTransitionProposalsReader>();
         services.AddScoped<IMyTransitionProposalsReader, EfMyTransitionProposalsReader>();
+        // Story 11 (ADR 0042): the photo proposals, their sizes under proposals/ in the bucket of the photos.
+        services.AddScoped<EfPosePhotoProposalRepository>();
+        services.AddScoped<IPosePhotoProposalRepository>(sp => sp.GetRequiredService<EfPosePhotoProposalRepository>());
+        services.AddScoped<IPosePhotoProposalsReader>(sp => sp.GetRequiredService<EfPosePhotoProposalRepository>());
+        services.AddScoped<IPhotoSendingLog, EfPhotoSendingLog>();
+        services.AddSingleton<IProposedPhotoStorage, S3ProposedPhotoStorage>();
 
         // Anti-corruption layers between contexts (ADR 0016)
         services.AddScoped<IContributors, IdentityContributors>();
@@ -104,6 +112,8 @@ public static class DependencyInjection
         services.AddScoped<IPoseTaggingLock, PgPoseTaggingLock>(); // read by the Catalog removing a tag (ADR 0033)
         services.AddScoped<IPoseReservation, PgPoseReservation>(); // names of both contexts (ADR 0017)
         services.AddScoped<ITransitionReservation, PgTransitionReservation>(); // places between poses of both contexts (ADR 0029)
+        services.AddScoped<ICatalogPhotos, CatalogPhotos>();
+        services.AddScoped<IPhotoProposalReservation, PgPhotoProposalReservation>(); // photo-proposals:<contributor> then pose-photos:<pose> (ADR 0042)
 
         return services;
     }

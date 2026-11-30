@@ -243,6 +243,17 @@ export const sizes = {
   thumbnail: 80,
   /** Largest height of a photo shown in full on a page (main photo of a pose, preview before adding one). */
   photoMaxHeight: 560,
+  /**
+   * Story 11: largest height of the preview of a proposed photo in the validation queue (carte-photo-proposee.md),
+   * contained on the passe-partout: big enough to judge the pose at a glance, small enough to keep the decisions in
+   * view on a laptop; the validator enlarges it for the details.
+   */
+  photoReviewMaxHeight: 320,
+  /**
+   * Story 11: largest height of the preview of one's own proposed photo in « Mes propositions »: a reminder of which
+   * photo it is, not a place to judge it; lower than photoReviewMaxHeight so that the status stays the first read.
+   */
+  photoFollowUpMaxHeight: 240,
   /** Thickness of a progress bar (sending a photo). */
   progress: 8,
   /**

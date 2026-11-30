@@ -15,6 +15,7 @@ public sealed class ScenarioDecisions
             OnRevision = false;
             OnTransition = null;
             OnPose = null;
+            OnPhoto = null;
         }
     }
 
@@ -34,6 +35,15 @@ public sealed class ScenarioDecisions
     {
         Last = response;
         OnTransition = proposal;
+    }
+
+    /// <summary>The photo proposal the last decision was on (story 11), if it was on one.</summary>
+    public Guid? OnPhoto { get; private set; }
+
+    public void OnPhotoProposal(HttpResponseMessage response, Guid proposal)
+    {
+        Last = response;
+        OnPhoto = proposal;
     }
 
     /// <summary>Whether the last decision was on a revision proposal (story 6) rather than on a pose proposal.</summary>

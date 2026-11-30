@@ -5,7 +5,8 @@ import type { ChosenFile } from '../support/photo-files';
 export type PhotoInput = { file: string | null; altText: string; credit: string; rights: boolean };
 
 /**
- * Page object of the page « Ajouter une photo de Throne » (story 10, docs/design/ecrans/10-photos-des-poses.md § 4):
+ * Page object of the page « Ajouter une photo de Throne » (story 10, docs/design/ecrans/10-photos-des-poses.md § 4), and
+ * of the page « Proposer une photo de Throne », its variant (story 11, docs/design/ecrans/11-proposer-une-photo.md § 2):
  * selectors by role and accessible name, except the hidden file input and the line that sums the chosen file up.
  */
 export class AddPhotoForm {
@@ -77,8 +78,9 @@ export class AddPhotoForm {
     }
   }
 
+  /** « Ajouter la photo », or « Proposer la photo » on the page « Proposer une photo » (story 11). */
   async submit(): Promise<void> {
-    await this.form.getByRole('button', { name: 'Ajouter la photo', exact: true }).click();
+    await this.form.getByRole('button', { name: /^(Ajouter|Proposer) la photo$/ }).click();
   }
 
   async cancel(): Promise<void> {

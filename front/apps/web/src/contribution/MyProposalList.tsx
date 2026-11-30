@@ -13,6 +13,7 @@ import { focusPageTitle } from '../layout/focus';
 import { Icon } from '../layout/Icon';
 import { proposePosePath } from '../paths';
 import { useContribution } from './ContributionContext';
+import { MyPhotoProposalCard, WithdrawalReport } from './MyPhotoProposalCard';
 import { MyProposalCard } from './MyProposalCard';
 
 type Proposals =
@@ -82,6 +83,8 @@ export function MyProposalList() {
   const announce = useAnnounce();
   const [proposals, setProposals] = useState<Proposals>({ status: 'loading' });
   const [retrying, setRetrying] = useState(false);
+  // Story 11 (UX-69): the photos withdrawn, by proposal, replaced by a report until the page is loaded again.
+  const [withdrawn, setWithdrawn] = useState<ReadonlySet<string>>(new Set());
   const mounted = useRef(true);
 
   const load = useCallback(async () => {
@@ -134,12 +137,24 @@ export function MyProposalList() {
   return (
     <>
       <p className="follow-up-page__introduction">{myProposalsLabels.introduction}</p>
-      <p className="follow-up-page__count">{myProposalCountLabel(proposals.proposals.length)}</p>
+      <p className="follow-up-page__count">
+        {myProposalCountLabel(proposals.proposals.filter(({ id }) => !withdrawn.has(id)).length)}
+      </p>
       {/* role="list" restores the list semantics that some browsers drop with "list-style: none". */}
       <ul className="validation-queue" role="list">
         {proposals.proposals.map((proposal) => (
           <li key={proposal.id}>
-            <MyProposalCard proposal={proposal} />
+            {proposal.kind !== 'pose-photo-proposal' ? (
+              <MyProposalCard proposal={proposal} />
+            ) : withdrawn.has(proposal.id) ? (
+              <WithdrawalReport pose={proposal.pose.name} />
+            ) : (
+              <MyPhotoProposalCard
+                proposal={proposal}
+                onWithdrawn={() => setWithdrawn((ids) => new Set([...ids, proposal.id]))}
+                onDecidedMeanwhile={() => void load()}
+              />
+            )}
           </li>
         ))}
       </ul>

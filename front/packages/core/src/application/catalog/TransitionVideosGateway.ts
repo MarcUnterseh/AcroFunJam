@@ -1,6 +1,6 @@
 import type { TransitionVideo, VideoFacts } from '../../domain/catalog/transition-videos';
 import type { Result } from '../../domain/common/result';
-import type { SendingOptions } from './PosePhotosGateway';
+import type { SendingOptions } from '../photos/PhotoFilePort';
 
 // Story 12 « Vidéos des transitions » (ADR 0041). F is the file type of the platform (a File in the browser), opaque to
 // core, so that core never depends on the DOM.

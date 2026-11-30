@@ -5,17 +5,11 @@ import {
   addPosePhoto,
   choosePosePhotoAsMain,
   correctPosePhoto,
-  examinePhoto,
   removePosePhoto,
   type AddPosePhotoError,
 } from './pose-photos';
-import type {
-  PhotoFacts,
-  PhotoInspector,
-  PhotoReducer,
-  PosePhotosFailure,
-  PosePhotosGateway,
-} from './PosePhotosGateway';
+import type { PhotoFacts, PhotoInspector, PhotoReducer } from '../photos/PhotoFilePort';
+import type { PosePhotosFailure, PosePhotosGateway } from './PosePhotosGateway';
 
 // Story 10 « Photos des poses » (ADR 0039): the use cases of the site, with a file type opaque to core (F = string here).
 
@@ -62,15 +56,6 @@ const reducer: PhotoReducer<string> = {
 };
 
 const input = { altText: 'Bird vue de profil', credit: 'Léa Martin', rightsConfirmed: true };
-
-describe('examinePhoto', () => {
-  it('should tell what the site does with the chosen file, from what the browser found', async () => {
-    expect(await examinePhoto(inspector(jpeg(12 * mb, 6000, 4000)), 'bird.jpg')).toEqual({
-      facts: jpeg(12 * mb, 6000, 4000),
-      plan: { kind: 'reduce', target: { width: 2400, height: 1600 } },
-    });
-  });
-});
 
 describe('addPosePhoto', () => {
   it('should send the photo with its texts, and pass the progress on', async () => {

@@ -49,6 +49,10 @@ class FakeValidationGateway implements ValidationGateway {
     return fail({ kind: 'not-found' as const });
   }
 
+  async acceptPhotoProposal() {
+    return fail({ kind: 'not-found' as const });
+  }
+
   async listTags() {
     return ok([]);
   }

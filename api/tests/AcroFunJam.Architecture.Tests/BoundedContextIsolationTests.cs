@@ -39,4 +39,13 @@ public sealed class BoundedContextIsolationTests
             .Because("the shared kernel is the common ground of Catalog and Contribution, owned by neither (ADR 0015)")
             .Check(Layers.Architecture);
     }
+
+    [Fact]
+    public void Photos_Should_NotDependOnAnyContext_When_Compiled()
+    {
+        Types().That().ResideInNamespaceMatching(@"^AcroFunJam\.Application\.Photos(\.|$)")
+            .Should().NotDependOnAny(Types().That().ResideInNamespaceMatching(NamespacesOf(AllContexts())))
+            .Because("the processing of the photos serves Catalog and Contribution, owned by neither (ADR 0042)")
+            .Check(Layers.Architecture);
+    }
 }

@@ -33,7 +33,7 @@ internal sealed class AddTransitionVideoHandler(
         if (credit.IsFailure) return credit.Error!;
         var description = VideoDescription.Create(command.Description);
         if (description.IsFailure) return description.Error!;
-        var rights = RightsConfirmation.ForVideo(command.RightsConfirmed, command.By, now);
+        var rights = RightsConfirmation.ForVideo(command.RightsConfirmed, command.By.AsConfirmingAccount(), now);
         if (rights.IsFailure) return rights.Error!;
         var size = VideoFileSize.Create(command.File?.Length ?? 0);
         if (size.IsFailure) return size.Error!;

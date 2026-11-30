@@ -1,3 +1,4 @@
+import type { PhotoAdjustmentInput } from '../../domain/contribution/photo-proposal';
 import type { PoseProposalInput } from '../../domain/contribution/pose-proposal';
 import type { TransitionAdjustmentInput } from '../../domain/contribution/transition-adjustment';
 
@@ -10,7 +11,9 @@ export type KeptDecision =
       readonly kind: 'transition-acceptance';
       readonly input: TransitionAdjustmentInput;
       readonly note: string;
-    };
+    }
+  /** The adjusted texts of a photo (story 11) and the note. */
+  | { readonly kind: 'photo-acceptance'; readonly input: PhotoAdjustmentInput; readonly note: string };
 
 /** The kept inputs, by proposal id, and their owner: the address of the session they were typed in. */
 export type KeptDecisionInputs = {
