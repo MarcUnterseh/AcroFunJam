@@ -52,8 +52,8 @@ public sealed record TagCarriers
         ArgumentNullException.ThrowIfNull(transitions);
         ArgumentNullException.ThrowIfNull(pendingProposals);
         Poses = [.. (poses ?? []).OrderBy(p => p.Name, PoseName.CatalogOrder)];
-        Transitions = [.. transitions.Order(CatalogOrder.Instance)];
-        PendingProposals = [.. pendingProposals.Order(CatalogOrder.Instance)];
+        Transitions = [.. transitions.Order(CatalogOrder)];
+        PendingProposals = [.. pendingProposals.Order(CatalogOrder)];
         PendingPoses = [.. (pendingPoses ?? []).OrderBy(p => p.Name, PoseName.CatalogOrder)];
     }
 
@@ -72,20 +72,6 @@ public sealed record TagCarriers
             transitions ? Transitions : [], transitions ? PendingProposals : [], poses ? Poses : [], poses ? PendingPoses : []);
     }
 
-    private sealed class CatalogOrder : IComparer<CarryingTransition>
-    {
-        public static CatalogOrder Instance { get; } = new();
-
-        public int Compare(CarryingTransition? x, CarryingTransition? y)
-        {
-            if (ReferenceEquals(x, y)) return 0;
-            if (x is null) return -1;
-            if (y is null) return 1;
-            var byFrom = PoseName.CatalogOrder.Compare(x.FromPoseName, y.FromPoseName);
-            if (byFrom != 0) return byFrom;
-            var byTo = PoseName.CatalogOrder.Compare(x.ToPoseName, y.ToPoseName);
-            if (byTo != 0) return byTo;
-            return TransitionName.CatalogOrder.Compare(x.Name, y.Name);
-        }
-    }
+    private static readonly IComparer<CarryingTransition> CatalogOrder =
+        TransitionCatalogOrder.By<CarryingTransition>(t => t.FromPoseName, t => t.ToPoseName, t => t.Name);
 }

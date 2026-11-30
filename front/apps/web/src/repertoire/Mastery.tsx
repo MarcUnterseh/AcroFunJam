@@ -6,6 +6,7 @@ import {
   masteryFailureMessage,
   masteryItemName,
   masteryNotRecorded,
+  myRepertoireLabels,
   posesCheckedAnnouncement,
   poseSuggestionButton,
   poseSuggestionQuestion,
@@ -18,6 +19,7 @@ import {
   type NamedItem,
   type PracticeRole,
   type Repertoire,
+  type RepertoirePose,
   type TransitionOfPoses,
 } from '@acrofunjam/core';
 import { useQueryClient } from '@tanstack/react-query';
@@ -37,7 +39,7 @@ import { returnPathFrom } from '../identity/return-path';
 import { useSession } from '../identity/SessionContext';
 import { useAnnounce } from '../layout/Announcer';
 import { Icon } from '../layout/Icon';
-import { signInPath } from '../paths';
+import { myRepertoirePath, signInPath } from '../paths';
 import { useRepertoireGateway } from './RepertoireContext';
 import { repertoiresKey, useMyRepertoire } from './useMyRepertoire';
 
@@ -45,14 +47,14 @@ import { repertoiresKey, useMyRepertoire } from './useMyRepertoire';
 // (docs/design/composants/bloc-je-sais-faire.md).
 
 /** A box of the page: its element named, so that the repertoire shown can be updated at once. */
-type NamedBox = MasteryBox & { readonly item: NamedItem };
+export type NamedBox = MasteryBox & { readonly item: NamedItem };
 
 /** How the recording of a box ended, as its block tells it (an expired session is told by the banner instead). */
-type BlockOutcome =
+export type BlockOutcome =
   { readonly ok: true } | { readonly ok: false; readonly wanted: boolean; readonly error: MasteryFailure };
 
 /** What the page of a pose shows of the repertoire. */
-type MasteryState =
+export type MasteryState =
   /** Nobody signed in (once the session is known): the invitation, once per page (M10). */
   | { readonly status: 'visitor' }
   /** The session or the repertoire is not known yet: an inert silhouette keeps the place of the frame (décision B). */
@@ -77,6 +79,9 @@ type MasteryState =
     };
 
 const MasteryContext = createContext<MasteryState>({ status: 'hidden' });
+
+/** The repertoire and the boxes of the page, as MasteryProvider gives them. */
+export const useMastery = (): MasteryState => useContext(MasteryContext);
 
 /**
  * The repertoire and the boxes of a page: one recorder, so that a washing machine shown twice has the same state in
@@ -169,7 +174,7 @@ const keyOf = ({ item, role }: MasteryBox) => `${item.kind}:${item.id}:${role}`;
  * The failures of a block, shown under it (UX-78): one per box, each kept until that box is recorded, so that a pose
  * recorded does not hide the failure of another one (suggestion of two poses).
  */
-function useFailureReports() {
+export function useFailureReports() {
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map());
   const reportFor = (box: NamedBox) => (outcome: BlockOutcome) =>
     setFailures((current) => {
@@ -182,7 +187,7 @@ function useFailureReports() {
 }
 
 /** The compact alert under a block (rendu de rangee-videos.md). */
-function MasteryAlert({ message }: { readonly message: string }) {
+export function MasteryAlert({ message }: { readonly message: string }) {
   return (
     <div className="mastery-alert">
       <Icon name="error" />
@@ -195,7 +200,7 @@ function MasteryAlert({ message }: { readonly message: string }) {
  * The fieldset « Je sais faire » and its two boxes in pills (UX-74): each label starts with a hidden prefix, never an
  * aria-label (UX-75): « Je sais faire Bird en base ».
  */
-function MasteryChoices({
+export function MasteryChoices({
   variant,
   item,
   itemName,
@@ -204,7 +209,8 @@ function MasteryChoices({
   onChange,
   boxRef,
 }: {
-  readonly variant: 'pose' | 'transition';
+  /** « row »: a row of the page « Ce que je sais faire » (story 15b, UX-93): the legend names the element, hidden. */
+  readonly variant: 'pose' | 'transition' | 'row';
   readonly item: NamedItem;
   readonly itemName: string;
   readonly helpId?: string;
@@ -214,7 +220,11 @@ function MasteryChoices({
 }) {
   return (
     <fieldset className={`mastery mastery--${variant}`} aria-describedby={helpId}>
-      <legend className="mastery__legend">{repertoireLabels.legend}</legend>
+      {variant === 'row' ? (
+        <legend className="visually-hidden">{masteryCheckboxPrefix(itemName)}</legend>
+      ) : (
+        <legend className="mastery__legend">{repertoireLabels.legend}</legend>
+      )}
       {helpId && (
         <p className="mastery__help" id={helpId}>
           {repertoireLabels.help}
@@ -259,6 +269,10 @@ function MasterySilhouette() {
           ))}
         </span>
       </div>
+      {/* The same last line as the block (story 15b, D8), so that the frame keeps its height. */}
+      <p className="mastery__more">
+        <span>{myRepertoireLabels.allKnownLink}</span>
+      </p>
     </div>
   );
 }
@@ -331,17 +345,50 @@ export function PoseMastery({ pose }: { readonly pose: { readonly id: string; re
       {failures.map((failure) => (
         <MasteryAlert key={failure} message={failure} />
       ))}
+      {/* Story 15b (D8): the last line of the frame, outside the group of boxes: a link, never a button. */}
+      <p className="mastery__more">
+        <Link to={myRepertoirePath}>{myRepertoireLabels.allKnownLink}</Link>
+      </p>
     </div>
   );
 }
 
+/** The boxes of a pose, once the repertoire is known (story 15b: a row of the page « Ce que je sais faire »). */
+export function usePoseBoxes(pose: { readonly id: string; readonly name: string }) {
+  const state = useMastery();
+  const { failures, reportFor } = useFailureReports();
+  if (state.status !== 'ready') return null;
+  const item: NamedItem = { kind: 'pose', id: pose.id, name: pose.name };
+  return {
+    item,
+    itemName: pose.name,
+    checked: state.checked,
+    change: (role: PracticeRole, checked: boolean) => state.want({ item, role }, checked, reportFor({ item, role })),
+    failures,
+  };
+}
+
+/** The boxes of a transition and the suggestion of its poses (M15), once the repertoire is known. */
+export type TransitionBoxes = {
+  readonly item: NamedItem;
+  readonly itemName: string;
+  readonly checked: (box: MasteryBox) => boolean;
+  readonly change: (role: PracticeRole, checked: boolean) => void;
+  readonly boxRef: (role: PracticeRole, box: HTMLInputElement | null) => void;
+  readonly failures: readonly string[];
+  /** The poses suggested in the role just checked, not yet checked in it; null when there is nothing to suggest. */
+  readonly suggestion: { readonly role: PracticeRole; readonly poses: readonly RepertoirePose[] } | null;
+  readonly accept: (role: PracticeRole) => void;
+};
+
 /**
- * In each transition, right after its difficulties (UX-73): its block, then its failures and the suggestion of its
- * poses (M15), shown once a box of it is checked, for the role checked and the poses not yet checked in that role;
- * told once when it appears; gone when used, when the transition is unchecked or could not be recorded.
+ * The boxes of a transition and the suggestion of its poses (M15), shared by the page of a pose and the page « Ce que
+ * je sais faire » (story 15b, R5): shown once a box is checked, for the role checked and the poses not yet checked in
+ * that role; told once when it appears; gone when used, when the transition is unchecked or could not be recorded.
+ * Accepting checks the poses where they are, scrolls nothing and gives the focus back to the box (UX-100).
  */
-export function TransitionMastery({ transition }: { readonly transition: TransitionOfPoses }) {
-  const state = useContext(MasteryContext);
+export function useTransitionSuggestion(transition: TransitionOfPoses): TransitionBoxes | null {
+  const state = useMastery();
   const announce = useAnnounce();
   const { failures, reportFor } = useFailureReports();
   const [suggested, setSuggested] = useState<PracticeRole | null>(null);
@@ -349,7 +396,6 @@ export function TransitionMastery({ transition }: { readonly transition: Transit
   if (state.status !== 'ready') return null;
 
   const item: NamedItem = { kind: 'transition', ...transition };
-  const itemName = masteryItemName(item);
   const posesFor = (role: PracticeRole) =>
     posesToSuggest(state.repertoire, transition, role).filter(
       (pose) => !state.checked({ item: { kind: 'pose', id: pose.id }, role }),
@@ -382,30 +428,56 @@ export function TransitionMastery({ transition }: { readonly transition: Transit
     announce(posesCheckedAnnouncement(poses, role));
   };
 
+  return {
+    item,
+    itemName: masteryItemName(item),
+    checked: state.checked,
+    change,
+    boxRef: (role, box) => {
+      boxes.current[role] = box;
+    },
+    failures,
+    suggestion: suggested && poses.length > 0 ? { role: suggested, poses } : null,
+    accept,
+  };
+}
+
+/** The suggestion of the poses (M15), under the boxes of the transition. */
+export function MasterySuggestion({ boxes }: { readonly boxes: TransitionBoxes }) {
+  const { suggestion, accept } = boxes;
+  if (!suggestion) return null;
+  return (
+    <div className="mastery-suggestion">
+      <p>{poseSuggestionQuestion(suggestion.role)}</p>
+      <button type="button" className="button button--secondary" onClick={() => accept(suggestion.role)}>
+        <Icon name="check" />
+        {poseSuggestionButton(suggestion.poses, suggestion.role)}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * In each transition of the page of a pose, right after its difficulties (UX-73): its block, then its failures and the
+ * suggestion of its poses (M15).
+ */
+export function TransitionMastery({ transition }: { readonly transition: TransitionOfPoses }) {
+  const boxes = useTransitionSuggestion(transition);
+  if (!boxes) return null;
   return (
     <>
       <MasteryChoices
         variant="transition"
-        item={item}
-        itemName={itemName}
-        checked={state.checked}
-        onChange={change}
-        boxRef={(role, box) => {
-          boxes.current[role] = box;
-        }}
+        item={boxes.item}
+        itemName={boxes.itemName}
+        checked={boxes.checked}
+        onChange={boxes.change}
+        boxRef={boxes.boxRef}
       />
-      {failures.map((failure) => (
+      {boxes.failures.map((failure) => (
         <MasteryAlert key={failure} message={failure} />
       ))}
-      {suggested && poses.length > 0 && (
-        <div className="mastery-suggestion">
-          <p>{poseSuggestionQuestion(suggested)}</p>
-          <button type="button" className="button button--secondary" onClick={() => accept(suggested)}>
-            <Icon name="check" />
-            {poseSuggestionButton(poses, suggested)}
-          </button>
-        </div>
-      )}
+      <MasterySuggestion boxes={boxes} />
     </>
   );
 }

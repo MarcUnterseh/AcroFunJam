@@ -52,6 +52,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/catalog/transitions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['ListPublishedTransitions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/catalog/poses/{id}': {
     parameters: {
       query?: never;
@@ -1143,6 +1159,15 @@ export interface components {
       expiresIn: number | string;
       refreshToken: string;
     };
+    CatalogTransitionResponse: {
+      /** Format: uuid */
+      id: string;
+      name: null | string;
+      fromPose: components['schemas']['TransitionPoseResponse'];
+      toPose: components['schemas']['TransitionPoseResponse'];
+      baseDifficulty: components['schemas']['DifficultyCode'];
+      flyerDifficulty: components['schemas']['DifficultyCode'];
+    };
     CorrectPhotoRequest: {
       altText: null | string;
       credit: null | string;
@@ -1752,6 +1777,14 @@ export interface components {
       description: null | components['schemas']['OptionalTextAdjustmentResponse'];
       tags: null | components['schemas']['TagsAdjustmentResponse'];
     };
+    TransitionListResponse: {
+      transitions: components['schemas']['CatalogTransitionResponse'][];
+    };
+    TransitionPoseResponse: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
     TransitionProposalResponse: {
       /** Format: uuid */
       id: string;
@@ -1873,6 +1906,26 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['PoseListResponse'];
+        };
+      };
+    };
+  };
+  ListPublishedTransitions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TransitionListResponse'];
         };
       };
     };

@@ -925,7 +925,7 @@ export const renderSite = (
   {
     gateway = new FakeAuthGateway(),
     memory = new FakeSessionMemory(),
-    catalog = { listPublishedPoses: async () => ok([]) },
+    catalog = {},
     contribution = new FakeContributionGateway(),
     store = new MemoryProposalInputStore(),
     validation = new FakeValidationGateway(),
@@ -947,7 +947,8 @@ export const renderSite = (
   }: {
     gateway?: FakeAuthGateway;
     memory?: FakeSessionMemory;
-    catalog?: CatalogGateway;
+    /** The methods a test does not give answer an empty catalog (story 15b: the transitions too). */
+    catalog?: Partial<CatalogGateway>;
     contribution?: FakeContributionGateway;
     store?: MemoryProposalInputStore;
     validation?: FakeValidationGateway;
@@ -972,7 +973,13 @@ export const renderSite = (
   const router = createMemoryRouter(routes(extra), { initialEntries: [path] });
   const view = render(
     <QueryClientProvider client={queryClient}>
-      <CatalogGatewayProvider gateway={catalog}>
+      <CatalogGatewayProvider
+        gateway={{
+          listPublishedPoses: async () => ok([]),
+          listPublishedTransitions: async () => ok([]),
+          ...catalog,
+        }}
+      >
         <PosePageProvider gateway={posePage}>
           <TagListProvider gateway={tags}>
             <TransitionTaggingProvider gateway={tagging}>

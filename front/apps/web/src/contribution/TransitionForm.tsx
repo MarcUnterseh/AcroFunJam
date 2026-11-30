@@ -32,6 +32,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
+import { publishedTransitionsKey } from '../catalog/usePublishedTransitions';
 import { publishedPosesKey } from '../catalog/usePublishedPoses';
 import { useSession } from '../identity/SessionContext';
 import { useAnnounce } from '../layout/Announcer';
@@ -308,8 +309,10 @@ export function TransitionForm({
     setBusy(false);
     setAttempt((n) => n + 1); // a new alert node: an identical failure is announced again
     if (result.ok) {
-      if (result.value.status !== 'pending')
+      if (result.value.status !== 'pending') {
         void queryClient.invalidateQueries({ queryKey: publishedPosesKey });
+        void queryClient.invalidateQueries({ queryKey: publishedTransitionsKey });
+      }
       setOutcome(result.value);
       return;
     }

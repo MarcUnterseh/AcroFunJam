@@ -2,6 +2,7 @@ import type { BrowserContext, Route } from '@playwright/test';
 import type { components } from '@acrofunjam/api-client/schema';
 
 type PoseListResponse = components['schemas']['PoseListResponse'];
+type TransitionListResponse = components['schemas']['TransitionListResponse'];
 type PoseSummaryResponse = components['schemas']['PoseSummaryResponse'];
 type PublishedPoseResponse = components['schemas']['PublishedPoseResponse'];
 type LinkedTransitionResponse = components['schemas']['LinkedTransitionResponse'];
@@ -177,6 +178,33 @@ export class CatalogApi {
           tags: this.tags.describe(tagIds).map(({ id, name }) => ({ id, name })),
           thumbnail: this.photosOf(pose.id)[0]?.sources.thumbnail ?? null,
         })),
+      };
+      return route.fulfill({ json: body });
+    });
+    // Story 15b (ADR 0044): the published transitions, their poses under their current names, in catalog order.
+    await this.context.route('**/catalog/transitions', async (route) => {
+      if (this.unreachable) return route.abort('connectionrefused');
+      const pose = (id: string) => {
+        const { name } = this.poseWithId(id)!;
+        return { id, name };
+      };
+      const body: TransitionListResponse = {
+        transitions: this.transitions
+          .map(({ id, name, fromPoseId, toPoseId, baseDifficulty, flyerDifficulty }) => ({
+            id,
+            name,
+            fromPose: pose(fromPoseId),
+            toPose: pose(toPoseId),
+            baseDifficulty,
+            flyerDifficulty,
+          }))
+          .sort(
+            (a, b) =>
+              byCatalogOrder(a.fromPose.name, b.fromPose.name) ||
+              byCatalogOrder(a.toPose.name, b.toPose.name) ||
+              (a.name === null ? -1 : 0) - (b.name === null ? -1 : 0) ||
+              byCatalogOrder(a.name ?? '', b.name ?? ''),
+          ),
       };
       return route.fulfill({ json: body });
     });

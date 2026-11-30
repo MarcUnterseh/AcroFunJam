@@ -9,6 +9,8 @@ export * from './domain/shared-kernel/tag-scope';
 export type * from './domain/catalog/pose-summary';
 export type * from './application/catalog/CatalogGateway';
 export * from './application/catalog/list-published-poses';
+export type * from './domain/catalog/transition-summary';
+export * from './application/catalog/list-published-transitions';
 export * from './domain/catalog/pose-page';
 export type * from './application/catalog/PosePageGateway';
 export * from './application/catalog/get-pose-page';
@@ -95,3 +97,8 @@ export type * from './application/repertoire/RepertoireGateway';
 export * from './application/repertoire/repertoire-use-cases';
 export * from './application/repertoire/mastery-recorder';
 export * from './presentation/repertoire/repertoire-labels';
+// Story 15b « Mon répertoire » (ADR 0044)
+export * from './domain/shared-kernel/name-search';
+export * from './domain/repertoire/repertoire-checklist';
+export * from './domain/repertoire/mastery-counts';
+export * from './presentation/repertoire/my-repertoire-labels';

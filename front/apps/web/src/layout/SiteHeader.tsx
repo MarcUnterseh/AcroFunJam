@@ -1,8 +1,10 @@
+import { canKeepRepertoire, myRepertoireLabels } from '@acrofunjam/core';
 import { useEffect, useRef, useState } from 'react';
 import { ValidationNav } from '../contribution/ValidationNav';
 import { Link, NavLink, useLocation } from 'react-router';
 import { returnPathFrom } from '../identity/return-path';
 import { useSession } from '../identity/SessionContext';
+import { myRepertoirePath } from '../paths';
 import { accountInitial } from './account-initial';
 import { useAnnounce } from './Announcer';
 import { Logo } from './Logo';
@@ -62,6 +64,15 @@ export function SiteHeader() {
           )}
           {session.status === 'signedIn' && (
             <>
+              {/* Story 15b (D1, UX-87): first, so that the identity stays next to the button it concerns; no aria-label. */}
+              {canKeepRepertoire(session) && (
+                <NavLink to={myRepertoirePath} className="button button--secondary header-link">
+                  <span className="header-link__long">{myRepertoireLabels.headerLink}</span>
+                  <span className="header-link__short" aria-hidden="true">
+                    {myRepertoireLabels.headerLinkShort}
+                  </span>
+                </NavLink>
+              )}
               <span className="site-header__email" title={session.email}>
                 <span className="visually-hidden">Compte connecté : </span>
                 {session.email}

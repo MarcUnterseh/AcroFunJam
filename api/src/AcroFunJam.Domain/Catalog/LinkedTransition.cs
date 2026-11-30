@@ -16,17 +16,12 @@ public sealed record LinkedTransition(
 /// </summary>
 public sealed class LinkedTransitionsOrder : IComparer<LinkedTransition>
 {
+    private static readonly IComparer<LinkedTransition> Order =
+        TransitionCatalogOrder.By<LinkedTransition>(t => t.OtherPoseName, t => t.Name);
+
     public static LinkedTransitionsOrder Instance { get; } = new();
 
     private LinkedTransitionsOrder() { }
 
-    public int Compare(LinkedTransition? x, LinkedTransition? y)
-    {
-        if (ReferenceEquals(x, y)) return 0;
-        if (x is null) return -1;
-        if (y is null) return 1;
-
-        var byPose = PoseName.CatalogOrder.Compare(x.OtherPoseName, y.OtherPoseName);
-        return byPose != 0 ? byPose : TransitionName.CatalogOrder.Compare(x.Name, y.Name);
-    }
+    public int Compare(LinkedTransition? x, LinkedTransition? y) => Order.Compare(x, y);
 }

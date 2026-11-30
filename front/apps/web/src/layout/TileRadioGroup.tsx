@@ -30,7 +30,8 @@ type TileRadioGroupProps<T extends string> = {
   readonly tag?: string | undefined;
   /** Receives the first radio, to give it the focus when the group is the first one in error. */
   readonly firstRadioRef?: Ref<HTMLInputElement> | undefined;
-  readonly layout: 'levels' | 'yes-no' | 'scope';
+  /** « inline » (story 15b): tiles as wide as their labels, on one line while they fit (groupe-tuiles-radio.md). */
+  readonly layout: 'levels' | 'yes-no' | 'scope' | 'inline';
   /** The role the group is about: a checked tile takes its colour (« Base » earth, « Flyer » sky). */
   readonly tone?: 'base' | 'flyer' | undefined;
 };

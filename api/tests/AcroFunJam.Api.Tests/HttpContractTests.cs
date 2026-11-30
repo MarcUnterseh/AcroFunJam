@@ -211,6 +211,27 @@ public sealed class HttpContractTests(HttpContractTests.DevelopmentApi api) : IC
             .ShouldBe(["id", "otherPose", "name", "baseDifficulty", "flyerDifficulty", "description", "tags", "videos"], ignoreOrder: true);
     }
 
+    /// <summary>Story 15b (ADR 0044): anyone lists the published transitions, with their poses, in the order of the catalog.</summary>
+    [Fact]
+    public async Task OpenApiDocument_Should_DescribeTheTransitionsOfTheCatalog_When_AnyoneListsThem()
+    {
+        using var client = api.CreateClient();
+
+        var document = await client.GetFromJsonAsync<JsonElement>(new Uri("/openapi/v1.json", UriKind.Relative), Ct);
+        var operation = document.GetProperty("paths").GetProperty("/catalog/transitions").GetProperty("get");
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+
+        HasBearerRequirement(operation).ShouldBeFalse();
+        operation.GetProperty("operationId").GetString().ShouldBe("ListPublishedTransitions");
+        schemas.GetProperty("TransitionListResponse").GetProperty("required").EnumerateArray().Select(p => p.GetString())
+            .ShouldBe(["transitions"]);
+        var transition = schemas.GetProperty("CatalogTransitionResponse");
+        transition.GetProperty("required").EnumerateArray().Select(p => p.GetString())
+            .ShouldBe(["id", "name", "fromPose", "toPose", "baseDifficulty", "flyerDifficulty"], ignoreOrder: true);
+        transition.GetProperty("properties").GetProperty("name").GetProperty("type").EnumerateArray().Select(t => t.GetString())
+            .ShouldContain("null");
+    }
+
     /// <summary>Story 12 (ADR 0041): the videos of a transition, their preparation, and the addresses of the prepared files.</summary>
     [Fact]
     public async Task OpenApiDocument_Should_DescribeTheVideosOfTheTransitions_When_TheyAreManagedAndServed()

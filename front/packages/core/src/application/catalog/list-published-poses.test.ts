@@ -25,6 +25,7 @@ const bird: PoseSummary = {
 
 const gatewayAnswering = (answer: Result<readonly PoseSummary[]>): CatalogGateway => ({
   listPublishedPoses: async () => answer,
+  listPublishedTransitions: async () => ok([]),
 });
 
 describe('listPublishedPoses', () => {

@@ -35,9 +35,9 @@ export function ValidationNav() {
   const pending = pendingCountSuffix(count);
   return (
     <nav aria-label={validationLabels.navigation} className="site-header__contribution">
-      <NavLink to={validationPath} className="button button--secondary validation-link">
-        <span className="validation-link__long">{validationLabels.title}</span>
-        <span className="validation-link__short" aria-hidden="true">
+      <NavLink to={validationPath} className="button button--secondary header-link">
+        <span className="header-link__long">{validationLabels.title}</span>
+        <span className="header-link__short" aria-hidden="true">
           {validationLabels.shortTitle}
         </span>
         {badge && (

@@ -48,3 +48,16 @@ public sealed record TransitionTagResponse(Guid Id, string Name, string Descript
 
 /// <summary>The other pose of a transition, under its current name.</summary>
 public sealed record OtherPoseResponse(Guid Id, string Name);
+
+/// <summary>
+/// The published transitions of the catalog (story 15b, ADR 0044), in catalog order: start pose, end pose, then the name, the unnamed
+/// one first; their poses under their current names; a transition from a pose to itself once.
+/// </summary>
+public sealed record TransitionListResponse(IReadOnlyList<CatalogTransitionResponse> Transitions);
+
+/// <summary>A published transition of the list of the catalog: neither description, tags, videos nor thumbnail.</summary>
+public sealed record CatalogTransitionResponse(
+    Guid Id, string? Name, TransitionPoseResponse FromPose, TransitionPoseResponse ToPose, DifficultyCode BaseDifficulty, DifficultyCode FlyerDifficulty);
+
+/// <summary>A pose of a listed transition, under its current name.</summary>
+public sealed record TransitionPoseResponse(Guid Id, string Name);

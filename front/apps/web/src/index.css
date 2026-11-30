@@ -162,9 +162,10 @@ html {
 .site-header__account {
   flex-basis: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--afj-spacing-sm);
+  gap: var(--afj-spacing-xs) var(--afj-spacing-sm);
   min-width: 0;
   min-height: var(--afj-size-touch-target);
 }
@@ -179,6 +180,13 @@ html {
   white-space: nowrap;
   font-size: var(--afj-font-size-sm);
   color: var(--afj-color-text-muted);
+}
+
+/* Story 15b (UX-86): under 40em, the avatar makes room for the link « Je sais faire ». */
+@media (width < 40em) {
+  .site-header__account:has(.header-link) .site-header__avatar {
+    display: none;
+  }
 }
 
 /* The initial of the person, decorative (aria-hidden): the address carries the information. */
@@ -1084,12 +1092,15 @@ html {
 
 /* --- Header navigation « Contribution » (docs/design/composants/en-tete.md, story 4) ------------ */
 
-/* Link styled as the secondary buttons of the header; the long label is visually hidden under 64em. */
-.validation-link {
+/*
+ * Links styled as the secondary buttons of the header (« Propositions à valider », « Ce que je sais faire », story 15b):
+ * the long label is visually hidden under 64em, the short one shown instead (hidden from assistive technologies).
+ */
+.header-link {
   gap: var(--afj-spacing-sm);
 }
 
-.validation-link__long {
+.header-link__long {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1787,19 +1798,6 @@ html {
     margin-inline-start: auto;
   }
 
-  .site-header__email {
-    position: static;
-    flex: 1 1 auto;
-    width: auto;
-    height: auto;
-    min-width: 0;
-    max-width: var(--afj-size-account-label-max-width);
-    overflow: hidden;
-    clip-path: none;
-    text-overflow: ellipsis;
-    text-align: end;
-  }
-
   .page-header h1 {
     font-size: var(--afj-font-size-xxl);
   }
@@ -1889,7 +1887,21 @@ html {
 
 /* 64em = breakpoints.lg (1024) / 16. */
 @media (width >= 64em) {
-  .validation-link__long {
+  /* Story 15b (en-tete.md): the address is shown from 64em only, next to the link « Ce que je sais faire ». */
+  .site-header__email {
+    position: static;
+    flex: 1 1 auto;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    max-width: var(--afj-size-account-label-max-width);
+    overflow: hidden;
+    clip-path: none;
+    text-overflow: ellipsis;
+    text-align: end;
+  }
+
+  .header-link__long {
     position: static;
     width: auto;
     height: auto;
@@ -1897,7 +1909,7 @@ html {
     clip-path: none;
   }
 
-  .validation-link__short {
+  .header-link__short {
     display: none;
   }
 
@@ -5175,5 +5187,579 @@ html {
 
   .mastery-invitation a {
     color: LinkText;
+  }
+}
+
+/* --- Story 15b: « Ce que je sais faire » (15b-ce-que-je-sais-faire.md, rangee-repertoire.md, champ-recherche.md) --- */
+
+.repertoire-page h1 {
+  margin: 0;
+  font-family: var(--afj-font-family-display);
+  font-size: var(--afj-font-size-xl);
+  font-weight: var(--afj-font-weight-semibold);
+  line-height: var(--afj-line-height-display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.repertoire-page > .mastery-invitation {
+  margin-top: var(--afj-spacing-lg);
+}
+
+.repertoire-page > .form-alert {
+  margin-top: var(--afj-spacing-lg);
+  max-inline-size: var(--afj-size-form-wide-max-width);
+}
+
+.repertoire-status {
+  margin: var(--afj-spacing-md) 0 0;
+  color: var(--afj-color-text-muted);
+}
+
+/* The counter (R8): one line per role, after the dot of the role (decorative); never a score. */
+.repertoire-count {
+  display: flex;
+  flex-direction: column;
+  gap: var(--afj-spacing-xs);
+  margin: var(--afj-spacing-md) 0 0;
+}
+
+.repertoire-count__role {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.repertoire-count__role::before {
+  content: '';
+  flex: none;
+  inline-size: var(--afj-spacing-sm);
+  block-size: var(--afj-spacing-sm);
+  margin-inline-end: var(--afj-spacing-sm);
+  border-radius: 50%;
+  transform: translateY(-0.1em);
+}
+
+.repertoire-count__role--base::before {
+  background: var(--afj-color-base);
+}
+
+.repertoire-count__role--flyer::before {
+  background: var(--afj-color-flyer);
+}
+
+.repertoire-count strong {
+  font-weight: var(--afj-font-weight-semibold);
+}
+
+.repertoire-help {
+  margin: var(--afj-spacing-xs) 0 0;
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-text-muted);
+}
+
+.repertoire-tools {
+  display: grid;
+  gap: var(--afj-spacing-md);
+  margin-top: var(--afj-spacing-lg);
+}
+
+/* The search field: a magnifier at the start, « Effacer la recherche » at the end (champ-recherche.md). */
+.field--search {
+  display: grid;
+  gap: var(--afj-spacing-xs);
+  min-width: 0;
+}
+
+.field__search {
+  position: relative;
+  display: flex;
+}
+
+.field__search > .icon {
+  position: absolute;
+  inset-inline-start: var(--afj-spacing-md);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--afj-color-text-muted);
+  pointer-events: none;
+}
+
+.field .field__search input {
+  padding: 0 calc(var(--afj-size-touch-target) + var(--afj-spacing-xs)) 0
+    calc(var(--afj-spacing-md) + var(--afj-size-icon) + var(--afj-spacing-sm));
+  appearance: none;
+}
+
+.field__search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.field__clear {
+  position: absolute;
+  inset-inline-end: var(--afj-spacing-xs);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--afj-size-touch-target);
+  block-size: var(--afj-size-touch-target);
+  padding: 0;
+  color: var(--afj-color-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--afj-radius-pill);
+  cursor: pointer;
+}
+
+.field__clear:focus-visible {
+  outline-offset: calc(-1 * var(--afj-size-focus-ring-offset));
+}
+
+.field__clear:active {
+  background: var(--afj-color-divider);
+}
+
+/* The views: radio tiles « en ligne » (groupe-tuiles-radio.md), as wide as their labels. */
+.tile-group__tiles--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afj-spacing-sm);
+}
+
+.tile-group__tiles--inline .tile {
+  flex: 1 1 auto;
+}
+
+/* The links within the page (UX-95). */
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--afj-size-touch-target);
+  color: var(--afj-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: var(--afj-size-border-width);
+}
+
+.page-link:focus-visible {
+  border-radius: var(--afj-radius-sm);
+}
+
+.page-link:active {
+  color: var(--afj-color-primary-active);
+}
+
+.repertoire-skip {
+  margin-top: var(--afj-spacing-sm);
+}
+
+/* The sections and their rows (rangee-repertoire.md): each section is the container of its list. */
+.repertoire-section {
+  container: repertoire-list / inline-size;
+  margin-top: var(--afj-spacing-xl);
+}
+
+.repertoire-section > h2 {
+  margin: 0 0 var(--afj-spacing-sm);
+  font-family: var(--afj-font-family-display);
+  font-size: var(--afj-font-size-lg);
+  font-weight: var(--afj-font-weight-medium);
+  line-height: var(--afj-line-height-tight);
+  scroll-margin-top: var(--afj-spacing-md);
+}
+
+.repertoire-group-title {
+  margin: var(--afj-spacing-lg) 0 var(--afj-spacing-sm);
+  font-family: var(--afj-font-family-display);
+  font-size: var(--afj-font-size-md);
+  font-weight: var(--afj-font-weight-medium);
+  line-height: var(--afj-line-height-tight);
+  scroll-margin-top: var(--afj-spacing-md);
+}
+
+.repertoire-section > h2 + .repertoire-group .repertoire-group-title {
+  margin-top: var(--afj-spacing-md);
+}
+
+/* The titles reached by a link of the page show the ring of the focus. */
+.repertoire-section > h2:focus,
+.repertoire-group-title:focus {
+  outline: var(--afj-size-focus-ring-width) solid var(--afj-color-focus);
+  outline-offset: var(--afj-size-focus-ring-offset);
+  border-radius: var(--afj-radius-sm);
+}
+
+.repertoire-section > .page-link {
+  margin-top: var(--afj-spacing-sm);
+}
+
+.repertoire-section__empty {
+  margin: 0;
+  padding: var(--afj-spacing-md);
+  color: var(--afj-color-text-muted);
+  border: var(--afj-size-border-width) dashed var(--afj-color-divider);
+  border-radius: var(--afj-radius-md);
+}
+
+.repertoire-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--afj-size-border-width) solid var(--afj-color-divider);
+}
+
+.repertoire-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'info thumb'
+    'choices choices';
+  gap: var(--afj-spacing-sm) var(--afj-spacing-md);
+  align-items: start;
+  min-width: 0;
+  padding: var(--afj-spacing-md) 0;
+  border-bottom: var(--afj-size-border-width) solid var(--afj-color-divider);
+}
+
+.repertoire-row:not(:has(> .repertoire-row__thumbnail)) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'info'
+    'choices';
+}
+
+.repertoire-row > .mastery-alert,
+.repertoire-row > .mastery-suggestion {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.repertoire-row__info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.repertoire-row__title {
+  margin: 0;
+  max-inline-size: 100%;
+}
+
+.repertoire-row__name {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--afj-size-touch-target);
+  max-inline-size: 100%;
+  font-family: var(--afj-font-family-display);
+  font-size: var(--afj-font-size-md);
+  font-weight: var(--afj-font-weight-semibold);
+  line-height: var(--afj-line-height-tight);
+  letter-spacing: -0.01em;
+  color: var(--afj-color-text);
+  text-decoration: underline;
+  text-decoration-thickness: var(--afj-size-border-width);
+  overflow-wrap: anywhere;
+}
+
+/* A transition is read in Figtree, under its title « Depuis … » in Unbounded. */
+.repertoire-row--transition .repertoire-row__name {
+  font-family: var(--afj-font-family);
+  letter-spacing: 0;
+}
+
+.repertoire-row__name:focus-visible,
+.repertoire-row__more:focus-visible {
+  border-radius: var(--afj-radius-sm);
+}
+
+.repertoire-row__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.repertoire-row__more {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--afj-size-touch-target);
+  font-size: var(--afj-font-size-sm);
+  font-weight: var(--afj-font-weight-semibold);
+  color: var(--afj-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: var(--afj-size-border-width);
+}
+
+.repertoire-row__more:active {
+  color: var(--afj-color-primary-active);
+}
+
+/* The thumbnail of the main photo: decorative, contained on the photo mat. */
+.repertoire-row__thumbnail {
+  grid-area: thumb;
+  display: block;
+  inline-size: var(--afj-size-thumbnail);
+  block-size: var(--afj-size-thumbnail);
+  object-fit: contain;
+  border-radius: var(--afj-radius-sm);
+  background: var(--afj-color-photo-mat);
+}
+
+/* The compact difficulties: the role written in its colour, the moon of the same colour, the level in text. */
+.difficulty-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--afj-spacing-xs) var(--afj-spacing-md);
+  margin: 0;
+  font-size: var(--afj-font-size-sm);
+  line-height: var(--afj-line-height-normal);
+}
+
+.difficulty-inline > div {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--afj-spacing-xs);
+}
+
+.difficulty-inline dt {
+  font-weight: var(--afj-font-weight-semibold);
+}
+
+.difficulty-inline dd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--afj-spacing-xs);
+  margin: 0;
+  color: var(--afj-color-text);
+}
+
+.difficulty-inline .moon {
+  inline-size: var(--afj-size-moon);
+  block-size: var(--afj-size-moon);
+  flex-shrink: 0;
+}
+
+.difficulty-inline__base dt,
+.difficulty-inline__base .moon {
+  color: var(--afj-color-base);
+}
+
+.difficulty-inline__flyer dt,
+.difficulty-inline__flyer .moon {
+  color: var(--afj-color-flyer);
+}
+
+/* The boxes of a row (bloc-je-sais-faire.md, « Variante rangée »): no frame, the legend hidden. */
+.mastery--row {
+  grid-area: choices;
+}
+
+/* « Tout ce que je sais faire » (D8): the last line of the frame of the pose, outside its fieldset. */
+.mastery__more {
+  margin: calc(var(--afj-spacing-sm) - var(--afj-spacing-md)) 0 0;
+}
+
+.mastery__more a,
+.mastery__more span {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--afj-size-touch-target);
+  font-size: var(--afj-font-size-sm);
+  color: var(--afj-color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: var(--afj-size-border-width);
+}
+
+.mastery__more a:focus-visible {
+  border-radius: var(--afj-radius-sm);
+}
+
+/* The silhouette of the loading: inert, aria-hidden, without animation; divider and surfaceHover (nothing is a control). */
+.repertoire-skeleton {
+  margin-top: var(--afj-spacing-md);
+}
+
+.skeleton-bar {
+  display: block;
+  block-size: calc(var(--afj-line-height-normal) * 1em);
+  margin-top: var(--afj-spacing-xs);
+  background: var(--afj-color-surface-hover);
+  border-radius: var(--afj-radius-sm);
+}
+
+.skeleton-bar--sm {
+  font-size: var(--afj-font-size-sm);
+}
+
+.skeleton-field {
+  block-size: var(--afj-size-control);
+  margin-top: var(--afj-spacing-lg);
+  border: var(--afj-size-border-width) solid var(--afj-color-divider);
+  border-radius: var(--afj-radius-md);
+}
+
+.skeleton-list {
+  margin-top: var(--afj-spacing-xl);
+  border-top: var(--afj-size-border-width) solid var(--afj-color-divider);
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--afj-spacing-sm) var(--afj-spacing-md);
+  padding: var(--afj-spacing-md) 0;
+  border-bottom: var(--afj-size-border-width) solid var(--afj-color-divider);
+}
+
+.skeleton-row__thumb {
+  inline-size: var(--afj-size-thumbnail);
+  block-size: var(--afj-size-thumbnail);
+  background: var(--afj-color-surface-hover);
+  border-radius: var(--afj-radius-sm);
+}
+
+.skeleton-row__pills {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--afj-spacing-sm);
+}
+
+.skeleton-pill {
+  inline-size: 6.75rem;
+  block-size: var(--afj-size-touch-target);
+  border: var(--afj-size-border-width) solid var(--afj-color-divider);
+  border-radius: var(--afj-radius-pill);
+}
+
+@media (hover: hover) {
+  .field__search input:hover {
+    border-color: var(--afj-color-text);
+  }
+
+  .field__clear:hover {
+    background: var(--afj-color-surface-hover);
+  }
+
+  .page-link:hover,
+  .repertoire-row__more:hover,
+  .mastery__more a:hover {
+    color: var(--afj-color-primary-hover);
+    text-decoration-thickness: var(--afj-size-border-width-strong);
+  }
+
+  .repertoire-row__name:hover {
+    text-decoration-thickness: var(--afj-size-border-width-strong);
+  }
+}
+
+/* Large lists: the list carries the columns, the rows take them up (boxes in a column, on the right). */
+@container repertoire-list (width >= 40em) {
+  .repertoire-list--poses {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .repertoire-list--transitions {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .repertoire-list > .repertoire-row {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: var(--afj-spacing-sm) 0;
+  }
+
+  .repertoire-list--poses > .repertoire-row {
+    grid-template-areas: 'info thumb choices';
+  }
+
+  /* A pose without a photo: the cell of the thumbnail stays empty, so that its boxes stay in the column. */
+  .repertoire-list--poses > .repertoire-row:not(:has(> .repertoire-row__thumbnail)) {
+    grid-template-areas: 'info . choices';
+  }
+
+  .repertoire-list--transitions > .repertoire-row,
+  .repertoire-list--transitions > .repertoire-row:not(:has(> .repertoire-row__thumbnail)) {
+    grid-template-areas: 'info choices';
+  }
+
+  .repertoire-row__meta {
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: var(--afj-spacing-lg);
+  }
+
+  .repertoire-row > .mastery--row {
+    place-self: center end;
+  }
+
+  .repertoire-row > .mastery--row .mastery__choices {
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+  }
+
+  .repertoire-row > .mastery-alert,
+  .repertoire-row > .mastery-suggestion {
+    justify-self: end;
+    inline-size: min(100%, var(--afj-size-form-max-width));
+  }
+}
+
+@media (width >= 40em) {
+  .repertoire-page h1 {
+    font-size: var(--afj-font-size-xxl);
+  }
+
+  .repertoire-count {
+    flex-flow: row wrap;
+    column-gap: var(--afj-spacing-lg);
+  }
+
+  .repertoire-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--afj-spacing-md) var(--afj-spacing-xl);
+  }
+
+  .repertoire-tools > .field--search {
+    flex: 0 1 var(--afj-size-form-max-width);
+  }
+
+  /* The tiles measure their container (container query): it takes the room of their labels on one line. */
+  .repertoire-tools > .repertoire-views {
+    flex: 1 1 27.5em;
+    max-inline-size: 32em;
+  }
+
+  .repertoire-page .catalog-empty {
+    align-items: flex-start;
+  }
+}
+
+@media (forced-colors: active) {
+  .catalog-empty,
+  .repertoire-page .form-alert {
+    border: var(--afj-size-border-width) solid CanvasText;
+  }
+
+  .repertoire-row__name,
+  .repertoire-row__more,
+  .page-link,
+  .mastery__more a {
+    color: LinkText;
+  }
+
+  .difficulty-inline dt,
+  .difficulty-inline .moon {
+    color: CanvasText;
+  }
+
+  .repertoire-count__role::before,
+  .skeleton-bar,
+  .skeleton-row__thumb {
+    display: none;
   }
 }

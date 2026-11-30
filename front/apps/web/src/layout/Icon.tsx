@@ -17,6 +17,7 @@ type IconName =
   | 'burst'
   | 'station'
   | 'zoom'
+  | 'search'
   | 'close'
   | 'chevronRight'
   | 'photo'
@@ -141,6 +142,13 @@ const shapes: Record<IconName, React.ReactNode> = {
     <>
       <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
       <path d="m12.6 12.6 4.4 4.4M8.5 6v5M6 8.5h5" {...line} />
+    </>
+  ),
+  // Story 15b (champ-recherche.md): the magnifier of the search field, decorative.
+  search: (
+    <>
+      <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="m12.6 12.6 4.4 4.4" {...line} />
     </>
   ),
   close: <path d="m5 5 10 10M15 5 5 15" {...line} />,

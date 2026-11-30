@@ -54,11 +54,11 @@ module.exports = {
       name: 'bounded-contexts-isolated',
       severity: 'error',
       comment:
-        'Catalog, Contribution and Identity do not import each other (in each layer of core, and in api-client): ' +
+        'Catalog, Contribution, Identity and Repertoire (story 15b, ADR 0044) do not import each other (in each layer of core, and in api-client): ' +
         'only the shared kernel (ADR 0015) and common are shared. A need across contexts goes through the apps.',
-      from: { path: '^packages/(?:core/src/[a-z]+|api-client/src)/(catalog|contribution|identity)/' },
+      from: { path: '^packages/(?:core/src/[a-z]+|api-client/src)/(catalog|contribution|identity|repertoire)/' },
       to: {
-        path: '^packages/(?:core/src/[a-z]+|api-client/src)/(?:catalog|contribution|identity)/',
+        path: '^packages/(?:core/src/[a-z]+|api-client/src)/(?:catalog|contribution|identity|repertoire)/',
         pathNot: '^packages/(?:core/src/[a-z]+|api-client/src)/$1/',
       },
     },

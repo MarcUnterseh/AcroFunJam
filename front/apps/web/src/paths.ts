@@ -1,3 +1,5 @@
+import type { RepertoireView } from '@acrofunjam/core';
+
 /** Paths of the pages of the site, shared by the routes (routes.tsx) and the links that lead to them. */
 export const catalogPath = '/';
 
@@ -44,6 +46,38 @@ export const addVideoPath = (
 /** The anchor of a transition on the page of a pose, in a section: the site comes back to it after adding a video. */
 export const transitionAnchor = (direction: 'from' | 'to', transitionId: string): string =>
   `transition-${direction === 'from' ? 'depuis' : 'vers'}-${transitionId}`;
+
+/**
+ * Story 15b, D5 (ADR 0044): a transition has no page of its own; its link leads to it in the section « Transitions depuis »
+ * of the page of its start pose, which gives it the focus.
+ */
+export const transitionOnPosePagePath = (transition: {
+  readonly id: string;
+  readonly fromPose: { readonly id: string };
+}): string => `${posePath(transition.fromPose.id)}#${transitionAnchor('from', transition.id)}`;
+
+/** Page « Ce que je sais faire » (story 15b, Q372), for a signed-in person; « /repertoire » is the API's. */
+export const myRepertoirePath = '/je-sais-faire';
+
+/** What the address of « Ce que je sais faire » keeps (R13, Q371): the view and the search. */
+export type MyRepertoireAddress = { readonly view: RepertoireView; readonly search: string };
+
+const knownOnlyInAddress = 'je-sais-faire';
+
+/** The address of the page for this view and this search; the default view and an empty search are left out. */
+export const myRepertoireAddress = ({ view, search }: MyRepertoireAddress): string => {
+  const query = new URLSearchParams();
+  if (view === 'known-only') query.set('vue', knownOnlyInAddress);
+  if (search !== '') query.set('recherche', search);
+  const text = query.toString();
+  return text ? `${myRepertoirePath}?${text}` : myRepertoirePath;
+};
+
+/** The view and the search an address names: the whole catalog and no search by default, or when unknown. */
+export const readMyRepertoireAddress = (query: URLSearchParams): MyRepertoireAddress => ({
+  view: query.get('vue') === knownOnlyInAddress ? 'known-only' : 'whole-catalog',
+  search: query.get('recherche') ?? '',
+});
 
 /** Page « Mes propositions » (story 5), for a signed-in person who may propose. */
 export const myProposalsPath = '/mes-propositions';

@@ -1,5 +1,6 @@
 using AcroFunJam.Application.Catalog.GetPosePage;
 using AcroFunJam.Application.Catalog.ListPublishedPoses;
+using AcroFunJam.Application.Catalog.ListPublishedTransitions;
 using AcroFunJam.Domain.Catalog;
 using AcroFunJam.Application.Common;
 using AcroFunJam.Api.Endpoints.Common;
@@ -17,6 +18,10 @@ public static class CatalogEndpoints
 
         catalog.MapGet("/poses", ListPublishedPoses)
             .WithName("ListPublishedPoses")
+            .AllowAnonymous();
+
+        catalog.MapGet("/transitions", ListPublishedTransitions)
+            .WithName("ListPublishedTransitions")
             .AllowAnonymous();
 
         catalog.MapGet("/poses/{id:guid}", GetPublishedPose)
@@ -43,6 +48,27 @@ public static class CatalogEndpoints
 
         return TypedResults.Ok(new PoseListResponse([.. result.Value!.Select(ToResponse)]));
     }
+
+    /// <summary>
+    /// The published transitions (story 15b, ADR 0044), in the order of the domain; public and the same for everyone, as the list of
+    /// the poses: no Cache-Control.
+    /// </summary>
+    private static async Task<Ok<TransitionListResponse>> ListPublishedTransitions(
+        IQueryHandler<ListPublishedTransitions, IReadOnlyList<CatalogTransition>> handler,
+        CancellationToken ct)
+    {
+        var result = await handler.Handle(new ListPublishedTransitions(), ct);
+        return TypedResults.Ok(new TransitionListResponse([.. result.Value!.Select(ToResponse)]));
+    }
+
+    private static CatalogTransitionResponse ToResponse(CatalogTransition transition) =>
+        new(
+            transition.Id.Value,
+            transition.Name?.Value,
+            new TransitionPoseResponse(transition.From.Id.Value, transition.From.Name.Value),
+            new TransitionPoseResponse(transition.To.Id.Value, transition.To.Name.Value),
+            DifficultyCodes.From(transition.Difficulty.Base),
+            DifficultyCodes.From(transition.Difficulty.Flyer));
 
     /// <summary>
     /// The page of a published pose (story 7, ADR 0030): the pose with its version, to start a revision of it (story 6, ADR 0024),

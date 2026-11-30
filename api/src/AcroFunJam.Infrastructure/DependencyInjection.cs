@@ -5,6 +5,7 @@ using AcroFunJam.Application.Repertoire;
 using AcroFunJam.Infrastructure.Persistence.Repertoire;
 using AcroFunJam.Application.Catalog.GetPublishedGraph;
 using AcroFunJam.Application.Catalog.ListPublishedPoses;
+using AcroFunJam.Application.Catalog.ListPublishedTransitions;
 using AcroFunJam.Application.Catalog;
 using AcroFunJam.Application.Common;
 using AcroFunJam.Application.Contribution;
@@ -44,6 +45,7 @@ public static class DependencyInjection
         services.AddSingleton(CatalogUniqueConstraints.PoseNameKey);
         services.AddSingleton(CatalogConcurrencyConflicts.PoseRevisedMeanwhile);
         services.AddScoped<IPublishedPosesReader, EfPublishedPosesReader>();
+        services.AddScoped<IPublishedTransitionsReader, EfPublishedTransitionsReader>();
         services.AddScoped<IPublishedGraphReader, EfPublishedGraphReader>();
         services.AddScoped<IPoseRepository, EfPoseRepository>();
         services.AddSingleton(CatalogUniqueConstraints.TransitionNamedSlot);

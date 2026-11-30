@@ -473,3 +473,34 @@ describe('A washing machine shown twice (UX-81)', () => {
     expect(to).toBeChecked();
   });
 });
+
+// Story 15b « Ce que je sais faire » (D8, D5, UX-97).
+describe('The page of a pose and the page « Ce que je sais faire »', () => {
+  it('should offer « Tout ce que je sais faire » at the end of the block of the pose, outside its group of boxes', async () => {
+    open();
+
+    const pose = (await box('Je sais faire Throne en base')).closest('fieldset')!;
+    const link = screen.getByRole('link', { name: 'Tout ce que je sais faire' });
+    expect(link).toHaveAttribute('href', '/je-sais-faire');
+    expect(pose).not.toContainElement(link);
+  });
+
+  it('should not offer « Tout ce que je sais faire » to a visitor', async () => {
+    open({ gateway: new FakeAuthGateway() });
+
+    expect(await screen.findByText(/Connecte-toi pour noter/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Tout ce que je sais faire' })).toBeNull();
+  });
+
+  it('should give the focus to the transition its address names, in the section « Transitions depuis »', async () => {
+    renderSite(`/poses/${star.id}#transition-depuis-t-ninja-star`, {
+      posePage: new FakePosePageGateway(ok(star)),
+      gateway: alice(),
+    });
+
+    await waitFor(() =>
+      expect(screen.getAllByRole('heading', { level: 3, name: 'Ninja Star' })[0]).toHaveFocus(),
+    );
+    expect(document.activeElement?.closest('li')).toHaveAttribute('id', 'transition-depuis-t-ninja-star');
+  });
+});

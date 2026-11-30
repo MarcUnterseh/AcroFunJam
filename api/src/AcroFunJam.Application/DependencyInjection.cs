@@ -38,6 +38,7 @@ using AcroFunJam.Application.Contribution.RejectTransitionProposal;
 using AcroFunJam.Domain.SharedKernel;
 using AcroFunJam.Application.Catalog.IsPoseNamePublished;
 using AcroFunJam.Application.Catalog.ListPublishedPoses;
+using AcroFunJam.Application.Catalog.ListPublishedTransitions;
 using AcroFunJam.Application.Catalog.PublishPose;
 using AcroFunJam.Domain.Catalog;
 using AcroFunJam.Application.Common;
@@ -81,6 +82,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IQueryHandler<ListPublishedPoses, IReadOnlyList<CatalogPose>>, ListPublishedPosesHandler>();
+        services.AddScoped<IQueryHandler<ListPublishedTransitions, IReadOnlyList<CatalogTransition>>, ListPublishedTransitionsHandler>();
         services.AddScoped<ICommandHandler<PublishPose, PoseId>, PublishPoseHandler>();
         services.AddScoped<IQueryHandler<IsPoseNamePublished, bool>, IsPoseNamePublishedHandler>();
         services.AddScoped<IQueryHandler<GetMyAccount, MyAccountDto>, GetMyAccountHandler>();

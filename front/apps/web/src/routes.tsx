@@ -1,5 +1,6 @@
 import {
   myProposalsLabels,
+  myRepertoireLabels,
   proposePhotoLabels,
   proposalLabels,
   revisionLabels,
@@ -21,6 +22,7 @@ import { ProposeRevisionPage } from './contribution/ProposeRevisionPage';
 import { ProposeTransitionPage } from './contribution/ProposeTransitionPage';
 import { ValidationPage } from './contribution/ValidationPage';
 import { RegisterPage, SignInPage } from './identity/IdentityPages';
+import { MyRepertoirePage } from './repertoire/MyRepertoirePage';
 import { LegalNoticePage } from './legal/LegalNoticePage';
 import { PrivacyPolicyPage } from './legal/PrivacyPolicyPage';
 import { NotFoundPage } from './layout/NotFoundPage';
@@ -32,6 +34,7 @@ import {
   flowGeneratorPath,
   legalNoticePath,
   myProposalsPath,
+  myRepertoirePath,
   posePagePattern,
   privacyPolicyPath,
   proposePhotoPagePattern,
@@ -58,6 +61,8 @@ const poseFormContexts: ReadonlyArray<readonly [string, string]> = [
   [revisionPagePattern, revisionLabels.signInContext],
   [transitionProposalPagePattern, transitionProposalLabels.signInContext],
   [proposePhotoPagePattern, proposePhotoLabels.signInContext],
+  // Story 15b (Q369): with its view and its search in the address.
+  [myRepertoirePath, myRepertoireLabels.signInContext],
 ];
 
 const signInContextOf = (returnPath: string): string | undefined => {
@@ -90,6 +95,7 @@ export const routes = (extra?: ReactNode): RouteObject[] => [
       { path: transitionProposalPagePattern, element: <ProposeTransitionPage />, handle: ownSessionNotice },
       { path: validationPath, element: <ValidationPage />, handle: ownSessionNotice },
       { path: myProposalsPath, element: <MyProposalsPage />, handle: ownSessionNotice },
+      { path: myRepertoirePath, element: <MyRepertoirePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

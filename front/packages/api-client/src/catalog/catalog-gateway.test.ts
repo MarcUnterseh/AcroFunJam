@@ -103,3 +103,46 @@ describe('createCatalogGateway', () => {
     },
   );
 });
+
+// Story 15b, R11 (ADR 0044): the published transitions, with their poses under their current names.
+describe('createCatalogGateway, listPublishedTransitions', () => {
+  const ninjaStar = {
+    id: 't-ninja-star',
+    name: 'Ninja Star',
+    fromPose: { id: 'pose-star', name: 'Star' },
+    toPose: { id: 'pose-star', name: 'Star' },
+    baseDifficulty: 'advanced',
+    flyerDifficulty: 'advanced',
+  };
+
+  it('should map the transitions of the API, a transition without name included', async () => {
+    const unnamed = { ...ninjaStar, id: 't-bird-throne', name: null };
+    const gateway = createCatalogGateway(apiAnswering(200, { transitions: [unnamed, ninjaStar] }));
+
+    expect(await gateway.listPublishedTransitions()).toEqual(ok([unnamed, ninjaStar]));
+  });
+
+  it.each([0, 503])('should fail as unreachable when the API answers %i', async (status) => {
+    const client =
+      status === 0
+        ? createApiClient({
+            baseUrl: 'http://api.test',
+            fetch: async () => {
+              throw new TypeError('Failed to fetch');
+            },
+          })
+        : apiAnswering(status, { title: 'Service Unavailable' });
+
+    expect(await createCatalogGateway(client).listPublishedTransitions()).toEqual(
+      fail({ code: 'catalog.unreachable', message: 'Le catalogue est momentanément indisponible.' }),
+    );
+  });
+
+  it('should fail as an unexpected response when a difficulty code is unknown', async () => {
+    const gateway = createCatalogGateway(
+      apiAnswering(200, { transitions: [{ ...ninjaStar, flyerDifficulty: 'expert' }] }),
+    );
+
+    expect(await gateway.listPublishedTransitions()).toEqual(unexpectedResponse);
+  });
+});

@@ -6,6 +6,7 @@ import { CatalogPage } from './pages/catalog-page';
 import { FlowGenerator } from './pages/flow-generator';
 import { IdentityForm, SiteHeader } from './pages/identity-pages';
 import { MyProposalsPage } from './pages/my-proposals-page';
+import { MyRepertoirePage } from './pages/my-repertoire-page';
 import { PosePage } from './pages/pose-page';
 import { ProposalForm } from './pages/proposal-form';
 import { TagsPage } from './pages/tags-page';
@@ -50,6 +51,7 @@ type Fixtures = {
   transitionForm: TransitionForm;
   validationPage: ValidationPage;
   myProposalsPage: MyProposalsPage;
+  myRepertoirePage: MyRepertoirePage;
   tagsPage: TagsPage;
   header: SiteHeader;
   signInForm: IdentityForm;
@@ -181,6 +183,7 @@ export const test = base.extend<Fixtures>({
   transitionForm: async ({ page }, use) => use(new TransitionForm(page)),
   validationPage: async ({ page }, use) => use(new ValidationPage(page)),
   myProposalsPage: async ({ page }, use) => use(new MyProposalsPage(page)),
+  myRepertoirePage: async ({ page }, use) => use(new MyRepertoirePage(page)),
   tagsPage: async ({ page }, use) => use(new TagsPage(page)),
   header: async ({ page }, use) => use(new SiteHeader(page)),
   signInForm: async ({ page }, use) => use(new IdentityForm(page, 'Se connecter')),

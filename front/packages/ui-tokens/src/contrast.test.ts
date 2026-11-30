@@ -56,6 +56,9 @@ const textPairs: readonly [Role, Role][] = [
   // Story 10: the text written in the frame of a photo that cannot be previewed (HEIC), on the passe-partout.
   ['text', 'photoMat'],
   ['textMuted', 'photoMat'],
+  // Story 15b: the word of the role and its moon in the compact difficulties of a row (rangee-repertoire.md).
+  ['base', 'background'],
+  ['flyer', 'background'],
 ];
 
 /** Controls and icons carrying meaning (3:1). `sun` is decorative in the light theme: never listed here. */

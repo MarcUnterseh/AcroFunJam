@@ -1,10 +1,11 @@
-import { fail, ok, type CatalogGateway, type PoseSummary } from '@acrofunjam/core';
+import { fail, ok, type CatalogGateway, type PoseSummary, type TransitionSummary } from '@acrofunjam/core';
 import type { ApiClient } from '../client';
 import type { components } from '../generated/schema';
 import { isDifficultyCode } from '../shared-kernel/difficulty-codes';
 import { everyItem, toTagReference } from '../shared-kernel/tag-reading';
 
 type PoseSummaryResponse = components['schemas']['PoseSummaryResponse'];
+type CatalogTransitionResponse = components['schemas']['CatalogTransitionResponse'];
 
 const unreachable = { code: 'catalog.unreachable', message: 'Le catalogue est momentanément indisponible.' };
 const unexpectedResponse = {
@@ -33,6 +34,22 @@ const toPoseSummary = (pose: PoseSummaryResponse): PoseSummary => ({
   thumbnail: pose.thumbnail,
 });
 
+const isKnownTransition = (transition: CatalogTransitionResponse): boolean =>
+  isDifficultyCode(transition.baseDifficulty) &&
+  isDifficultyCode(transition.flyerDifficulty) &&
+  (transition.name === null || typeof transition.name === 'string') &&
+  typeof transition.fromPose?.name === 'string' &&
+  typeof transition.toPose?.name === 'string';
+
+const toTransitionSummary = (transition: CatalogTransitionResponse): TransitionSummary => ({
+  id: transition.id,
+  name: transition.name,
+  fromPose: { id: transition.fromPose.id, name: transition.fromPose.name },
+  toPose: { id: transition.toPose.id, name: transition.toPose.name },
+  baseDifficulty: transition.baseDifficulty,
+  flyerDifficulty: transition.flyerDifficulty,
+});
+
 /** HTTP adapter of the CatalogGateway port of @acrofunjam/core. */
 export const createCatalogGateway = (client: ApiClient): CatalogGateway => ({
   async listPublishedPoses() {
@@ -40,5 +57,17 @@ export const createCatalogGateway = (client: ApiClient): CatalogGateway => ({
     if (error !== undefined || data === undefined) return fail(unreachable);
     if (!data.poses.every(isKnown)) return fail(unexpectedResponse);
     return ok(data.poses.map(toPoseSummary));
+  },
+
+  /** Story 15b (ADR 0044): the published transitions, in the order of the catalog. */
+  async listPublishedTransitions() {
+    try {
+      const { data, error } = await client.GET('/catalog/transitions');
+      if (error !== undefined || data === undefined) return fail(unreachable);
+      if (!data.transitions.every(isKnownTransition)) return fail(unexpectedResponse);
+      return ok(data.transitions.map(toTransitionSummary));
+    } catch {
+      return fail(unreachable);
+    }
   },
 });

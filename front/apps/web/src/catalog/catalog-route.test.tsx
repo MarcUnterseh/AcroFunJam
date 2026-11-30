@@ -15,16 +15,18 @@ const throne: PoseSummary = {
 };
 
 type Answer = Result<readonly PoseSummary[]>;
+/** The catalog of the poses: the page of the catalog reads nothing else. */
+type PosesOnly = Pick<CatalogGateway, 'listPublishedPoses'>;
 const unreachable: Answer = fail({ code: 'catalog.unreachable', message: 'Indisponible.' });
 const loadingFailed = 'Impossible de charger le catalogue. Vérifie ta connexion Internet, puis réessaie.';
 
-const answering = (answer: Answer): CatalogGateway => ({ listPublishedPoses: async () => answer });
+const answering = (answer: Answer): PosesOnly => ({ listPublishedPoses: async () => answer });
 const withPoses = answering(ok([throne]));
 const empty = answering(ok([]));
-const never: CatalogGateway = { listPublishedPoses: () => new Promise(() => {}) };
+const never: PosesOnly = { listPublishedPoses: () => new Promise(() => {}) };
 
 /** Answers in turn; an answer can be held back until the test releases it. */
-class SuccessiveAnswers implements CatalogGateway {
+class SuccessiveAnswers implements PosesOnly {
   private readonly pending: Array<(answer: Answer) => void> = [];
   private readonly answers: Array<Answer | 'held'>;
   constructor(answers: Array<Answer | 'held'>) {

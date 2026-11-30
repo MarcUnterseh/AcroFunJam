@@ -18,12 +18,12 @@ const pose = (name: string): PoseSummary => ({
 });
 
 const renderWithGateway = (
-  gateway: CatalogGateway,
+  gateway: Pick<CatalogGateway, 'listPublishedPoses'>,
   queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
 ) =>
   render(
     <QueryClientProvider client={queryClient}>
-      <CatalogGatewayProvider gateway={gateway}>
+      <CatalogGatewayProvider gateway={{ listPublishedTransitions: async () => ok([]), ...gateway }}>
         {/* The cards lead to the page of their pose (story 7). */}
         <MemoryRouter>
           <CatalogPage />
@@ -161,6 +161,7 @@ describe('CatalogPage', () => {
               calls += 1;
               return unreachable;
             },
+            listPublishedTransitions: async () => ok([]),
           }}
         >
           <MemoryRouter>
