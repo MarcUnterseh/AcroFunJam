@@ -32,7 +32,11 @@ describe('masteryCounter', () => {
     [{ poses: 1, transitions: 0 }, none, 'En base : 1 pose. En flyer : rien de coché.'],
     [none, { poses: 0, transitions: 1 }, 'En base : rien de coché. En flyer : 1 transition.'],
     [{ poses: 1, transitions: 0 }, { poses: 1, transitions: 0 }, 'En base : 1 pose. En flyer : 1 pose.'],
-    [{ poses: 0, transitions: 1 }, { poses: 2, transitions: 0 }, 'En base : 1 transition. En flyer : 2 poses.'],
+    [
+      { poses: 0, transitions: 1 },
+      { poses: 2, transitions: 0 },
+      'En base : 1 transition. En flyer : 2 poses.',
+    ],
     [
       { poses: 2, transitions: 1 },
       { poses: 1, transitions: 0 },
@@ -56,11 +60,16 @@ describe('the rows of the transitions', () => {
 
   it('should read an unnamed transition by its end pose, and a named one by its name first', () => {
     expect(transitionRowLabel({ name: null, toPose: { name: 'Throne' } })).toBe('Vers Throne');
-    expect(transitionRowLabel({ name: 'Ninja Star', toPose: { name: 'Star' } })).toBe('Ninja Star, vers Star');
+    expect(transitionRowLabel({ name: 'Ninja Star', toPose: { name: 'Star' } })).toBe(
+      'Ninja Star, vers Star',
+    );
   });
 
   it('should name the link to the transitions of a pose fully, its end hidden', () => {
-    expect(transitionsOfPoseLink({ name: 'Bird' })).toEqual({ visible: 'Ses transitions', hidden: 'depuis Bird' });
+    expect(transitionsOfPoseLink({ name: 'Bird' })).toEqual({
+      visible: 'Ses transitions',
+      hidden: 'depuis Bird',
+    });
   });
 });
 
@@ -109,7 +118,9 @@ describe('the announcements', () => {
   });
 
   it('should tell how many known items match the search in the restricted view', () => {
-    expect(searchAnnouncement(1, 2, 'known-only')).toBe('1 pose et 2 transitions que tu sais faire correspondent.');
+    expect(searchAnnouncement(1, 2, 'known-only')).toBe(
+      '1 pose et 2 transitions que tu sais faire correspondent.',
+    );
     expect(searchAnnouncement(0, 1, 'known-only')).toBe('1 transition que tu sais faire correspond.');
     expect(searchAnnouncement(0, 0, 'known-only')).toBe(
       'Aucune pose ni aucune transition que tu sais faire ne correspond.',
@@ -118,17 +129,21 @@ describe('the announcements', () => {
   });
 
   it('should tell the view chosen and what it presents', () => {
-    expect(plain(viewAnnouncement('known-only', 2, 1))).toBe('Seulement ce que je sais faire : 2 poses et 1 transition.');
+    expect(plain(viewAnnouncement('known-only', 2, 1))).toBe(
+      'Seulement ce que je sais faire : 2 poses et 1 transition.',
+    );
     expect(plain(viewAnnouncement('whole-catalog', 3, 0))).toBe('Tout le catalogue : 3 poses.');
   });
 });
 
 describe('the typography of the labels', () => {
-  it('should put a narrow no-break space inside the guillemets and before a colon', () => {
-    expect(noMatchMessage('bird')).toBe(`Aucune pose ni aucune transition ne correspond à « bird ».`);
-    expect(viewAnnouncement('whole-catalog', 1, 0)).toBe(`Tout le catalogue : 1 pose.`);
+  it('should put a narrow no-break space (U+202F) inside the guillemets and before a colon', () => {
+    expect(noMatchMessage('bird')).toBe(
+      'Aucune pose ni aucune transition ne correspond à «\u202fbird\u202f».',
+    );
+    expect(viewAnnouncement('whole-catalog', 1, 0)).toBe('Tout le catalogue\u202f: 1 pose.');
     const said = masteryCounter({ base: { poses: 1, transitions: 0 }, flyer: none });
-    expect(said.kind === 'roles' && said.lines[0]?.label).toBe(`En base :`);
+    expect(said.kind === 'roles' && said.lines[0]?.label).toBe('En base\u202f:');
   });
 });
 

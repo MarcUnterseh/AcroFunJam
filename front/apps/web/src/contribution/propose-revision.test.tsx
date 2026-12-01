@@ -373,6 +373,26 @@ describe('the form of a validator, who publishes directly', () => {
     expect(screen.getByText(/^Pose :/)).toHaveTextContent('Pose : High Throne');
   });
 
+  it('should refresh the transitions of the catalog once published, a renamed pose naming them (story 15b)', async () => {
+    const revision = new FakePoseRevisionGateway();
+    revision.answer.set(ok({ status: 'published', name: 'High Throne' }));
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(['catalog', 'transitions'], []);
+    const { user } = await open({ revision, queryClient }, validator);
+    await form();
+    await user.clear(field('Nom de la pose'));
+    await user.type(field('Nom de la pose'), 'High Throne');
+    await user.click(screen.getByRole('button', { name: 'Vérifier la modification' }));
+
+    await user.click(screen.getByRole('button', { name: 'Publier la modification' }));
+
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'La pose « High Throne » est modifiée dans le catalogue.',
+    });
+    expect(queryClient.getQueryState(['catalog', 'transitions'])?.isInvalidated).toBe(true);
+  });
+
   it('should go back to the form, the input kept, from the summary', async () => {
     const { user } = await open({}, validator);
     await form();

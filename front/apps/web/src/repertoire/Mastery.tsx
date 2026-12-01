@@ -41,7 +41,7 @@ import { useAnnounce } from '../layout/Announcer';
 import { Icon } from '../layout/Icon';
 import { myRepertoirePath, signInPath } from '../paths';
 import { useRepertoireGateway } from './RepertoireContext';
-import { repertoiresKey, useMyRepertoire } from './useMyRepertoire';
+import { repertoireKey, repertoiresKey, useMyRepertoire } from './useMyRepertoire';
 
 // Story 15 « Déclarer ce que je maîtrise » (à l'écran : « Je sais faire »): the boxes of the page of a pose
 // (docs/design/composants/bloc-je-sais-faire.md).
@@ -84,34 +84,93 @@ const MasteryContext = createContext<MasteryState>({ status: 'hidden' });
 export const useMastery = (): MasteryState => useContext(MasteryContext);
 
 /**
- * The repertoire and the boxes of a page: one recorder, so that a washing machine shown twice has the same state in
- * both sections (UX-81). A recorded box updates the repertoire shown at once, then it is read again. A mastery not
+ * UX-99: the failures of the boxes whose block left the screen before the answer (the person went to another page):
+ * told at once, then kept for the block, which shows them when it comes back. A block is named by its element.
+ */
+type LeftFailures = {
+  readonly report: (block: string, box: NamedBox, outcome: BlockOutcome) => void;
+  readonly kept: (block: string) => ReadonlyMap<string, string>;
+  readonly shown: (block: string) => void;
+};
+
+const LeftFailuresContext = createContext<LeftFailures>({
+  report: () => undefined,
+  kept: () => new Map(),
+  shown: () => undefined,
+});
+
+/**
+ * The pages that show boxes ask for the repertoire while they are shown: it is read for them only, never for the other
+ * pages, and kept in the cache between them (UX-99: no silhouette when coming back).
+ */
+const MasteryDemandContext = createContext<() => () => void>(() => () => undefined);
+
+/** Asks for the repertoire while the calling page is shown. */
+export function useMasteryDemand() {
+  const demand = useContext(MasteryDemandContext);
+  useEffect(() => demand(), [demand]);
+}
+
+/**
+ * The repertoire and the boxes of the site, above the routes (UX-99: a box recorded after leaving its page is still
+ * told, and the repertoire is kept between the pages): one recorder, so that a washing machine shown twice has the same
+ * state in both sections (UX-81). A recorded box updates the repertoire shown at once, then it is read again. A mastery not
  * recorded for want of a session: the banner says what was not recorded and takes the focus (UX-80, décision A).
  */
 export function MasteryProvider({ children }: { readonly children: ReactNode }) {
   const gateway = useRepertoireGateway();
   const queryClient = useQueryClient();
+  const announce = useAnnounce();
   const { session, sessionExpired } = useSession();
-  const { keeps, key, data: repertoire, error, refetch } = useMyRepertoire();
+  const [demands, setDemands] = useState(0);
+  const [demand] = useState(() => () => {
+    setDemands((count) => count + 1);
+    return () => setDemands((count) => count - 1);
+  });
+  const { keeps, data: repertoire, error, refetch } = useMyRepertoire(demands > 0);
   const [, rendered] = useReducer((n: number) => n + 1, 0);
-  // The repertoire of the account signed in when a box is recorded (M13: never the one of another account).
-  const accountKey = useRef(key);
-  useEffect(() => {
-    accountKey.current = key;
-  }, [key]);
-  const [recorder] = useState(() =>
-    createMasteryRecorder<NamedBox>({
+  // M13: one recorder per account signed in, which updates the repertoire of that account only, and the failures left
+  // by its blocks; kept when the session expires, so that the banner can say what was not recorded.
+  const [account, setAccount] = useState('');
+  if (session.status === 'signedIn' && session.email !== account) setAccount(session.email);
+  const recorderFor = (email: string) => ({
+    account: email,
+    recorder: createMasteryRecorder<NamedBox>({
       gateway,
       recorded: ({ item, role }, declared) => {
         queryClient.setQueryData<Repertoire>(
-          accountKey.current,
+          repertoireKey(email),
           (shown) => shown && withMastery(shown, item, role, declared),
         );
         void queryClient.invalidateQueries({ queryKey: repertoiresKey });
       },
       onChange: rendered,
     }),
-  );
+    leftByBlock: new Map<string, ReadonlyMap<string, string>>(),
+  });
+  const [owned, setOwned] = useState(() => recorderFor(account));
+  if (owned.account !== account) setOwned(recorderFor(account));
+  const { recorder } = owned;
+  const leftByBlock = useRef(owned.leftByBlock);
+  useEffect(() => {
+    leftByBlock.current = owned.leftByBlock;
+  }, [owned]);
+  const [leftFailures] = useState<LeftFailures>(() => ({
+    report: (block, box, outcome) => {
+      const failures = new Map(leftByBlock.current.get(block));
+      if (outcome.ok) failures.delete(keyOf(box));
+      else {
+        const message = masteryFailureMessage(box.item, box.role, outcome.wanted, outcome.error);
+        failures.set(keyOf(box), message);
+        announce(message);
+      }
+      leftByBlock.current.set(block, failures);
+    },
+    kept: (block) => leftByBlock.current.get(block) ?? new Map(),
+    shown: (block) => {
+      leftByBlock.current.delete(block);
+    },
+  }));
   const [retrying, setRetrying] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [focusRequest, setFocusRequest] = useState(0);
@@ -165,24 +224,44 @@ export function MasteryProvider({ children }: { readonly children: ReactNode }) 
     };
   else state = { status: 'loading' };
 
-  return <MasteryContext.Provider value={state}>{children}</MasteryContext.Provider>;
+  return (
+    <MasteryDemandContext.Provider value={demand}>
+      <LeftFailuresContext.Provider value={leftFailures}>
+        <MasteryContext.Provider value={state}>{children}</MasteryContext.Provider>
+      </LeftFailuresContext.Provider>
+    </MasteryDemandContext.Provider>
+  );
 }
 
-const keyOf = ({ item, role }: MasteryBox) => `${item.kind}:${item.id}:${role}`;
+function keyOf({ item, role }: MasteryBox) {
+  return `${item.kind}:${item.id}:${role}`;
+}
 
 /**
  * The failures of a block, shown under it (UX-78): one per box, each kept until that box is recorded, so that a pose
- * recorded does not hide the failure of another one (suggestion of two poses).
+ * recorded does not hide the failure of another one (suggestion of two poses). `block` names its element: a failure
+ * that comes once the block left the screen is told, then shown when it comes back (UX-99).
  */
-export function useFailureReports() {
-  const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map());
-  const reportFor = (box: NamedBox) => (outcome: BlockOutcome) =>
+export function useFailureReports(block: string) {
+  const leftFailures = useContext(LeftFailuresContext);
+  const [failures, setFailures] = useState<ReadonlyMap<string, string>>(() => leftFailures.kept(block));
+  const onScreen = useRef(false);
+  useEffect(() => {
+    onScreen.current = true;
+    leftFailures.shown(block);
+    return () => {
+      onScreen.current = false;
+    };
+  }, [leftFailures, block]);
+  const reportFor = (box: NamedBox) => (outcome: BlockOutcome) => {
+    if (!onScreen.current) return leftFailures.report(block, box, outcome);
     setFailures((current) => {
       const next = new Map(current);
       if (outcome.ok) next.delete(keyOf(box));
       else next.set(keyOf(box), masteryFailureMessage(box.item, box.role, outcome.wanted, outcome.error));
       return next;
     });
+  };
   return { failures: [...failures.values()], reportFor };
 }
 
@@ -286,7 +365,8 @@ export function PoseMastery({ pose }: { readonly pose: { readonly id: string; re
   const state = useContext(MasteryContext);
   const helpId = useId();
   const location = useLocation();
-  const { failures, reportFor } = useFailureReports();
+  const { failures, reportFor } = useFailureReports(`pose:${pose.id}`);
+  useMasteryDemand();
   const firstBox = useRef<HTMLInputElement | null>(null);
   const focusRequest = state.status === 'ready' ? state.focusRequest : 0;
   const focusHandled = useRef(focusRequest);
@@ -356,14 +436,15 @@ export function PoseMastery({ pose }: { readonly pose: { readonly id: string; re
 /** The boxes of a pose, once the repertoire is known (story 15b: a row of the page « Ce que je sais faire »). */
 export function usePoseBoxes(pose: { readonly id: string; readonly name: string }) {
   const state = useMastery();
-  const { failures, reportFor } = useFailureReports();
+  const { failures, reportFor } = useFailureReports(`pose:${pose.id}`);
   if (state.status !== 'ready') return null;
   const item: NamedItem = { kind: 'pose', id: pose.id, name: pose.name };
   return {
     item,
     itemName: pose.name,
     checked: state.checked,
-    change: (role: PracticeRole, checked: boolean) => state.want({ item, role }, checked, reportFor({ item, role })),
+    change: (role: PracticeRole, checked: boolean) =>
+      state.want({ item, role }, checked, reportFor({ item, role })),
     failures,
   };
 }
@@ -390,7 +471,7 @@ export type TransitionBoxes = {
 export function useTransitionSuggestion(transition: TransitionOfPoses): TransitionBoxes | null {
   const state = useMastery();
   const announce = useAnnounce();
-  const { failures, reportFor } = useFailureReports();
+  const { failures, reportFor } = useFailureReports(`transition:${transition.id}`);
   const [suggested, setSuggested] = useState<PracticeRole | null>(null);
   const boxes = useRef<Partial<Record<PracticeRole, HTMLInputElement | null>>>({});
   if (state.status !== 'ready') return null;

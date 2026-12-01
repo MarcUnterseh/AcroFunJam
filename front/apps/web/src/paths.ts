@@ -64,12 +64,17 @@ export type MyRepertoireAddress = { readonly view: RepertoireView; readonly sear
 
 const knownOnlyInAddress = 'je-sais-faire';
 
-/** The address of the page for this view and this search; the default view and an empty search are left out. */
-export const myRepertoireAddress = ({ view, search }: MyRepertoireAddress): string => {
+/** The query of the address of the page for this view and this search; the default view and an empty search are left out. */
+export const myRepertoireSearchParams = ({ view, search }: MyRepertoireAddress): URLSearchParams => {
   const query = new URLSearchParams();
   if (view === 'known-only') query.set('vue', knownOnlyInAddress);
   if (search !== '') query.set('recherche', search);
-  const text = query.toString();
+  return query;
+};
+
+/** The address of the page for this view and this search. */
+export const myRepertoireAddress = (address: MyRepertoireAddress): string => {
+  const text = myRepertoireSearchParams(address).toString();
   return text ? `${myRepertoirePath}?${text}` : myRepertoirePath;
 };
 

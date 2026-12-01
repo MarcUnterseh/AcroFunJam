@@ -19,8 +19,11 @@ const validator = () => {
   return gateway;
 };
 
-const openQueue = async (validation = new FakeValidationGateway(aPendingRevision())) => {
-  renderSite('/propositions-a-valider', { gateway: validator(), validation, queryClient: new QueryClient() });
+const openQueue = async (
+  validation = new FakeValidationGateway(aPendingRevision()),
+  queryClient = new QueryClient(),
+) => {
+  renderSite('/propositions-a-valider', { gateway: validator(), validation, queryClient });
   const card = await screen.findByRole('article', { name: 'Modification de Throne' });
   return { card, user: userEvent.setup(), validation };
 };
@@ -103,6 +106,17 @@ describe('deciding on a revision', () => {
     ]);
     const title = await report('La pose « Throne » est modifiée dans le catalogue.');
     await waitFor(() => expect(title).toHaveFocus());
+  });
+
+  it('should refresh the transitions of the catalog once accepted, a renamed pose naming them (story 15b)', async () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(['catalog', 'transitions'], []);
+    const { card, user } = await openQueue(undefined, queryClient);
+
+    await user.click(button(card, 'Accepter la modification'));
+
+    await report('La pose « Throne » est modifiée dans le catalogue.');
+    expect(queryClient.getQueryState(['catalog', 'transitions'])?.isInvalidated).toBe(true);
   });
 
   it('should reject the revision with its reason, then say the modification is rejected', async () => {

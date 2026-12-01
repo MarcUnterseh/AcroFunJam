@@ -39,9 +39,10 @@ public sealed record PractitionerRepertoire(IReadOnlyList<MasteredPose> Poses, I
         var transitions = published.Transitions
             .Select(transition => new MasteredTransition(transition, RolesOf(CatalogItem.Transition(transition.Id))))
             .Where(transition => transition.Roles.Count > 0)
-            .OrderBy(transition => transition.Transition.From.Name, PoseName.CatalogOrder)
-            .ThenBy(transition => transition.Transition.To.Name, PoseName.CatalogOrder)
-            .ThenBy(transition => transition.Transition.Name, TransitionName.CatalogOrder);
+            .Order(TransitionCatalogOrder.By<MasteredTransition>(
+                transition => transition.Transition.From.Name,
+                transition => transition.Transition.To.Name,
+                transition => transition.Transition.Name));
         return new PractitionerRepertoire([.. poses], [.. transitions]);
     }
 }

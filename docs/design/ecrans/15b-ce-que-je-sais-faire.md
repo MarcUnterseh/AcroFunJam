@@ -270,7 +270,21 @@ Le h1 tout de suite, puis une **silhouette inerte** (`div.repertoire-skeleton`, 
 | Pilules | 108 / 112 × `sizes.touchTarget`, contour `borderWidth` `divider`, rayon `radius.pill` |
 | Filets | ceux de la liste |
 
-`divider` et non `border` : rien de tout cela n'est un contrôle. Au-delà d'environ 1 s, un paragraphe `role="status"` « Chargement de ce que tu sais faire… » (`size.md`, `textMuted`) apparaît entre le h1 et la silhouette, hors de la zone `aria-hidden`. Tout s'affiche ensuite d'un bloc.
+**Grand écran** (à partir de 40em, comme les listes) : la silhouette reprend la mise en page du grand écran. Le champ ne dépasse pas `sizes.formMaxWidth` (400 px), comme le champ de recherche ; chaque rangée passe **en ligne** (requête de conteneur `repertoire-list` sur la liste de la silhouette, comme les sections) : barres du nom et des difficultés, vignette, puis les deux pilules à droite, centrées verticalement, padding vertical `spacing.sm`.
+
+```
+│ Ce que je sais faire                                                                      │
+│ ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬                                                                  │
+│ ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬                                                        │
+│ ╭────────────────────────────────╮                                                         │
+│ ╰────────────────────────────────╯   champ ≤ 400                                            │
+│ ─────────────────────────────────────────────────────────────────────────────────────────  │
+│ ▬▬▬▬▬▬▬▬            ┌──┐  (        ) (        )                                             │
+│ ▬▬▬▬▬▬▬▬▬▬▬▬▬▬      └──┘                          rangée en ligne                           │
+│ ─────────────────────────────────────────────────────────────────────────────────────────  │
+```
+
+`divider` et non `border` : rien de tout cela n'est un contrôle. Entre le h1 et la silhouette, hors de la zone `aria-hidden`, un paragraphe `role="status"` est présent **vide dès l'arrivée** (sans marge tant qu'il est vide), pour que les lecteurs d'écran annoncent son texte ; au-delà d'environ 1 s, il reçoit « Chargement de ce que tu sais faire… » (`size.md`, `textMuted`). Tout s'affiche ensuite d'un bloc.
 
 ## 8. Échecs de chargement (R9, D6, UX-109)
 

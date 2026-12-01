@@ -27,12 +27,13 @@ const openQueue = async (
   validation = new FakeValidationGateway(aPendingTransition()),
   name = ninjaStar,
   decisionStore = new MemoryDecisionInputStore(),
+  queryClient = new QueryClient(),
 ) => {
   renderSite('/propositions-a-valider', {
     gateway: validator(),
     validation,
     decisionStore,
-    queryClient: new QueryClient(),
+    queryClient,
   });
   const card = await screen.findByRole('article', { name });
   return { card, user: userEvent.setup(), validation, decisionStore };
@@ -92,6 +93,17 @@ describe('a transition in the validation queue', () => {
     const { card } = await openQueue(new FakeValidationGateway(unnamed), 'Transition de Throne vers Bird');
 
     expect(within(card).queryByText('Description')).not.toBeInTheDocument();
+  });
+
+  it('should refresh the transitions of the catalog once it is accepted (story 15b)', async () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(['catalog', 'transitions'], []);
+    const { card, user } = await openQueue(undefined, undefined, undefined, queryClient);
+
+    await user.click(button(card, 'Accepter et publier'));
+
+    await report('La transition « Ninja Star » de Star vers Star est publiée dans le catalogue.');
+    expect(queryClient.getQueryState(['catalog', 'transitions'])?.isInvalidated).toBe(true);
   });
 
   it('should accept it as proposed, then report it published in the catalog', async () => {

@@ -20,7 +20,7 @@ import {
   type TransitionSummary,
 } from '@acrofunjam/core';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigationType, useSearchParams, type Location } from 'react-router';
 import { usePublishedPoses } from '../catalog/usePublishedPoses';
 import { usePublishedTransitions } from '../catalog/usePublishedTransitions';
 import { returnPathFrom } from '../identity/return-path';
@@ -31,12 +31,12 @@ import { TileRadioGroup } from '../layout/TileRadioGroup';
 import { useBusyMain } from '../layout/useBusyMain';
 import {
   catalogPath,
-  myRepertoireAddress,
+  myRepertoireSearchParams,
   readMyRepertoireAddress,
   signInPath,
   type MyRepertoireAddress,
 } from '../paths';
-import { MasteryProvider, useMastery } from './Mastery';
+import { useMastery, useMasteryDemand } from './Mastery';
 import { myRepertoirePageState } from './my-repertoire-page-state';
 import { PoseRow, RepertoireSkeleton, TransitionRow, transitionGroupId } from './RepertoireRows';
 
@@ -52,8 +52,31 @@ const searchAnnouncementDelay = 500;
 /** UX-108: the loading is told after about a second only. */
 const loadingStatusDelay = 1000;
 
-/** R13 (UX-92): the scroll position of the page, by entry of the history, found again when coming back. */
-const scrollPositions = new Map<string, number>();
+/**
+ * R13 (UX-92, UX-99): where the page was left, by entry of the history, found again when coming back: its scroll
+ * position, and the link followed (a pose, a transition), which takes the focus back.
+ */
+const leftEntries = new Map<string, { readonly scroll: number; readonly link: string | null }>();
+
+/** The link of a row followed to leave the page: its address, as written in the page. */
+const rowLinkOf = (target: EventTarget | null) =>
+  target instanceof Element
+    ? (target.closest('.repertoire-list a[href]')?.getAttribute('href') ?? null)
+    : null;
+
+/** The link of a row named by its address, if it is still on the page. */
+const rowLinkTo = (href: string) =>
+  [...document.querySelectorAll<HTMLAnchorElement>('.repertoire-list a[href]')].find(
+    (link) => link.getAttribute('href') === href,
+  );
+
+/**
+ * The state of an address written by the page itself (R13): the entry of the history it replaces, so that the scroll
+ * positions are kept by entry and not by key typed, and so that an address changed from outside is told apart.
+ */
+type OwnAddress = { readonly myRepertoireEntry: string };
+const ownEntry = (location: Location) => (location.state as Partial<OwnAddress> | null)?.myRepertoireEntry;
+const entryOf = (location: Location) => ownEntry(location) ?? location.key;
 
 /** Gives the focus to an element of the page (a title with tabIndex=-1), bringing it into view. */
 const focusById = (id: string) => {
@@ -195,6 +218,8 @@ function Checklist({
   readonly repertoire: Repertoire;
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigationType = useNavigationType();
   // The address keeps the view and the search (R13); the page answers at once, the address follows.
   const [address, setAddress] = useState(() => readMyRepertoireAddress(searchParams));
   const { view, search } = address;
@@ -202,6 +227,16 @@ function Checklist({
   const viewRadios = useRef<HTMLDivElement>(null);
   // D3 (UX-104): the repertoire retained at the loading, the last change of view or search; the boxes read the current one.
   const [retained, setRetained] = useState(repertoire);
+  // An address changed from outside the page (the link of the header, the history): the page follows it.
+  const [seenEntry, setSeenEntry] = useState(location.key);
+  if (location.key !== seenEntry) {
+    setSeenEntry(location.key);
+    const written = navigationType === 'REPLACE' && ownEntry(location) !== undefined;
+    if (!written) {
+      setAddress(readMyRepertoireAddress(searchParams));
+      setRetained(repertoire);
+    }
+  }
   const catalog = { poses, transitions };
   const checklist = repertoireChecklist(catalog, retained, view, search);
   const { outcome } = checklist;
@@ -213,7 +248,10 @@ function Checklist({
     setAddress(next);
     setRetained(repertoire);
     // R13 (UX-92): replaced, never an entry of the history per key.
-    setSearchParams(new URLSearchParams(myRepertoireAddress(next).split('?')[1] ?? ''), { replace: true });
+    setSearchParams(myRepertoireSearchParams(next), {
+      replace: true,
+      state: { myRepertoireEntry: entryOf(location) } satisfies OwnAddress,
+    });
   };
 
   const chooseView = (next: RepertoireView, focus = false) => {
@@ -233,7 +271,8 @@ function Checklist({
     if (typedSearch.current === search) return;
     typedSearch.current = search;
     const timer = setTimeout(
-      () => announce(searchAnnouncement(counts.current.poses, counts.current.transitions, counts.current.view)),
+      () =>
+        announce(searchAnnouncement(counts.current.poses, counts.current.transitions, counts.current.view)),
       searchAnnouncementDelay,
     );
     return () => clearTimeout(timer);
@@ -375,6 +414,7 @@ function MyRepertoireBody() {
   const poses = usePublishedPoses();
   const transitions = usePublishedTransitions();
   const mastery = useMastery();
+  useMasteryDemand();
   const location = useLocation();
   const state = myRepertoirePageState(
     poses,
@@ -398,27 +438,38 @@ function MyRepertoireBody() {
     if (!focusById(posesTitleId)) focusById(searchFieldId);
   }, [state.kind]);
 
-  // R13 (UX-92): back on this entry of the history, the list is where it was left.
-  const entry = location.key;
+  // R13 (UX-92, UX-99): back on this entry of the history, the list is where it was left, the focus on the link
+  // followed. By entry of the history: the addresses the page replaces while typing share the entry of the first one.
+  const entry = entryOf(location);
   useEffect(() => {
     if (state.kind !== 'ready') return;
-    const saved = scrollPositions.get(entry);
+    const left = leftEntries.get(entry);
+    let link: string | null = null;
+    const followed = (event: MouseEvent) => {
+      link = rowLinkOf(event.target) ?? link;
+    };
+    document.addEventListener('click', followed, true);
     // After the focus given to the title of the page on arrival (FocusOnNavigation), which brings it into view.
-    const frame = saved ? requestAnimationFrame(() => window.scrollTo(0, saved)) : undefined;
+    const frame = left
+      ? requestAnimationFrame(() => {
+          if (left.link) rowLinkTo(left.link)?.focus({ preventScroll: true });
+          if (left.scroll) window.scrollTo(0, left.scroll);
+        })
+      : undefined;
     return () => {
+      document.removeEventListener('click', followed, true);
       if (frame !== undefined) cancelAnimationFrame(frame);
-      scrollPositions.set(entry, window.scrollY);
+      leftEntries.set(entry, { scroll: window.scrollY, link });
     };
   }, [state.kind, entry]);
 
   if (state.kind === 'loading')
     return (
       <>
-        {loadingTold && (
-          <p className="repertoire-status" role="status">
-            {myRepertoireLabels.loading}
-          </p>
-        )}
+        {/* UX-108: the status is there, empty, from the start, so that its text is told when it comes. */}
+        <p className="repertoire-status" role="status">
+          {loadingTold && myRepertoireLabels.loading}
+        </p>
         <RepertoireSkeleton />
       </>
     );
@@ -490,11 +541,7 @@ export function MyRepertoirePage() {
     <div className="repertoire-page">
       <h1 tabIndex={-1}>{myRepertoireLabels.title}</h1>
       {expired && <SignInInvitation />}
-      {keeps && session.status === 'signedIn' && (
-        <MasteryProvider key={session.email}>
-          <MyRepertoireBody />
-        </MasteryProvider>
-      )}
+      {keeps && session.status === 'signedIn' && <MyRepertoireBody />}
     </div>
   );
 }

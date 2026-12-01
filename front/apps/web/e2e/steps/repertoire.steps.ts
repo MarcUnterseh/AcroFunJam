@@ -1,6 +1,7 @@
-import { expect, type Locator, type Page, type Request } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { Given, Then, When } from '../fixtures';
 import { posePath } from '../pages/pose-page';
+import { saving } from '../support/repertoire-saving';
 import type { IdentityApi } from '../support/identity-api';
 import { defaultPassword } from '../support/people';
 import { beforeTheIncidents, type SimulatedApis } from '../support/reachability';
@@ -41,25 +42,6 @@ const anyMasteryBox = (page: Page) =>
   page.getByRole('main').getByRole('checkbox', { name: /^Je sais faire / });
 
 const sectionOf = (page: Page, title: string) => page.getByRole('region', { name: title, exact: true });
-
-const isRepertoireChange = (request: Request) => /\/repertoire\/(poses|transitions)\//.test(request.url());
-
-/** Runs an action, then waits until the declarations or withdrawals it sent are settled (answered or failed). */
-const saving = async (page: Page, action: () => Promise<void>, count = 1) => {
-  let settled = 0;
-  const finished = new Promise<void>((resolve) => {
-    const settle = (request: Request) => {
-      if (!isRepertoireChange(request) || ++settled < count) return;
-      page.off('requestfinished', settle);
-      page.off('requestfailed', settle);
-      resolve();
-    };
-    page.on('requestfinished', settle);
-    page.on('requestfailed', settle);
-  });
-  await action();
-  await finished;
-};
 
 /** Opens the page of the pose as it was before the incidents of the scenario (outage, expired session), if needed. */
 const onPoseOf = async (page: Page, apis: SimulatedApis, pose: string) => {

@@ -10,8 +10,10 @@ import {
   type RecordedTransitionDecision,
   type RecordedPhotoDecision,
 } from '@acrofunjam/core';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router';
+import { publishedTransitionsKey } from '../catalog/usePublishedTransitions';
 import { useSession } from '../identity/SessionContext';
 import { useAnnounce } from '../layout/Announcer';
 import { focusPageTitle } from '../layout/focus';
@@ -96,6 +98,7 @@ export function ValidationQueue({ owner }: { readonly owner: string }) {
     Readonly<Record<string, RecordedDecision | RecordedTransitionDecision | RecordedPhotoDecision>>
   >({});
   const { decided: takeOffTheCount } = usePendingCountUpdates();
+  const queryClient = useQueryClient();
   const mounted = useRef(true);
   // The input kept in the tab (after an expired session or an outage) is given back once, to its owner only.
   const [kept, setKept] = useState<Readonly<Record<string, KeptDecision>>>({});
@@ -156,6 +159,12 @@ export function ValidationQueue({ owner }: { readonly owner: string }) {
   ) => {
     setDecided((current) => ({ ...current, [id]: decision }));
     takeOffTheCount();
+    // Story 15b: a transition published, or a pose modified (its name names its transitions), changes the transitions.
+    if (
+      decision.decision === 'accepted' &&
+      (decision.proposal === 'transition-proposal' || decision.proposal === 'pose-revision')
+    )
+      void queryClient.invalidateQueries({ queryKey: publishedTransitionsKey });
   };
 
   const retry = async () => {

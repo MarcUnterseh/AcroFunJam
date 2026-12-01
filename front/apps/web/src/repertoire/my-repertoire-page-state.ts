@@ -12,14 +12,16 @@ export type MyRepertoirePageState<P, T> =
 
 /**
  * Story 15b, R9 (D6): the three readings of the page, told as one state. No box until the catalog and the repertoire are
- * known; a single message, the one of the source that failed, the catalog first.
+ * known; a single message, the one of the source that failed, the catalog first. A refresh in the background that fails
+ * keeps the list already shown: a reading fails only when it has nothing to show.
  */
 export const myRepertoirePageState = <P, T>(
   poses: Reading<readonly P[]>,
   transitions: Reading<readonly T[]>,
   repertoire: RepertoireReading,
 ): MyRepertoirePageState<P, T> => {
-  if (poses.status === 'error' || transitions.status === 'error') return { kind: 'catalog-failed' };
+  const failed = (reading: Reading<unknown>) => reading.status === 'error' && reading.data === undefined;
+  if (failed(poses) || failed(transitions)) return { kind: 'catalog-failed' };
   if (repertoire === 'unavailable') return { kind: 'repertoire-failed' };
   if (poses.data && transitions.data && repertoire === 'ready')
     return { kind: 'ready', poses: poses.data, transitions: transitions.data };

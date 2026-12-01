@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   legalNoticePath,
   myRepertoireAddress,
+  myRepertoireSearchParams,
   privacyPolicyPath,
   readMyRepertoireAddress,
   signInPath,
@@ -35,6 +36,15 @@ describe('myRepertoireAddress', () => {
     expect(myRepertoireAddress({ view: 'known-only', search: 'high bird' })).toBe(
       '/je-sais-faire?vue=je-sais-faire&recherche=high+bird',
     );
+  });
+});
+
+describe('myRepertoireSearchParams', () => {
+  it('should give the query of the address, empty for the default view and no search', () => {
+    expect(myRepertoireSearchParams({ view: 'known-only', search: 'high bird' }).toString()).toBe(
+      'vue=je-sais-faire&recherche=high+bird',
+    );
+    expect(myRepertoireSearchParams({ view: 'whole-catalog', search: '' }).toString()).toBe('');
   });
 });
 

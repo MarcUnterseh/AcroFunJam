@@ -16,13 +16,13 @@ export class RepertoireLoadingFailed extends Error {
 
 /** Every repertoire kept in the cache (one per account): read again after a declaration or a withdrawal. */
 export const repertoiresKey = ['repertoire'] as const;
-const repertoireKey = (email: string) => [...repertoiresKey, email] as const;
+export const repertoireKey = (email: string) => [...repertoiresKey, email] as const;
 
 /**
  * Story 15: the repertoire of the signed-in person, read apart from the anonymous pages of the catalog (M14, M16);
  * nothing for a visitor. Keyed by account, so that a person never sees the repertoire of another one (M13).
  */
-export function useMyRepertoire() {
+export function useMyRepertoire(wanted = true) {
   const gateway = useRepertoireGateway();
   const { session } = useSession();
   const keeps = canKeepRepertoire(session);
@@ -34,7 +34,8 @@ export function useMyRepertoire() {
       if (!result.ok) throw new RepertoireLoadingFailed(result.error);
       return result.value;
     },
-    enabled: keeps,
+    // Read for the pages that show boxes only (UX-99), and kept in the cache between them.
+    enabled: keeps && wanted,
     // As the pages: the failure is shown at once with « Réessayer », even when the browser believes it is offline.
     retry: false,
     networkMode: 'always',

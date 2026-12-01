@@ -34,6 +34,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { publishedPosesKey } from '../catalog/usePublishedPoses';
+import { publishedTransitionsKey } from '../catalog/usePublishedTransitions';
 import { useSession } from '../identity/SessionContext';
 import { useAnnounce } from '../layout/Announcer';
 import { focusPageTitle } from '../layout/focus';
@@ -410,8 +411,11 @@ export function RevisionForm({
     setBusy(false);
     setAttempt((n) => n + 1); // a new alert node: an identical failure is announced again
     if (result.ok) {
-      if (result.value.status !== 'pending')
+      if (result.value.status !== 'pending') {
         void queryClient.invalidateQueries({ queryKey: publishedPosesKey });
+        // A renamed pose names its transitions (story 15b).
+        void queryClient.invalidateQueries({ queryKey: publishedTransitionsKey });
+      }
       setOutcome(result.value);
       return;
     }

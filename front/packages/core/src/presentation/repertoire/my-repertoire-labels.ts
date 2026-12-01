@@ -1,4 +1,4 @@
-import type { MasteryCount } from '../../domain/repertoire/mastery-counts';
+import type { MasteryCounts } from '../../domain/repertoire/mastery-counts';
 import type { PracticeRole, RepertoirePose } from '../../domain/repertoire/repertoire';
 import type { RepertoireView } from '../../domain/repertoire/repertoire-checklist';
 import { repertoireLabels } from './repertoire-labels';
@@ -6,7 +6,7 @@ import { repertoireLabels } from './repertoire-labels';
 // Story 15b « Mon répertoire »: the page « Ce que je sais faire » (decouverte.md, R1 to R13, UX-86 to UX-112). On screen,
 // « Je sais faire », never « maîtriser » nor « valider ». A narrow no-break space (U+202F) before « : » and inside « ».
 
-const thin = ' ';
+const thin = '\u202f';
 const quoted = (search: string) => `«${thin}${search.trim()}${thin}»`;
 
 export const myRepertoireLabels = {
@@ -58,14 +58,18 @@ export const posesAndTransitions = (poses: number, transitions: number): string 
 const roleHeadings: Record<PracticeRole, string> = { base: `En base${thin}:`, flyer: `En flyer${thin}:` };
 
 /** A line of the counter: « En base : » (semibold), then « 2 poses et 1 transition. » or « rien de coché. ». */
-export type MasteryCounterLine = { readonly role: PracticeRole; readonly label: string; readonly count: string };
+export type MasteryCounterLine = {
+  readonly role: PracticeRole;
+  readonly label: string;
+  readonly count: string;
+};
 
 /**
  * R8 (décision 3): the counter, one line per role, base then flyer; a single sentence when nothing is checked. Never a
  * score: no « out of N ».
  */
 export const masteryCounter = (
-  counts: Record<PracticeRole, MasteryCount>,
+  counts: MasteryCounts,
 ):
   | { readonly kind: 'nothing'; readonly text: string }
   | { readonly kind: 'roles'; readonly lines: readonly MasteryCounterLine[] } => {
@@ -76,7 +80,8 @@ export const masteryCounter = (
     kind: 'roles',
     lines: roles.map((role) => {
       const { poses, transitions } = counts[role];
-      const count = poses === 0 && transitions === 0 ? 'rien de coché' : posesAndTransitions(poses, transitions);
+      const count =
+        poses === 0 && transitions === 0 ? 'rien de coché' : posesAndTransitions(poses, transitions);
       return { role, label: roleHeadings[role], count: `${count}.` };
     }),
   };
@@ -89,7 +94,8 @@ export const transitionGroupTitle = (pose: Pick<RepertoirePose, 'name'>): string
 export const transitionRowLabel = (transition: {
   readonly name: string | null;
   readonly toPose: Pick<RepertoirePose, 'name'>;
-}): string => (transition.name ? `${transition.name}, vers ${transition.toPose.name}` : `Vers ${transition.toPose.name}`);
+}): string =>
+  transition.name ? `${transition.name}, vers ${transition.toPose.name}` : `Vers ${transition.toPose.name}`;
 
 /** R12: « Ses transitions », named « Ses transitions depuis Bird » (the end hidden visually, after a space). */
 export const transitionsOfPoseLink = (pose: Pick<RepertoirePose, 'name'>) =>

@@ -21,6 +21,21 @@ describe('myRepertoirePageState', () => {
     expect(myRepertoirePageState(loaded([]), loaded([]), 'unavailable')).toEqual({ kind: 'repertoire-failed' });
   });
 
+  it('should keep the list when a refresh in the background fails', () => {
+    const stale = <T>(data: T) => ({ status: 'error' as const, data });
+
+    expect(myRepertoirePageState(stale(['bird']), loaded(['bird-throne']), 'ready')).toEqual({
+      kind: 'ready',
+      poses: ['bird'],
+      transitions: ['bird-throne'],
+    });
+    expect(myRepertoirePageState(loaded(['bird']), stale(['bird-throne']), 'ready')).toEqual({
+      kind: 'ready',
+      poses: ['bird'],
+      transitions: ['bird-throne'],
+    });
+  });
+
   it('should be ready with the poses and the transitions once everything is known', () => {
     expect(myRepertoirePageState(loaded(['bird']), loaded(['bird-throne']), 'ready')).toEqual({
       kind: 'ready',

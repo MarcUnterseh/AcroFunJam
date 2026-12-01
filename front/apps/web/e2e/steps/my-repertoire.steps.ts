@@ -1,4 +1,4 @@
-import { expect, type Page, type Request } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import type { DataTable } from 'playwright-bdd';
 import { Given, Then, When } from '../fixtures';
 import type { MyRepertoirePage, PracticeRole } from '../pages/my-repertoire-page';
@@ -7,6 +7,7 @@ import type { CatalogApi } from '../support/catalog-api';
 import type { IdentityApi } from '../support/identity-api';
 import { defaultPassword, expectSignedIn, signInThroughTheSite } from '../support/people';
 import { beforeTheIncidents, type SimulatedApis } from '../support/reachability';
+import { saving } from '../support/repertoire-saving';
 import type { RepertoireApi } from '../support/repertoire-api';
 
 // Story 15b « Mon répertoire »: scenarios @web of repertoire/remplir-ce-que-je-sais-faire.feature (R1 to R13).
@@ -29,24 +30,6 @@ const spokenTransition = (from: string | undefined, to: string | undefined, name
   named ? `la transition ${named}` : `la transition de ${from} vers ${to}`;
 
 const yes = (cell: string) => cell === 'oui';
-
-const isRepertoireChange = (request: Request) => /\/repertoire\/(poses|transitions)\//.test(request.url());
-
-/** Runs an action, then waits until the declarations or withdrawals it sent are settled (answered or failed). */
-const saving = async (page: Page, action: () => Promise<void>) => {
-  const settled = new Promise<void>((resolve) => {
-    const settle = (request: Request) => {
-      if (!isRepertoireChange(request)) return;
-      page.off('requestfinished', settle);
-      page.off('requestfailed', settle);
-      resolve();
-    };
-    page.on('requestfinished', settle);
-    page.on('requestfailed', settle);
-  });
-  await action();
-  await settled;
-};
 
 /** The page « Ce que je sais faire », opened as it was before the incidents of the scenario (outage, expired session). */
 const onMyRepertoire = async (myRepertoirePage: MyRepertoirePage, apis: SimulatedApis) => {

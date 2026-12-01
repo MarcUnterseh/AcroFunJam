@@ -252,6 +252,21 @@ describe('The page « Ce que je sais faire »: loading and failures (R9)', () =>
     expect(await ready()).toBeInTheDocument();
   });
 
+  it('should hold an empty status from the start, then tell the loading after about a second', async () => {
+    const repertoire = new FakeRepertoireGateway();
+    repertoire.readings.set('held');
+    open('/je-sais-faire', { repertoire });
+
+    await waitFor(() => expect(repertoire.reads).toBe(1));
+    const status = document.querySelector('.repertoire-status');
+    expect(status).toHaveAttribute('role', 'status');
+    expect(status).toBeEmptyDOMElement();
+    await waitFor(() => expect(status).toHaveTextContent('Chargement de ce que tu sais faire…'), {
+      timeout: 2000,
+    });
+    await act(async () => repertoire.readings.release(ok(knowing({}))));
+  });
+
   it('should tell that the repertoire cannot be loaded, with « Réessayer », and no box', async () => {
     const repertoire = new FakeRepertoireGateway();
     repertoire.readings.set(fail({ kind: 'unreachable' }), 'recorded');
@@ -280,6 +295,19 @@ describe('The page « Ce que je sais faire »: loading and failures (R9)', () =>
     );
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
     expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
+  it('should load the catalog again with « Réessayer », the title « Poses » taking the focus', async () => {
+    let answers = 0;
+    open('/je-sais-faire', {
+      catalog: { poses: async () => (answers++ === 0 ? unreachable : ok([bird, star, throne])) },
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de charger le catalogue.');
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'Poses' })).toHaveFocus());
+    expect(rowNames('Poses')).toEqual(['Bird', 'Star', 'Throne']);
   });
 });
 
@@ -445,6 +473,46 @@ describe('The page « Ce que je sais faire »: the views (R6)', () => {
   });
 });
 
+describe('The page « Ce que je sais faire »: leaving it and coming back (UX-99)', () => {
+  const poseLink = (name: string) => within(section('Poses')).getByRole('link', { name });
+
+  it('should tell a failure that comes after leaving the page, and show it again under its row on coming back', async () => {
+    const repertoire = new FakeRepertoireGateway();
+    repertoire.changes.set('held');
+    const { router } = open('/je-sais-faire', { repertoire });
+
+    await userEvent.click(await ready());
+    await userEvent.click(poseLink('Bird'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/poses/pose-bird'));
+    await act(async () => repertoire.changes.release(fail({ kind: 'unreachable' })));
+
+    await waitFor(() =>
+      expect(announcements().join(' ')).toContain(
+        "Impossible d'enregistrer que tu sais faire Bird en base : AcroFunJam est injoignable.",
+      ),
+    );
+    await act(() => router.navigate(-1));
+    const row = rowsOf('Poses')[0]!;
+    expect(within(row).getByRole('alert')).toHaveTextContent(
+      "Impossible d'enregistrer que tu sais faire Bird en base : AcroFunJam est injoignable.",
+    );
+    expect(screen.getByRole('checkbox', { name: 'Je sais faire Bird en base' })).not.toBeChecked();
+  });
+
+  it('should come back from a pose at once, without the silhouette, the focus on the link left', async () => {
+    const { router } = open();
+
+    await ready();
+    await userEvent.click(poseLink('Star'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/poses/pose-star'));
+    await act(() => router.navigate(-1));
+
+    expect(document.querySelector('.repertoire-skeleton')).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'Je sais faire Star en base' })).toBeInTheDocument();
+    await waitFor(() => expect(poseLink('Star')).toHaveFocus());
+  });
+});
+
 describe('The page « Ce que je sais faire »: the search (R7, R13)', () => {
   const search = () => screen.getByRole('searchbox', { name: 'Rechercher une pose ou une transition' });
 
@@ -556,6 +624,21 @@ describe('The page « Ce que je sais faire »: the search (R7, R13)', () => {
     await userEvent.type(search(), 'r');
 
     expect(rowNames('Poses')).toEqual(['Star']);
+  });
+
+  it('should follow the address when it changes from outside the page, as with the link of the header', async () => {
+    open('/je-sais-faire?vue=je-sais-faire&recherche=bird', {
+      repertoire: new FakeRepertoireGateway(knowing({ poses: [{ ...ref(bird), practiceRoles: ['base'] }] })),
+    });
+
+    expect(await screen.findByRole('radio', { name: 'Seulement ce que je sais faire' })).toBeChecked();
+    await userEvent.click(
+      within(screen.getByRole('navigation', { name: 'Compte' })).getByRole('link', { name: 'Ce que je sais faire' }),
+    );
+
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Tout le catalogue' })).toBeChecked());
+    expect(search()).toHaveValue('');
+    expect(rowNames('Poses')).toEqual(['Bird', 'Star', 'Throne']);
   });
 
   it('should find the view and the search again when coming back from the page of a pose', async () => {

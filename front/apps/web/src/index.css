@@ -1100,6 +1100,13 @@ html {
   gap: var(--afj-spacing-sm);
 }
 
+/* The page shown (« À valider », « Ce que je sais faire »): its label underlined, as a current link. */
+.header-link[aria-current='page'] > span {
+  text-decoration: underline;
+  text-decoration-thickness: var(--afj-size-border-width-strong);
+  text-underline-offset: 0.2em;
+}
+
 .header-link__long {
   position: absolute;
   width: 1px;
@@ -5216,6 +5223,11 @@ html {
   color: var(--afj-color-text-muted);
 }
 
+/* UX-108: present from the start (live region), it takes no room until its text comes. */
+.repertoire-status:empty {
+  margin: 0;
+}
+
 /* The counter (R8): one line per role, after the dot of the role (decorative); never a score. */
 .repertoire-count {
   display: flex;
@@ -5236,6 +5248,8 @@ html {
   block-size: var(--afj-spacing-sm);
   margin-inline-end: var(--afj-spacing-sm);
   border-radius: 50%;
+
+  /* Optical alignment: the dot sits on the baseline, raised to the middle of the lowercase letters. */
   transform: translateY(-0.1em);
 }
 
@@ -5261,6 +5275,21 @@ html {
   display: grid;
   gap: var(--afj-spacing-md);
   margin-top: var(--afj-spacing-lg);
+}
+
+/* Without the counter (restricted view of an empty repertoire, UX-105), the help keeps its distance to the title. */
+.repertoire-page h1 + .repertoire-help {
+  margin-top: var(--afj-spacing-md);
+}
+
+/* The empty state under the search and the views (D4, R7, UX-105). */
+.repertoire-tools + .catalog-empty {
+  margin-top: var(--afj-spacing-lg);
+}
+
+/* Its button (« Chercher dans tout le catalogue ») may wrap on a narrow screen, never overflow. */
+.repertoire-page .catalog-empty .button {
+  white-space: normal;
 }
 
 /* The search field: a magnifier at the start, « Effacer la recherche » at the end (champ-recherche.md). */
@@ -5601,6 +5630,8 @@ html {
 }
 
 .skeleton-list {
+  /* The container of its rows, as the lists it stands for: the same rows in line on large lists. */
+  container: repertoire-list / inline-size;
   margin-top: var(--afj-spacing-xl);
   border-top: var(--afj-size-border-width) solid var(--afj-color-divider);
 }
@@ -5705,6 +5736,17 @@ html {
     justify-self: end;
     inline-size: min(100%, var(--afj-size-form-max-width));
   }
+
+  /* The silhouette (UX-108): name and difficulties, thumbnail, then the two pills on the right, as the rows. */
+  .skeleton-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    padding: var(--afj-spacing-sm) 0;
+  }
+
+  .skeleton-row__pills {
+    grid-column: auto;
+  }
 }
 
 @media (width >= 40em) {
@@ -5728,7 +5770,16 @@ html {
     flex: 0 1 var(--afj-size-form-max-width);
   }
 
-  /* The tiles measure their container (container query): it takes the room of their labels on one line. */
+  /* As the field of the page (sizes.formMaxWidth): the silhouette keeps its width. */
+  .skeleton-field {
+    max-inline-size: var(--afj-size-form-max-width);
+  }
+
+  /*
+   * The tiles measure their container (container query): it takes the room of their labels on one line. 27.5em: the
+   * two tiles « Tout le catalogue » and « Seulement ce que je sais faire » side by side, with their padding and gap;
+   * 32em: no wider, so that they do not stretch on large screens.
+   */
   .repertoire-tools > .repertoire-views {
     flex: 1 1 27.5em;
     max-inline-size: 32em;
@@ -5739,8 +5790,14 @@ html {
   }
 }
 
+@media (width < 40em) {
+  /* A narrow screen: the button of the empty state takes the whole width. */
+  .repertoire-page .catalog-empty .button {
+    inline-size: 100%;
+  }
+}
+
 @media (forced-colors: active) {
-  .catalog-empty,
   .repertoire-page .form-alert {
     border: var(--afj-size-border-width) solid CanvasText;
   }

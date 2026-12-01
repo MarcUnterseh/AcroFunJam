@@ -47,7 +47,7 @@ import { PoseTagging } from './PoseTagging';
 import { useTags } from './useTags';
 import { TransitionTagging } from './TransitionTagging';
 import { TransitionVideos, VideoInvitation, VideoPlayback } from './TransitionVideos';
-import { MasteryProvider, PoseMastery, TransitionMastery } from '../repertoire/Mastery';
+import { PoseMastery, TransitionMastery } from '../repertoire/Mastery';
 
 /** The page of a pose could not be read: carries the failure of the use case. */
 class PosePageLoadingFailed extends Error {
@@ -299,52 +299,50 @@ function LoadedPage({
       </div>
       <PhotoFocus page={page}>
         <VideoPlayback>
-          <MasteryProvider>
-            <div className="pose-page__body">
-              {/* Story 15 (UX-72, UX-84): the first control after the link « Catalogue ». */}
-              <PoseMastery pose={page} />
-              <MainPhotoSection
-                page={page}
-                manages={managesPhotos}
-                safetyNote={safetyNote}
-                onEnlarge={enlarge}
-              />
-              <PoseTags page={page} manages={manages} />
-              {/* Only for a person who may propose: absent otherwise, without any space kept for them. */}
-              {canProposeHere && (
-                <div className="pose-page__actions">
-                  <Link to={transitionProposalPath(page.id)} className="button button--primary link-button">
+          <div className="pose-page__body">
+            {/* Story 15 (UX-72, UX-84): the first control after the link « Catalogue ». */}
+            <PoseMastery pose={page} />
+            <MainPhotoSection
+              page={page}
+              manages={managesPhotos}
+              safetyNote={safetyNote}
+              onEnlarge={enlarge}
+            />
+            <PoseTags page={page} manages={manages} />
+            {/* Only for a person who may propose: absent otherwise, without any space kept for them. */}
+            {canProposeHere && (
+              <div className="pose-page__actions">
+                <Link to={transitionProposalPath(page.id)} className="button button--primary link-button">
+                  <Icon name="plus" />
+                  {proposeTransitionFromLabel(page.name)}
+                </Link>
+                <Link to={revisionPath(page.id)} className="button button--secondary link-button">
+                  {posePageLabels.proposeRevision}
+                </Link>
+                {/* Story 11 (P22, UX-60): not for a validator, who adds the photo, nor for a pose with 5 photos. */}
+                {invitesToProposePhoto({ mayPropose: true, managesPhotos, photoCount: photos.length }) && (
+                  <Link to={proposePhotoPath(page.id)} className="button button--secondary link-button">
                     <Icon name="plus" />
-                    {proposeTransitionFromLabel(page.name)}
+                    {proposePhotoLabels.invite}{' '}
+                    {/* The name of the pose completes the accessible name (proposePhotoLabels.inviteName). */}
+                    <span className="visually-hidden">
+                      {proposePhotoLabels
+                        .inviteName(page.name)
+                        .slice(proposePhotoLabels.invite.length)
+                        .trimStart()}
+                    </span>
                   </Link>
-                  <Link to={revisionPath(page.id)} className="button button--secondary link-button">
-                    {posePageLabels.proposeRevision}
-                  </Link>
-                  {/* Story 11 (P22, UX-60): not for a validator, who adds the photo, nor for a pose with 5 photos. */}
-                  {invitesToProposePhoto({ mayPropose: true, managesPhotos, photoCount: photos.length }) && (
-                    <Link to={proposePhotoPath(page.id)} className="button button--secondary link-button">
-                      <Icon name="plus" />
-                      {proposePhotoLabels.invite}{' '}
-                      {/* The name of the pose completes the accessible name (proposePhotoLabels.inviteName). */}
-                      <span className="visually-hidden">
-                        {proposePhotoLabels
-                          .inviteName(page.name)
-                          .slice(proposePhotoLabels.invite.length)
-                          .trimStart()}
-                      </span>
-                    </Link>
-                  )}
-                </div>
-              )}
-              <DifficultyLegend
-                warning={notePlacedWithPhoto ? null : posePageLabels.responsibilityWarning}
-                safetyNote
-              />
-              <TransitionSection page={page} direction="from" manages={manages} />
-              <TransitionSection page={page} direction="to" manages={manages} />
-              <OtherPhotosSection page={page} manages={managesPhotos} onEnlarge={enlarge} />
-            </div>
-          </MasteryProvider>
+                )}
+              </div>
+            )}
+            <DifficultyLegend
+              warning={notePlacedWithPhoto ? null : posePageLabels.responsibilityWarning}
+              safetyNote
+            />
+            <TransitionSection page={page} direction="from" manages={manages} />
+            <TransitionSection page={page} direction="to" manages={manages} />
+            <OtherPhotosSection page={page} manages={managesPhotos} onEnlarge={enlarge} />
+          </div>
         </VideoPlayback>
       </PhotoFocus>
       {enlarged !== null && (
